@@ -124,3 +124,49 @@ Assets/
 - Logic độc lập cảnh (công thức sát thương DEF `K = 100`, tung xúc xắc `d4`, sinh map 31 ô, `Shuffle`, tính Max HP, điều kiện Wave) cần có Unit Test trong `Tests/EditMode/`.
 - Luồng chuyển cảnh Bàn cờ ↔ Phòng phải bảo toàn trạng thái run (HP, Max HP, vàng, Stone, Card, trang bị, danh sách ô đã xóa).
 - Giữ code đơn giản đúng phạm vi tính năng, không cài thêm package/plugin ngoài khi chưa cần thiết.
+- Sau khi hoàn thành mỗi công việc của mình, đánh X vào checklist cho dễ theo dõi tiến trình
+
+---
+
+## Checklist công việc (Kế hoạch 10 ngày)
+
+### Ngày 1 — Khởi tạo & Dữ liệu dùng chung
+- [x] Chốt phiên bản Unity (`6000.6.0f1`), cấu hình Git + LFS + `.gitignore`, tạo cấu trúc thư mục `Assets/_Project/`, quy ước đặt tên và sắp xếp asset pack
+- [ ] Chốt các điểm mở trong thiết kế (Boss King, điều kiện thua Phòng thử thách, xử lý trùng Stone Lv3 / Trang bị, cơ chế Wave lần 3)
+- [ ] Tạo `ScriptableObject` dùng chung: Quái, Stone, Card, Loại ô bàn cờ, Trang bị, Wave
+
+### Ngày 2–3 — Vertical Slice (`Start → Phòng quái → Thắng → Về bàn cờ`)
+- [ ] Bàn cờ 31 ô, quân cờ, animation xúc xắc `d4` và di chuyển theo số bước
+- [ ] Sinh map ngẫu nhiên theo 3 Row; cố định ô `1`, `11`, `21`, `31`; dừng tại ô góc `11`/`21` rồi đi tiếp
+- [ ] Nhân vật chính: di chuyển WASD, Light 4 đòn, Heavy 2 đòn, Dash, công thức DEF (`K = 100`) và Animator
+- [ ] Quái `Soldier` (chém kiếm, Guard CD `4s`, bị Heavy phá Guard stun `2s`) và phòng quái đầu tiên
+- [ ] Chuyển cảnh Bàn cờ ↔ Phòng, giữ nguyên HP, vàng, vật phẩm và xóa ô đã hoàn thành
+
+### Ngày 4–6 — Nội dung chính (`Must` & `Should`)
+- [ ] Menu thưởng `1/6` (3 Stone + 3 Card)
+- [ ] Quái `Archer` (nỏ tầm xa, dao áp sát, Rapid Fire) và `Jester` (lao tới ôm bom, bị Counter rơi bom + stun `2s` + bỏ chạy, Evade trục Y tự nổ)
+- [ ] Quái `Tank` (chùy, che trước `Archer`, hất khiên, Charge CD `15s`) và `Draconic Knight` (bổ rìu Unblockable, Fireball CD `8s`)
+- [ ] Wave Spawner theo Row & lần vào (giãn cách `0.35s–0.5s`, giới hạn `7–9` quái sống đồng thời)
+- [ ] Đủ 4 Stone (`Lửa`, `Băng`, `Độc`, `Điện`) × `Lv3`, hoạt động độc lập và nâng cấp khi nhặt trùng
+- [ ] 6 Card cơ bản (3 Card đáp vào ô + `Xáo trộn`, `Đổi hình dạng`, `Dọn đường`; giới hạn `1 Card/lượt`)
+- [ ] Ô `Heal + Shop` (`+20%` Max HP, 6 món `15` vàng, reroll miễn phí lần đầu rồi `2` vàng) và các ô nhỏ (`+Vàng`, `-HP` giữ tối thiểu `1`, `+Stone/Card`, `-Stone/Card`)
+- [ ] Phòng thử thách: `No damage` và `Timer` (thắng nhận `30` vàng + chọn `1/6`)
+- [ ] Trang bị rơi `15%` (`Mũ` +50 Max HP, `Giáp` +20 DEF, `Găng` +7 ATK)
+- [ ] Boss `King` tại Ô 31 (bản tối giản `1–2` pha)
+
+### Ngày 7 — Feature Freeze & Tích hợp
+- [ ] Phòng sự kiện (2 event đổi máu ↔ Card/Stone, cho phép từ chối)
+- [ ] Ghép toàn bộ hệ thống chơi thông suốt 1 run từ Ô 1 đến Ô 31 (**Feature Freeze**, ngừng thêm tính năng mới)
+
+### Ngày 8 — UI, Audio/VFX & Cân bằng
+- [ ] Hoàn thiện HUD (thanh máu, vàng, kho Stone/Card/Trang bị), hiệu ứng trúng đòn VFX và âm thanh chính
+- [ ] Cân bằng chỉ số qua mô phỏng/playtest (mục tiêu `~11` lượt/run, `~3.5` phòng quái, `10–15` phút/run)
+- [ ] *(Tùy chọn - Could)* Dev/Test mode, Quiz, Event Buff/Debuff
+
+### Ngày 9 — Playtest & Sửa lỗi
+- [ ] Chạy kiểm thử toàn bộ test case (`TB`, `TC`, `TS`, `TR`, `TT`, `TD`, `TG`, `TU`) và EditMode/PlayMode Test
+- [ ] Sửa dứt điểm lỗi `Blocker` và `Major` (đạt tối thiểu `90%` test case mục `Must`)
+
+### Ngày 10 — Build & Bàn giao
+- [ ] Build bản Windows (`1920×1080`), test chạy liên tục 10 phút không crash
+- [ ] Quay video gameplay dự phòng, hoàn thiện báo cáo và slide thuyết trình
