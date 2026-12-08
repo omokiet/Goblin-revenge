@@ -1,0 +1,504 @@
+using System;
+using System.IO;
+using GoblinRevenge.Data;
+using UnityEditor;
+using UnityEngine;
+
+namespace GoblinRevenge.Editor
+{
+    public static class GameDataAssetGenerator
+    {
+        private const string DataRoot = "Assets/_Project/Data";
+        private const string ArtRoot = "Assets/_Project/Art";
+
+        [MenuItem("Goblin Revenge/Generate Default SO Assets")]
+        public static void GenerateAll()
+        {
+            EquipmentDataSO helmet = UpsertAsset<EquipmentDataSO>(
+                $"{DataRoot}/Equipment/SO_Equip_Helmet.asset",
+                so =>
+                {
+                    so.EquipmentId = "equip_helmet";
+                    so.DisplayName = "Mũ";
+                    so.Description = "+50 Max HP";
+                    so.Slot = EquipmentSlot.Helmet;
+                    so.Icon = LoadSprite($"{ArtRoot}/Items/Equipment/equip_helmet.png");
+                    so.BonusMaxHp = 50;
+                    so.BonusDefense = 0;
+                    so.BonusAttack = 0;
+                    so.DropRate = 0.15f;
+                });
+
+            EquipmentDataSO armor = UpsertAsset<EquipmentDataSO>(
+                $"{DataRoot}/Equipment/SO_Equip_Armor.asset",
+                so =>
+                {
+                    so.EquipmentId = "equip_armor";
+                    so.DisplayName = "Giáp";
+                    so.Description = "+20 DEF";
+                    so.Slot = EquipmentSlot.Armor;
+                    so.Icon = LoadSprite($"{ArtRoot}/Items/Equipment/equip_armor.png");
+                    so.BonusMaxHp = 0;
+                    so.BonusDefense = 20;
+                    so.BonusAttack = 0;
+                    so.DropRate = 0.15f;
+                });
+
+            EquipmentDataSO gloves = UpsertAsset<EquipmentDataSO>(
+                $"{DataRoot}/Equipment/SO_Equip_Gloves.asset",
+                so =>
+                {
+                    so.EquipmentId = "equip_gloves";
+                    so.DisplayName = "Găng tay";
+                    so.Description = "+7 Attack";
+                    so.Slot = EquipmentSlot.Gloves;
+                    so.Icon = LoadSprite($"{ArtRoot}/Items/Equipment/equip_gauntlet.png");
+                    so.BonusMaxHp = 0;
+                    so.BonusDefense = 0;
+                    so.BonusAttack = 7;
+                    so.DropRate = 0.15f;
+                });
+
+            GenerateEnemies(helmet, armor, gloves);
+            GenerateStones();
+            GenerateCards();
+            GenerateTiles();
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[GoblinRevenge] Generated/updated all default ScriptableObject assets under Assets/_Project/Data.");
+        }
+
+        private static void GenerateEnemies(
+            EquipmentDataSO helmet,
+            EquipmentDataSO armor,
+            EquipmentDataSO gloves)
+        {
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Soldier.asset", so =>
+            {
+                so.EnemyId = "enemy_soldier";
+                so.DisplayName = "Soldier";
+                so.Type = EnemyType.Soldier;
+                so.IsBoss = false;
+                so.Icon = LoadSprite($"{ArtRoot}/Characters/Soldier/soldier_idle.png");
+                so.MaxHp = 75;
+                so.Defense = 10;
+                so.SpeedX = 4.0f;
+                so.SpeedY = 2.6f;
+                so.BaseDamage = 22;
+                so.MeleeFallbackDamage = 0;
+                so.UnblockableBasicAttack = false;
+                so.BasicAttackInterruptedByHeavy = true;
+                so.SpecialDamage = 0;
+                so.SpecialCooldown = 4f;
+                so.SpecialDuration = 2f;
+                so.SecondaryDuration = 0f;
+                so.SpecialMinCount = 0;
+                so.SpecialMaxCount = 0;
+                so.TickDamagePerSecond = 0;
+                so.ProtectsAllyArcher = false;
+                so.SelfDestructOnEvade = false;
+                so.PhaseCount = 1;
+                so.DropEquipment = helmet;
+                so.DropChance = 0.15f;
+            });
+
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Archer.asset", so =>
+            {
+                so.EnemyId = "enemy_archer";
+                so.DisplayName = "Archer";
+                so.Type = EnemyType.Archer;
+                so.IsBoss = false;
+                so.Icon = LoadSprite($"{ArtRoot}/Characters/Archer/archer_idle.png");
+                so.MaxHp = 55;
+                so.Defense = 5;
+                so.SpeedX = 4.2f;
+                so.SpeedY = 2.7f;
+                so.BaseDamage = 16;
+                so.MeleeFallbackDamage = 16;
+                so.UnblockableBasicAttack = false;
+                so.BasicAttackInterruptedByHeavy = true;
+                so.SpecialDamage = 11;
+                so.SpecialCooldown = 0f;
+                so.SpecialDuration = 0f;
+                so.SecondaryDuration = 0f;
+                so.SpecialMinCount = 4;
+                so.SpecialMaxCount = 5;
+                so.TickDamagePerSecond = 0;
+                so.ProtectsAllyArcher = false;
+                so.SelfDestructOnEvade = false;
+                so.PhaseCount = 1;
+                so.DropEquipment = gloves;
+                so.DropChance = 0.15f;
+            });
+
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Tank.asset", so =>
+            {
+                so.EnemyId = "enemy_tank";
+                so.DisplayName = "Heavy Armored Soldier";
+                so.Type = EnemyType.Tank;
+                so.IsBoss = false;
+                so.Icon = LoadSprite($"{ArtRoot}/Characters/HeavySoldier/heavy_soldier_idle.png");
+                so.MaxHp = 180;
+                so.Defense = 45;
+                so.SpeedX = 3.0f;
+                so.SpeedY = 2.0f;
+                so.BaseDamage = 42;
+                so.MeleeFallbackDamage = 15;
+                so.UnblockableBasicAttack = false;
+                so.BasicAttackInterruptedByHeavy = false;
+                so.SpecialDamage = 36;
+                so.SpecialCooldown = 15f;
+                so.SpecialDuration = 3f;
+                so.SecondaryDuration = 1f;
+                so.SpecialMinCount = 0;
+                so.SpecialMaxCount = 0;
+                so.TickDamagePerSecond = 0;
+                so.ProtectsAllyArcher = true;
+                so.SelfDestructOnEvade = false;
+                so.PhaseCount = 1;
+                so.DropEquipment = armor;
+                so.DropChance = 0.15f;
+            });
+
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Jester.asset", so =>
+            {
+                so.EnemyId = "enemy_jester";
+                so.DisplayName = "Jester";
+                so.Type = EnemyType.Jester;
+                so.IsBoss = false;
+                so.Icon = LoadSprite($"{ArtRoot}/Characters/Jester/jester_run.png");
+                so.MaxHp = 35;
+                so.Defense = 0;
+                so.SpeedX = 7.5f;
+                so.SpeedY = 4.9f;
+                so.BaseDamage = 0;
+                so.MeleeFallbackDamage = 0;
+                so.UnblockableBasicAttack = false;
+                so.BasicAttackInterruptedByHeavy = false;
+                so.SpecialDamage = 55;
+                so.SpecialCooldown = 0f;
+                so.SpecialDuration = 1f;
+                so.SecondaryDuration = 2f;
+                so.SpecialMinCount = 0;
+                so.SpecialMaxCount = 0;
+                so.TickDamagePerSecond = 0;
+                so.ProtectsAllyArcher = false;
+                so.SelfDestructOnEvade = true;
+                so.PhaseCount = 1;
+                so.DropEquipment = null;
+                so.DropChance = 0f;
+            });
+
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_DraconicKnight.asset", so =>
+            {
+                so.EnemyId = "enemy_draconic_knight";
+                so.DisplayName = "Draconic Knight";
+                so.Type = EnemyType.DraconicKnight;
+                so.IsBoss = false;
+                so.Icon = LoadSprite($"{ArtRoot}/Characters/DraconicKnight/draconic_knight_idle.png");
+                so.MaxHp = 260;
+                so.Defense = 30;
+                so.SpeedX = 5.0f;
+                so.SpeedY = 3.2f;
+                so.BaseDamage = 45;
+                so.MeleeFallbackDamage = 0;
+                so.UnblockableBasicAttack = true;
+                so.BasicAttackInterruptedByHeavy = false;
+                so.SpecialDamage = 30;
+                so.SpecialCooldown = 8f;
+                so.SpecialDuration = 5f;
+                so.SecondaryDuration = 0f;
+                so.SpecialMinCount = 0;
+                so.SpecialMaxCount = 0;
+                so.TickDamagePerSecond = 4;
+                so.ProtectsAllyArcher = false;
+                so.SelfDestructOnEvade = false;
+                so.PhaseCount = 1;
+                so.DropEquipment = null;
+                so.DropChance = 0f;
+            });
+
+            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_King.asset", so =>
+            {
+                so.EnemyId = "enemy_king";
+                so.DisplayName = "King";
+                so.Type = EnemyType.King;
+                so.IsBoss = true;
+                so.Icon = null;
+                // Placeholder stats until Boss (King) values are finalized in GDD Part VII.
+                so.MaxHp = 500;
+                so.Defense = 35;
+                so.SpeedX = 4.0f;
+                so.SpeedY = 2.5f;
+                so.BaseDamage = 40;
+                so.MeleeFallbackDamage = 0;
+                so.UnblockableBasicAttack = true;
+                so.BasicAttackInterruptedByHeavy = false;
+                so.PhaseCount = 2;
+                so.DropEquipment = null;
+                so.DropChance = 0f;
+            });
+        }
+
+        private static void GenerateStones()
+        {
+            UpsertAsset<StoneDataSO>($"{DataRoot}/Stones/SO_Stone_Fire.asset", so =>
+            {
+                so.StoneId = "stone_fire";
+                so.DisplayName = "Stone Lửa";
+                so.Description = "Đốt 4 HP/giây trong 3 giây khi đánh trúng.";
+                so.Type = StoneType.Fire;
+                so.StatusIcon = LoadSprite($"{ArtRoot}/UI/HUD/status_burn.png");
+                so.IgnoreDefense = false;
+                so.Levels = new[]
+                {
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_fire_lv1.png"), TriggerChance = 0.20f, DamagePerSecond = 4, Duration = 3f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_fire_lv2.png"), TriggerChance = 0.30f, DamagePerSecond = 4, Duration = 3f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_fire_lv3.png"), TriggerChance = 0.40f, DamagePerSecond = 4, Duration = 3f }
+                };
+            });
+
+            UpsertAsset<StoneDataSO>($"{DataRoot}/Stones/SO_Stone_Ice.asset", so =>
+            {
+                so.StoneId = "stone_ice";
+                so.DisplayName = "Stone Băng";
+                so.Description = "Giảm tốc độ di chuyển và tốc độ tấn công của địch.";
+                so.Type = StoneType.Ice;
+                so.StatusIcon = LoadSprite($"{ArtRoot}/UI/HUD/status_slow.png");
+                so.IgnoreDefense = false;
+                so.Levels = new[]
+                {
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_ice_lv1.png"), TriggerChance = 1f, SlowPercent = 0.30f, Duration = 2.0f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_ice_lv2.png"), TriggerChance = 1f, SlowPercent = 0.40f, Duration = 2.5f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_ice_lv3.png"), TriggerChance = 1f, SlowPercent = 0.50f, Duration = 3.0f }
+                };
+            });
+
+            UpsertAsset<StoneDataSO>($"{DataRoot}/Stones/SO_Stone_Poison.asset", so =>
+            {
+                so.StoneId = "stone_poison";
+                so.DisplayName = "Stone Độc";
+                so.Description = "Cộng dồn sát thương theo thời gian, bỏ qua DEF.";
+                so.Type = StoneType.Poison;
+                so.StatusIcon = LoadSprite($"{ArtRoot}/UI/HUD/status_poison.png");
+                so.IgnoreDefense = true;
+                so.Levels = new[]
+                {
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv1.png"), TriggerChance = 1f, MaxStacks = 3 },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv2.png"), TriggerChance = 1f, MaxStacks = 4 },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv3.png"), TriggerChance = 1f, MaxStacks = 5 }
+                };
+            });
+
+            UpsertAsset<StoneDataSO>($"{DataRoot}/Stones/SO_Stone_Lightning.asset", so =>
+            {
+                so.StoneId = "stone_lightning";
+                so.DisplayName = "Stone Điện";
+                so.Description = "Đòn đánh trúng nảy sang kẻ địch gần nhất.";
+                so.Type = StoneType.Lightning;
+                so.StatusIcon = LoadSprite($"{ArtRoot}/UI/HUD/status_shock.png");
+                so.IgnoreDefense = false;
+                so.Levels = new[]
+                {
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv1.png"), TriggerChance = 1f, ChainTargets = 1, ChainDamageMultiplier = 0.40f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv2.png"), TriggerChance = 1f, ChainTargets = 2, ChainDamageMultiplier = 0.50f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv3.png"), TriggerChance = 1f, ChainTargets = 3, ChainDamageMultiplier = 0.60f }
+                };
+            });
+        }
+
+        private static void GenerateCards()
+        {
+            CreateCard(
+                "SO_Card_DotKich", "card_dot_kich", "Đột kích",
+                "Chọn 1 Phòng quái bất kỳ trong phạm vi 5 bước phía trước và đi thẳng tới đó.",
+                "card_dot_kich", "card_dot_kich_art",
+                CardGroup.Landing, CardEffectType.MoveToTileType, false, 5, BoardTileType.MonsterRoom);
+
+            CreateCard(
+                "SO_Card_TimNoiNghi", "card_tim_noi_nghi", "Tìm nơi nghỉ",
+                "Chọn 1 ô Heal/Shop bất kỳ trong phạm vi 6 bước phía trước và đi thẳng tới đó.",
+                "card_tim_noi_nghi", "card_tim_noi_nghi_art",
+                CardGroup.Landing, CardEffectType.MoveToTileType, false, 6, BoardTileType.HealAndShop);
+
+            CreateCard(
+                "SO_Card_TimKhoBau", "card_tim_kho_bau", "Tìm kho báu",
+                "Chọn 1 ô +Stone/Card bất kỳ trong phạm vi 4 bước phía trước và đi thẳng tới đó.",
+                "card_tim_kho_bau", "card_tim_kho_bau_art",
+                CardGroup.Landing, CardEffectType.MoveToTileType, false, 4, BoardTileType.AddStoneOrCard);
+
+            CreateCard(
+                "SO_Card_NhatVang", "card_nhat_vang", "Nhặt vàng",
+                "Chọn 1 ô +Vàng bất kỳ trong phạm vi 2 bước phía trước và đi thẳng tới đó.",
+                "card_nhat_vang", "card_nhat_vang_art",
+                CardGroup.Landing, CardEffectType.MoveToTileType, true, 2, BoardTileType.AddGold);
+
+            CreateCard(
+                "SO_Card_XaoTron", "card_xao_tron", "Xáo trộn (Shuffle)",
+                "Xáo trộn ngẫu nhiên toàn bộ các ô phía trước (trừ ô Start, Boss, 11/21 và ô đã xóa).",
+                "card_xao_tron", "card_xao_tron_art",
+                CardGroup.BoardTransform, CardEffectType.ShuffleAhead, false, 0);
+
+            CreateCard(
+                "SO_Card_DoiHinhDang", "card_doi_hinh_dang", "Đổi hình dạng",
+                "Đổi loại của 1 ô phía trước (trừ ô cố định và ô Boss).",
+                "card_doi_hinh_dang", "card_doi_hinh_dang_art",
+                CardGroup.BoardTransform, CardEffectType.ChangeTileType, false, 0);
+
+            CreateCard(
+                "SO_Card_DonDuong", "card_don_duong", "Dọn đường",
+                "Xóa 1 ô -HP hoặc -Card/Stone phía trước trong phạm vi 5 bước.",
+                "card_don_duong", "card_don_duong_art",
+                CardGroup.BoardTransform, CardEffectType.RemoveTile, false, 5,
+                BoardTileType.MinusHP, BoardTileType.MinusStoneOrCard);
+
+            CreateCard(
+                "SO_Card_HoanDoi", "card_hoan_doi", "Hoán đổi",
+                "Đổi chỗ vị trí 2 ô phía trước bất kỳ (trừ ô cố định).",
+                "card_hoan_doi", "card_hoan_doi_art",
+                CardGroup.BoardTransform, CardEffectType.SwapTiles, true, 0);
+        }
+
+        private static void CreateCard(
+            string assetName,
+            string id,
+            string displayName,
+            string description,
+            string cardFile,
+            string artFile,
+            CardGroup group,
+            CardEffectType effectType,
+            bool isExtended,
+            int maxStepRange,
+            params BoardTileType[] targetTileTypes)
+        {
+            UpsertAsset<CardDataSO>($"{DataRoot}/Cards/{assetName}.asset", so =>
+            {
+                so.CardId = id;
+                so.DisplayName = displayName;
+                so.Description = description;
+                so.CardSprite = LoadSprite($"{ArtRoot}/Items/Cards/Full/{cardFile}.png");
+                so.Artwork = LoadSprite($"{ArtRoot}/Items/Cards/Art/{artFile}.png");
+                so.Group = group;
+                so.EffectType = effectType;
+                so.IsExtendedCard = isExtended;
+                so.RollsDiceAfterUse = group == CardGroup.BoardTransform;
+                so.MaxStepRange = maxStepRange;
+                so.TargetTileTypes = targetTileTypes ?? Array.Empty<BoardTileType>();
+            });
+        }
+
+        private static void GenerateTiles()
+        {
+            CreateTile("SO_Tile_Start", BoardTileType.Start, "Start",
+                "Ô xuất phát (Ô 1).", "tile_start",
+                fixedByDefault: true, passThrough: false, persist: true);
+
+            CreateTile("SO_Tile_AddGold", BoardTileType.AddGold, "+Vàng",
+                "Cộng ngay 5 vàng.", "tile_gold",
+                goldReward: 5);
+
+            CreateTile("SO_Tile_AddStoneOrCard", BoardTileType.AddStoneOrCard, "+Stone/Card",
+                "Mở Menu thưởng 6 món (3 Stone + 3 Card), chọn 1.", "tile_stone_card");
+
+            CreateTile("SO_Tile_HealAndShop", BoardTileType.HealAndShop, "Heal + Shop",
+                "Hồi 20% Max HP và mở Shop 6 món (15 vàng/món).", "tile_heal_shop",
+                healPercent: 0.20f, shopCount: 6, shopPrice: 15, firstRerollFree: true, rerollCost: 2);
+
+            CreateTile("SO_Tile_MonsterRoom", BoardTileType.MonsterRoom, "Phòng quái",
+                "Đánh theo wave. Thắng nhận 10 vàng + chọn 1/6.", "tile_monster",
+                goldReward: 10);
+
+            CreateTile("SO_Tile_ChallengeRoom", BoardTileType.ChallengeRoom, "Phòng thử thách",
+                "Thắng nhận 30 vàng + chọn 1/6. Thua không nhận thưởng.", "tile_challenge",
+                goldReward: 30);
+
+            CreateTile("SO_Tile_EventRoom", BoardTileType.EventRoom, "Phòng sự kiện",
+                "Sự kiện non-combat, có quyền tham gia hoặc từ chối.", "tile_event");
+
+            CreateTile("SO_Tile_MinusHP", BoardTileType.MinusHP, "-HP",
+                "Trừ 15 HP (giữ tối thiểu 1 HP, không gây chết).", "tile_minus_hp",
+                hpPenalty: 15, minHp: 1);
+
+            CreateTile("SO_Tile_MinusStoneOrCard", BoardTileType.MinusStoneOrCard, "-Card/Stone",
+                "Chọn bỏ 1 món trong 4 món hiện có; mất Stone giảm 1 cấp.", "tile_minus_stone_card");
+
+            CreateTile("SO_Tile_Boss", BoardTileType.Boss, "Boss",
+                "Ô 31. Đánh Boss King: Thắng = Thắng game, Chết = Thua run.", "tile_boss",
+                fixedByDefault: true, passThrough: false, persist: true);
+        }
+
+        private static void CreateTile(
+            string assetName,
+            BoardTileType type,
+            string displayName,
+            string description,
+            string spriteFile,
+            bool fixedByDefault = false,
+            bool passThrough = false,
+            bool persist = false,
+            int goldReward = 0,
+            int hpPenalty = 0,
+            int minHp = 1,
+            float healPercent = 0f,
+            int shopCount = 0,
+            int shopPrice = 0,
+            bool firstRerollFree = false,
+            int rerollCost = 0)
+        {
+            UpsertAsset<BoardTileDataSO>($"{DataRoot}/Tiles/{assetName}.asset", so =>
+            {
+                so.Type = type;
+                so.DisplayName = displayName;
+                so.Description = description;
+                so.TileSprite = LoadSprite($"{ArtRoot}/Board/Tiles/{spriteFile}.png");
+                so.FixedByDefault = fixedByDefault;
+                so.TriggersOnPassThrough = passThrough;
+                so.PersistAfterClear = persist;
+                so.GoldReward = goldReward;
+                so.HpPenalty = hpPenalty;
+                so.MinHpAfterPenalty = minHp;
+                so.HealMaxHpPercent = healPercent;
+                so.ShopItemCount = shopCount;
+                so.ShopItemPrice = shopPrice;
+                so.FirstRerollFree = firstRerollFree;
+                so.RerollCost = rerollCost;
+            });
+        }
+
+        private static T UpsertAsset<T>(string assetPath, Action<T> configure) where T : ScriptableObject
+        {
+            string directory = Path.GetDirectoryName(assetPath);
+            if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            T asset = AssetDatabase.LoadAssetAtPath<T>(assetPath);
+            bool isNew = asset == null;
+            if (isNew)
+            {
+                asset = ScriptableObject.CreateInstance<T>();
+            }
+
+            configure(asset);
+
+            if (isNew)
+            {
+                AssetDatabase.CreateAsset(asset, assetPath);
+            }
+            else
+            {
+                EditorUtility.SetDirty(asset);
+            }
+
+            return asset;
+        }
+
+        private static Sprite LoadSprite(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+    }
+}

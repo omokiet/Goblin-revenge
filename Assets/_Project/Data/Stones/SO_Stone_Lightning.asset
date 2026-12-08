@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697d6452b61144469ee1119297f0e84, type: 3}
+  m_Name: SO_Stone_Lightning
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.StoneDataSO
+  StoneId: stone_lightning
+  DisplayName: "Stone \u0110i\u1EC7n"
+  Description: "\u0110\xF2n \u0111\xE1nh tr\xFAng n\u1EA3y sang k\u1EBB \u0111\u1ECBch g\u1EA7n nh\u1EA5t."
+  Type: 3
+  StatusIcon: {fileID: 4471147120434066397, guid: 36f2050628f25d643af8b51373a699cf, type: 3}
+  IgnoreDefense: 0
+  Levels:
+  - Icon: {fileID: -373659400722711270, guid: 632248ff807762a499696e40c8c68f13, type: 3}
+    TriggerChance: 1
+    DamagePerSecond: 0
+    Duration: 0
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 1
+    ChainDamageMultiplier: 0.4
+  - Icon: {fileID: -635366445890797924, guid: 9bd79f39d21c638419899de590d595db, type: 3}
+    TriggerChance: 1
+    DamagePerSecond: 0
+    Duration: 0
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 2
+    ChainDamageMultiplier: 0.5
+  - Icon: {fileID: 3265097384609967134, guid: 81ea62603e0a4ce4aa3d203d04265b6a, type: 3}
+    TriggerChance: 1
+    DamagePerSecond: 0
+    Duration: 0
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 3
+    ChainDamageMultiplier: 0.6

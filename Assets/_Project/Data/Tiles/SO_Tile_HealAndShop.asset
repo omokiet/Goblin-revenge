@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afa4c55ab0ee1064a8a9bc95d6f5dea5, type: 3}
+  m_Name: SO_Tile_HealAndShop
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
+  Type: 3
+  DisplayName: Heal + Shop
+  Description: "H\u1ED3i 20% Max HP v\xE0 m\u1EDF Shop 6 m\xF3n (15 v\xE0ng/m\xF3n)."
+  TileSprite: {fileID: -5840034100705937693, guid: 6d6084d5a7e48004ea754f77b89e0375, type: 3}
+  FixedByDefault: 0
+  TriggersOnPassThrough: 0
+  PersistAfterClear: 0
+  GoldReward: 0
+  HpPenalty: 0
+  MinHpAfterPenalty: 1
+  HealMaxHpPercent: 0.2
+  ShopItemCount: 6
+  ShopItemPrice: 15
+  FirstRerollFree: 1
+  RerollCost: 2
