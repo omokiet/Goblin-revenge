@@ -15,6 +15,8 @@ namespace GoblinRevenge.Board
 
         public static BoardModel Current { get; private set; }
         public static bool HasActiveRun => Current != null;
+        public static int CurrentSeed { get; private set; }
+        public static IReadOnlyList<BoardTileDataSO> LastRunTiles { get; private set; }
         public static int LastRoll { get; set; }
 
         /// <summary>Tên scene bàn cờ, được ghi lại khi scene bàn cờ khởi động.</summary>
@@ -23,9 +25,11 @@ namespace GoblinRevenge.Board
         /// <summary>True khi đang rời bàn cờ để vào phòng (để bàn cờ biết phải fade-in lúc quay về).</summary>
         public static bool IsInRoom { get; set; }
 
-        public static BoardModel StartNewRun(IEnumerable<BoardTileDataSO> tiles)
+        public static BoardModel StartNewRun(IEnumerable<BoardTileDataSO> tiles, int seed = 0)
         {
             Current = new BoardModel(tiles);
+            CurrentSeed = seed;
+            LastRunTiles = new List<BoardTileDataSO>(Current.Tiles);
             LastRoll = 0;
             IsInRoom = false;
             pendingRemovalVisuals.Clear();
@@ -35,6 +39,7 @@ namespace GoblinRevenge.Board
         public static void EndRun()
         {
             Current = null;
+            CurrentSeed = 0;
             LastRoll = 0;
             IsInRoom = false;
             pendingRemovalVisuals.Clear();
@@ -91,11 +96,12 @@ namespace GoblinRevenge.Board
             return result;
         }
 
-        // Reset khi Enter Play Mode tắt Domain Reload.
+        // Đặt lại biến static khi vào Play Mode mà tắt Domain Reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             EndRun();
+            LastRunTiles = null;
             BoardSceneName = null;
         }
     }

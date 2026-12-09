@@ -7,9 +7,8 @@ namespace GoblinRevenge.Board
 {
     /// <summary>
     /// Bố cục bàn cờ chia theo Row (Row 1: ô 1–10, Row 2: ô 11–21, Row 3: ô 22–31).
-    /// Thứ tự các ô trong list chính là thứ tự đi trên bàn cờ.
-    /// Hiện tại dùng layout CỐ ĐỊNH TẠM THỜI (SO_BoardLayout_Fixed); bộ sinh map ngẫu nhiên theo Row
-    /// sau này chỉ cần xáo các ô không cố định trong từng Row rồi gọi BuildTileList().
+    /// Thứ tự các ô trong list là mẫu mặc định theo từng Row; <see cref="BoardMapGenerator"/> dùng
+    /// mẫu này để xáo trộn các ô không cố định trong từng Row cho mỗi run mới mà không làm đổi asset gốc.
     /// </summary>
     [CreateAssetMenu(fileName = "SO_BoardLayout_New", menuName = "Goblin Revenge/Data/Board Layout")]
     public class BoardLayoutSO : ScriptableObject

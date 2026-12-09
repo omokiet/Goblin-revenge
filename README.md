@@ -137,7 +137,7 @@ Assets/
 
 ### Ngày 2–3 — Vertical Slice (`Start → Phòng quái → Thắng → Về bàn cờ`)
 - [ ] Bàn cờ 31 ô, quân cờ, animation xúc xắc `d4` và di chuyển theo số bước
-- [ ] Sinh map ngẫu nhiên theo 3 Row; cố định ô `1`, `11`, `21`, `31`; dừng tại ô góc `11`/`21` rồi đi tiếp
+- [x] Sinh map ngẫu nhiên theo 3 Row; cố định ô `1`, `11`, `21`, `31`; dừng tại ô góc `11`/`21` rồi đi tiếp
 - [ ] Nhân vật chính: di chuyển WASD, Light 4 đòn, Heavy 2 đòn, Dash, công thức DEF (`K = 100`) và Animator
 - [ ] Quái `Soldier` (chém kiếm, Guard CD `4s`, bị Heavy phá Guard stun `2s`) và phòng quái đầu tiên
 - [ ] Chuyển cảnh Bàn cờ ↔ Phòng, giữ nguyên HP, vàng, vật phẩm và xóa ô đã hoàn thành
