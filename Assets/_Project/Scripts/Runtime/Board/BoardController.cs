@@ -9,9 +9,9 @@ using UnityEngine.SceneManagement;
 namespace GoblinRevenge.Board
 {
     /// <summary>
-    /// Điều phối 1 lượt trên bàn cờ: tung d4 → quân tốt đi đúng N ô → CHỈ kích hoạt ô đáp
-    /// → các ô đã đi qua bị xóa ngay sau khi đi xong → (ô phòng) chuyển cảnh → quay lại bàn cờ, xóa luôn ô phòng vừa thắng.
-    /// Chưa làm: luật dừng ở ô góc 11/21, Card, hiệu ứng thật của từng loại ô (các phân hệ khác).
+    /// Điều phối 1 lượt trên bàn cờ: tung d4 → quân tốt đi đúng N ô (dừng kích hoạt sự kiện tại ô góc 11/21 rồi đi tiếp)
+    /// → kích hoạt ô đáp → các ô đã đi qua bị xóa ngay sau khi đi xong → (ô phòng) chuyển cảnh → quay lại bàn cờ, xóa luôn ô phòng vừa thắng.
+    /// Đã hỗ trợ sinh map ngẫu nhiên theo Row cho mỗi run mới. Chưa làm: Card, hiệu ứng thật của từng loại ô (các phân hệ khác).
     /// </summary>
     public class BoardController : MonoBehaviour
     {
@@ -26,6 +26,15 @@ namespace GoblinRevenge.Board
 
         [Header("Dữ liệu")]
         [SerializeField] private BoardLayoutSO layout;
+
+        [Header("Sinh map ngẫu nhiên")]
+        [Tooltip("Bật để sinh ngẫu nhiên vị trí các ô theo từng Row cho mỗi run mới (giữ cố định ô 1, 11, 21, 31).")]
+        [SerializeField] private bool randomizeMapPerRun = true;
+        [Tooltip("Bật để dùng seed cố định khi kiểm thử; tắt để mỗi run sinh một map khác nhau.")]
+        [SerializeField] private bool useFixedMapSeed;
+        [SerializeField] private int fixedMapSeed = 12345;
+        [Tooltip("Thời gian dừng tại ô góc 11/21 khi chạy sự kiện mặc định trước khi đi tiếp.")]
+        [SerializeField] private float cornerStopPauseDuration = 0.45f;
 
         [Header("Tham chiếu scene")]
         [SerializeField] private BoardView boardView;
@@ -59,6 +68,15 @@ namespace GoblinRevenge.Board
         /// <summary>Bắn ra đúng 1 lần mỗi lượt, cho ô quân cờ đáp vào (không bắn cho ô đi ngang qua).</summary>
         public event Action<int, BoardTileDataSO> TileLanded;
 
+        /// <summary>Bắn ra khi quân cờ dừng tại ô góc 11/21 (cả khi đi ngang qua lẫn khi đáp trực tiếp).</summary>
+        public event Action<int, BoardTileDataSO> CornerStopTriggered;
+
+        /// <summary>
+        /// Handler bất đồng bộ tùy chọn cho sự kiện ô góc 11/21 (ví dụ mở UI Heal + Shop).
+        /// Nếu để null, hệ thống mặc định ghi log "đã heal" rồi cho quân cờ đi tiếp.
+        /// </summary>
+        public Func<int, BoardTileDataSO, IEnumerator> CornerStopEventHandler { get; set; }
+
         public BoardModel Model => model;
 
         private void Start()
@@ -78,7 +96,7 @@ namespace GoblinRevenge.Board
                     return;
                 }
 
-                BoardRunState.StartNewRun(layout.BuildTileList());
+                StartNewBoardRun();
             }
 
             model = BoardRunState.Current;
@@ -156,18 +174,16 @@ namespace GoblinRevenge.Board
             BoardRunState.LastRoll = result;
 
             BoardMove move = model.Move(result);
+            string stopNote = move.HasIntermediateStops
+                ? $" (dừng qua Ô {string.Join(", ", Array.ConvertAll(move.StopIndices, i => (i + 1).ToString()))})"
+                : string.Empty;
             Debug.Log($"[Board] Tung d4 = {result}: Ô {move.From + 1} → Ô {move.Landing + 1}" +
+                      stopNote +
                       (move.Path.Length < result ? " (dừng ở ô cuối)" : string.Empty));
 
             state = TurnState.Moving;
             hud.SetHint(string.Empty);
-            UpdateStatus();
-
-            var centers = new List<Vector3>(move.Path.Length);
-            foreach (int index in move.Path)
-            {
-                centers.Add(boardView.GetTileWorldPosition(index));
-            }
+            UpdateStatus(move.From);
 
             // Mỗi bước nhảy, ô vừa rời khỏi vỡ ngay (chỉ hiệu ứng, KHÔNG kích hoạt ô).
             Action<int> crumbleBehind = stepIndex =>
@@ -177,9 +193,28 @@ namespace GoblinRevenge.Board
                     boardView.PlayRemoval(new[] { stepIndex - 1 });
                 }
             };
-            pawn.StepLanded += crumbleBehind;
-            yield return pawn.MoveAlong(centers, move.Path);
-            pawn.StepLanded -= crumbleBehind;
+
+            List<int[]> segments = move.GetMoveSegments();
+            for (int s = 0; s < segments.Count; s++)
+            {
+                int[] segment = segments[s];
+                var centers = new List<Vector3>(segment.Length);
+                for (int i = 0; i < segment.Length; i++)
+                {
+                    centers.Add(boardView.GetTileWorldPosition(segment[i]));
+                }
+
+                pawn.StepLanded += crumbleBehind;
+                yield return pawn.MoveAlong(centers, segment);
+                pawn.StepLanded -= crumbleBehind;
+
+                // Đi ngang qua ô góc 11/21: dừng kích hoạt sự kiện rồi đi tiếp phần bước còn lại.
+                if (s < segments.Count - 1)
+                {
+                    int stopIndex = segment[segment.Length - 1];
+                    yield return HandleCornerStopTile(stopIndex, isPassThrough: true);
+                }
+            }
 
             // Đi xong là xóa toàn bộ ô đã đi qua, không chờ chuyển cảnh.
             List<int> passed = model.RemovePassedTiles();
@@ -189,9 +224,16 @@ namespace GoblinRevenge.Board
                 Debug.Log($"[Board] Xóa ô đã đi qua: {string.Join(", ", passed.ConvertAll(i => (i + 1).ToString()))}");
             }
 
-            // Chỉ ô đáp được kích hoạt.
+            // Kích hoạt ô đáp ở cuối lượt.
             BoardTileDataSO tile = model.GetTile(move.Landing);
             boardView.HighlightOnly(move.Landing);
+            UpdateStatus(move.Landing);
+
+            if (model.IsStopTile(move.Landing))
+            {
+                yield return HandleCornerStopTile(move.Landing, isPassThrough: false);
+            }
+
             ActivateLandingTile(move.Landing, tile);
 
             if (IsRoomTile(tile))
@@ -201,6 +243,59 @@ namespace GoblinRevenge.Board
             }
 
             FinishTurn();
+        }
+
+        private void StartNewBoardRun()
+        {
+            if (randomizeMapPerRun)
+            {
+                int seed;
+                List<BoardTileDataSO> generatedTiles;
+                if (useFixedMapSeed)
+                {
+                    seed = fixedMapSeed;
+                    generatedTiles = BoardMapGenerator.Generate(layout, seed);
+                }
+                else
+                {
+                    generatedTiles = BoardMapGenerator.GenerateForNewRun(layout, out seed, BoardRunState.LastRunTiles);
+                }
+
+                BoardRunState.StartNewRun(generatedTiles, seed);
+                Debug.Log($"[Board] Đã sinh map ngẫu nhiên mới theo Row (seed = {seed}).");
+                return;
+            }
+
+            BoardRunState.StartNewRun(layout.BuildTileList());
+        }
+
+        private IEnumerator HandleCornerStopTile(int stopIndex, bool isPassThrough)
+        {
+            BoardTileDataSO stopTile = model.GetTile(stopIndex);
+            boardView.HighlightOnly(stopIndex);
+            UpdateStatus(stopIndex);
+            CornerStopTriggered?.Invoke(stopIndex, stopTile);
+
+            if (CornerStopEventHandler != null)
+            {
+                yield return CornerStopEventHandler(stopIndex, stopTile);
+            }
+            else
+            {
+                // Chưa có sự kiện thật cho ô 11/21: ghi log "đã heal" rồi tiếp tục hành trình.
+                Debug.Log($"[Board] Ô {stopIndex + 1}: đã heal");
+                hud.SetHint($"Ô {stopIndex + 1}: đã heal");
+                if (cornerStopPauseDuration > 0f)
+                {
+                    yield return new WaitForSeconds(cornerStopPauseDuration);
+                }
+            }
+
+            if (isPassThrough)
+            {
+                boardView.HighlightOnly(-1);
+                hud.SetHint(string.Empty);
+            }
         }
 
         private void ActivateLandingTile(int index, BoardTileDataSO tile)
@@ -289,12 +384,23 @@ namespace GoblinRevenge.Board
                 return;
             }
 
-            BoardTileDataSO tile = model.GetTile(model.PawnIndex);
+            UpdateStatus(model.PawnIndex);
+        }
+
+        private void UpdateStatus(int displayIndex)
+        {
+            if (model == null)
+            {
+                return;
+            }
+
+            int safeIndex = Mathf.Clamp(displayIndex, 0, model.LastIndex);
+            BoardTileDataSO tile = model.GetTile(safeIndex);
             string tileName = tile != null ? tile.DisplayName : "-";
             string roll = BoardRunState.LastRoll > 0 ? BoardRunState.LastRoll.ToString() : "-";
             string text =
                 $"<b>BÀN CỜ</b>\n" +
-                $"Ô hiện tại: <b>{model.PawnIndex + 1}/{model.TileCount}</b> – {tileName}\n" +
+                $"Ô hiện tại: <b>{safeIndex + 1}/{model.TileCount}</b> – {tileName}\n" +
                 $"Xúc xắc d4: <b>{roll}</b>";
 
             hud.SetStatus(text);
