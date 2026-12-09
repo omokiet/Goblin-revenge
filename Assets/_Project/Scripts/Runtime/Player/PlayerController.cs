@@ -49,10 +49,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     private bool currentAttackIsLight;
     private float facingDirection = 1f;
     private Coroutine attackCoroutine;
+    private Coroutine dashCoroutine;
     private Coroutine hitstopCoroutine;
     private bool isHitstopping;
+    private float stunEndTime;
 
-    private bool IsInvulnerable => Time.time < invulnerableEndTime;
+    public bool IsInvulnerable => Time.time < invulnerableEndTime;
+    public bool IsStunned => Time.time < stunEndTime;
     public bool IsAttacking => isAttacking;
 
     void OnValidate()
@@ -92,6 +95,8 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         UpdateDashRecharge();
 
+        if (IsStunned) return;
+
         if (!isAttacking && !isDashing && Time.time - lastCombatActionTime > playerData.ComboResetTime)
         {
             lightComboIndex = 0;
@@ -107,7 +112,13 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     void FixedUpdate()
     {
-        if (isDead || isDashing || playerData == null) return;
+        if (isDead || IsStunned)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        if (isDashing || playerData == null) return;
 
         if (isAttacking)
         {
@@ -198,6 +209,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         rb.linearVelocity = Vector2.zero;
         if (anim != null) anim.speed = 1f;
         isDashing = false;
+        dashCoroutine = null;
         lastCombatActionTime = Time.time;
     }
 
@@ -227,7 +239,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         if ((kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame) && currentDashCharges > 0)
         {
-            StartCoroutine(PerformDash());
+            dashCoroutine = StartCoroutine(PerformDash());
         }
     }
 
@@ -387,22 +399,58 @@ public class PlayerController : MonoBehaviour, IDamageable
         return hitAny;
     }
 
+    // Jester's Suicide Bomb latches onto the player for 1s before detonating,
+    // so external enemies need a stun lock that interrupts mid-flight attacks and dashes cleanly.
+    public void ApplyStun(float duration)
+    {
+        if (isDead || duration <= 0f) return;
+
+        CancelActiveActions();
+        stunEndTime = Mathf.Max(stunEndTime, Time.time + duration);
+        if (hurtAnim != null) PlayAnimation(hurtAnim, forceRestart: true);
+    }
+
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
         if (isDead || IsInvulnerable || playerData == null) return;
 
-        float actualDamage = playerData.CalculateDamageTaken(rawDamage);
-
+        float actualDamage = DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
-
-        if (hurtAnim != null) PlayAnimation(hurtAnim);
 
         if (currentHP <= 0f)
         {
             isDead = true;
-            rb.linearVelocity = Vector2.zero;
+            CancelActiveActions();
             if (deathAnim != null) PlayAnimation(deathAnim);
+            return;
         }
+
+        if (hurtAnim != null) PlayAnimation(hurtAnim);
+    }
+
+    private void CancelActiveActions()
+    {
+        if (attackCoroutine != null)
+        {
+            StopCoroutine(attackCoroutine);
+            attackCoroutine = null;
+        }
+
+        if (dashCoroutine != null)
+        {
+            StopCoroutine(dashCoroutine);
+            dashCoroutine = null;
+        }
+
+        isAttacking = false;
+        currentAttackIsLight = false;
+        isDashing = false;
+        ResetHitstop();
+        if (anim != null) anim.speed = 1f;
+
+        moveInput = Vector2.zero;
+        isSprinting = false;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
     }
 
     private void OnDrawGizmosSelected()

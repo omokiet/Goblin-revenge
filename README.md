@@ -57,20 +57,24 @@ Assets/
 ## Quy định chung khi làm việc
 
 ### 1. Tổ chức Scene, Prefab & Tránh Conflict
+
 - Chỉ làm việc trong `Assets/_Project/` theo đúng phân hệ phụ trách; hạn chế sửa chéo Scene hoặc Prefab dùng chung cùng lúc.
 - Không di chuyển hoặc chỉnh sửa các asset hệ thống trong `Assets/Settings/` nếu chưa thống nhất với cả nhóm.
 - Tách logic ra script nhỏ theo chức năng trong `Scripts/Runtime/<PhânHệ>/`; tránh nhét toàn bộ vào một file hoặc một Scene chung.
 
 ### 2. Dữ liệu dùng chung (`ScriptableObject`)
+
 - Toàn bộ chỉ số cân bằng (HP, DEF, ATK, Speed, tỉ lệ rơi đồ, giá Shop, cấu hình Wave, hiệu ứng Stone/Card/Tile) phải tách ra `ScriptableObject` lưu tại `Assets/_Project/Data/`, không hardcode trong code.
 
 ### 3. Quy ước đặt tên
+
 - **Tên file & thư mục:** Không dấu tiếng Việt, không khoảng trắng.
 - **Sprites / Audio:** `snake_case` (ví dụ: `player_idle.png`, `tile_monster.png`).
 - **C# Scripts / Folders / Classes:** `PascalCase` (ví dụ: `ArcherEnemy.cs`, `WaveSpawner.cs`).
 - **Prefabs / ScriptableObjects / Scenes:** `PascalCase` kèm tiền tố phân loại khi cần (ví dụ: `PF_Jester.prefab`, `SO_Stone_Fire.asset`).
 
 ### 4. Quy tắc Git, Git LFS & File `.meta`
+
 - **Không code trực tiếp trên `main`.** Mỗi chức năng, sửa lỗi hoặc hạng mục mới bắt buộc phải bẻ nhánh từ `main` mới nhất.
 - **Chuẩn đặt tên nhánh (viết thường, không dấu, nối bằng `-`):**
   - `feat/<ten-chuc-nang>` — thêm chức năng mới (ví dụ: `feat/wave-spawner`, `feat/archer-jester`)
@@ -86,6 +90,7 @@ Assets/
   - Tuyệt đối không commit `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `Builds/`.
 
 #### Hướng dẫn quy trình bẻ nhánh & merge tránh conflict
+
 1. **Cập nhật `main` và tạo nhánh mới:**
    ```bash
    git checkout main
@@ -98,13 +103,26 @@ Assets/
    git add <file-va-file.meta>
    git commit -m "feat(scope): mo ta ngan gon"
    ```
-3. **Đồng bộ `main` vào nhánh để xử lý conflict trước khi merge:**
-   ```bash
-   git fetch origin
-   git merge origin/main
-   ```
-   - Nếu có conflict trên file Unity (`.unity`, `.prefab`, `.asset`), không tự đoán sửa tay trên YAML khi chưa hiểu rõ — mở Unity Editor kiểm tra lại reference/missing script sau khi resolve.
-   - Chạy playtest nhanh trong Unity đảm bảo không lỗi compile trước bước tiếp theo.
+3. **Đồng bộ `main` mới nhất về nhánh hiện tại trước khi test hoặc merge (`rebase`):**
+   - Nếu đang có thay đổi chưa commit, lưu tạm bằng `stash` (hoặc `commit` trên nhánh riêng trước):
+     ```bash
+     git stash push -u -m "wip"
+     ```
+   - Chuyển về `main`, kéo code mới, quay lại nhánh làm việc và `rebase`:
+     ```bash
+     git checkout main
+     git pull origin main
+     git checkout feat/ten-chuc-nang
+     git rebase main
+     ```
+   - Khôi phục lại thay đổi vừa lưu tạm (nếu bước đầu có `stash`):
+     ```bash
+     git stash pop
+     ```
+   - Nếu có conflict trên file Unity (`.unity`, `.prefab`, `.asset`), không tự đoán sửa tay trên YAML khi chưa hiểu rõ — giải quyết xong phải mở Unity Editor kiểm tra reference/missing script.
+   - Chạy **EditMode Tests** và **Playtest** trong Unity đảm bảo không lỗi compile hay hỏng chức năng trước khi push.
+   - *(Lưu ý: nếu nhánh đã `push` lên `origin` từ trước khi `rebase`, dùng `git push --force-with-lease`; không bao giờ `rebase` trực tiếp nhánh `main`.)*
+
 4. **Push và Merge vào `main`:**
    - Cách chuẩn nhóm (khuyên dùng qua GitHub Pull Request):
      ```bash
@@ -121,6 +139,7 @@ Assets/
      ```
 
 ### 5. Kiểm thử & Chất lượng code
+
 - Logic độc lập cảnh (công thức sát thương DEF `K = 100`, tung xúc xắc `d4`, sinh map 31 ô, `Shuffle`, tính Max HP, điều kiện Wave) cần có Unit Test trong `Tests/EditMode/`.
 - Luồng chuyển cảnh Bàn cờ ↔ Phòng phải bảo toàn trạng thái run (HP, Max HP, vàng, Stone, Card, trang bị, danh sách ô đã xóa).
 - Giữ code đơn giản đúng phạm vi tính năng, không cài thêm package/plugin ngoài khi chưa cần thiết.
@@ -128,23 +147,26 @@ Assets/
 
 ---
 
-## Checklist công việc (Kế hoạch 10 ngày)
+## Checklist công việc
 
-### Ngày 1 — Khởi tạo & Dữ liệu dùng chung
+### Khởi tạo & Dữ liệu dùng chung
+
 - [x] Chốt phiên bản Unity (`6000.6.0f1`), cấu hình Git + LFS + `.gitignore`, tạo cấu trúc thư mục `Assets/_Project/`, quy ước đặt tên và sắp xếp asset pack
-- [ ] Chốt các điểm mở trong thiết kế (Boss King, điều kiện thua Phòng thử thách, xử lý trùng Stone Lv3 / Trang bị, cơ chế Wave lần 3)
-- [ ] Tạo `ScriptableObject` dùng chung: Quái, Stone, Card, Loại ô bàn cờ, Trang bị, Wave
+- [x] Chốt các điểm mở trong thiết kế (Boss King, điều kiện thua Phòng thử thách, xử lý trùng Stone Lv3 / Trang bị, cơ chế Wave lần 3)
+- [x] Tạo `ScriptableObject` dùng chung: Quái, Stone, Card, Loại ô bàn cờ, Trang bị, Wave
 
-### Ngày 2–3 — Vertical Slice (`Start → Phòng quái → Thắng → Về bàn cờ`)
-- [ ] Bàn cờ 31 ô, quân cờ, animation xúc xắc `d4` và di chuyển theo số bước
+### Vertical Slice (`Start → Phòng quái → Thắng → Về bàn cờ`)
+
+- [x] Bàn cờ 31 ô, quân cờ, animation xúc xắc `d4` và di chuyển theo số bước
 - [x] Sinh map ngẫu nhiên theo 3 Row; cố định ô `1`, `11`, `21`, `31`; dừng tại ô góc `11`/`21` rồi đi tiếp
 - [ ] Nhân vật chính: di chuyển WASD, Light 4 đòn, Heavy 2 đòn, Dash, công thức DEF (`K = 100`) và Animator
 - [ ] Quái `Soldier` (chém kiếm, Guard CD `4s`, bị Heavy phá Guard stun `2s`) và phòng quái đầu tiên
 - [ ] Chuyển cảnh Bàn cờ ↔ Phòng, giữ nguyên HP, vàng, vật phẩm và xóa ô đã hoàn thành
 
-### Ngày 4–6 — Nội dung chính (`Must` & `Should`)
+### Nội dung chính (`Must` & `Should`)
+
 - [ ] Menu thưởng `1/6` (3 Stone + 3 Card)
-- [ ] Quái `Archer` (nỏ tầm xa, dao áp sát, Rapid Fire) và `Jester` (lao tới ôm bom, bị Counter rơi bom + stun `2s` + bỏ chạy, Evade trục Y tự nổ)
+- [x] Quái `Archer` (nỏ tầm xa, dao áp sát, Rapid Fire) và `Jester` (lao tới ôm bom, bị Counter rơi bom + stun `2s` + bỏ chạy, Evade trục Y tự nổ)
 - [ ] Quái `Tank` (chùy, che trước `Archer`, hất khiên, Charge CD `15s`) và `Draconic Knight` (bổ rìu Unblockable, Fireball CD `8s`)
 - [ ] Wave Spawner theo Row & lần vào (giãn cách `0.35s–0.5s`, giới hạn `7–9` quái sống đồng thời)
 - [ ] Đủ 4 Stone (`Lửa`, `Băng`, `Độc`, `Điện`) × `Lv3`, hoạt động độc lập và nâng cấp khi nhặt trùng
@@ -154,19 +176,23 @@ Assets/
 - [ ] Trang bị rơi `15%` (`Mũ` +50 Max HP, `Giáp` +20 DEF, `Găng` +7 ATK)
 - [ ] Boss `King` tại Ô 31 (bản tối giản `1–2` pha)
 
-### Ngày 7 — Feature Freeze & Tích hợp
+### Feature Freeze & Tích hợp
+
 - [ ] Phòng sự kiện (2 event đổi máu ↔ Card/Stone, cho phép từ chối)
 - [ ] Ghép toàn bộ hệ thống chơi thông suốt 1 run từ Ô 1 đến Ô 31 (**Feature Freeze**, ngừng thêm tính năng mới)
 
-### Ngày 8 — UI, Audio/VFX & Cân bằng
+### UI, Audio/VFX & Cân bằng
+
 - [ ] Hoàn thiện HUD (thanh máu, vàng, kho Stone/Card/Trang bị), hiệu ứng trúng đòn VFX và âm thanh chính
 - [ ] Cân bằng chỉ số qua mô phỏng/playtest (mục tiêu `~11` lượt/run, `~3.5` phòng quái, `10–15` phút/run)
-- [ ] *(Tùy chọn - Could)* Dev/Test mode, Quiz, Event Buff/Debuff
+- [ ] _(Tùy chọn - Could)_ Dev/Test mode, Quiz, Event Buff/Debuff
 
-### Ngày 9 — Playtest & Sửa lỗi
+### Playtest & Sửa lỗi
+
 - [ ] Chạy kiểm thử toàn bộ test case (`TB`, `TC`, `TS`, `TR`, `TT`, `TD`, `TG`, `TU`) và EditMode/PlayMode Test
 - [ ] Sửa dứt điểm lỗi `Blocker` và `Major` (đạt tối thiểu `90%` test case mục `Must`)
 
-### Ngày 10 — Build & Bàn giao
+### Build & Bàn giao
+
 - [ ] Build bản Windows (`1920×1080`), test chạy liên tục 10 phút không crash
 - [ ] Quay video gameplay dự phòng, hoàn thiện báo cáo và slide thuyết trình

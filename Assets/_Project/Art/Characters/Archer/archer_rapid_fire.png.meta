@@ -142,12 +142,12 @@ TextureImporter:
       name: archer_rapid_fire_0
       rect:
         serializedVersion: 2
-        x: 260
-        y: 19
-        width: 146
-        height: 275
+        x: 0
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -164,12 +164,12 @@ TextureImporter:
       name: archer_rapid_fire_1
       rect:
         serializedVersion: 2
-        x: 898
-        y: 19
-        width: 224
-        height: 276
+        x: 640
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -186,12 +186,12 @@ TextureImporter:
       name: archer_rapid_fire_2
       rect:
         serializedVersion: 2
-        x: 1540
-        y: 19
-        width: 163
-        height: 275
+        x: 1280
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -208,12 +208,12 @@ TextureImporter:
       name: archer_rapid_fire_3
       rect:
         serializedVersion: 2
-        x: 1702
-        y: 201
-        width: 60
-        height: 14
+        x: 1920
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -226,121 +226,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: archer_rapid_fire_4
-      rect:
-        serializedVersion: 2
-        x: 1747
-        y: 213
-        width: 46
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6b48c35fa968d1ef0800000000000000
-      internalID: -135804413653777226
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: archer_rapid_fire_5
-      rect:
-        serializedVersion: 2
-        x: 1792
-        y: 209
-        width: 60
-        height: 14
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 50259b30f5c3bc9e0800000000000000
-      internalID: -1600118863818042875
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: archer_rapid_fire_6
-      rect:
-        serializedVersion: 2
-        x: 2177
-        y: 19
-        width: 235
-        height: 276
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6731ba9753db9a7a0800000000000000
-      internalID: -6365348560939314314
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: archer_rapid_fire_7
-      rect:
-        serializedVersion: 2
-        x: 2442
-        y: 201
-        width: 60
-        height: 14
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 298cf40878b2c6c20800000000000000
-      internalID: 3200981296126871698
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: archer_rapid_fire_8
-      rect:
-        serializedVersion: 2
-        x: 2397
-        y: 205
-        width: 46
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 754a900e6efa7f460800000000000000
-      internalID: 7275477129176392791
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: d86bf4659c73bfc4c81ac864ab2b52e0
     internalID: 0
     vertices: []
     indices: 
@@ -348,17 +238,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":640.0,"y":512.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       archer_rapid_fire_0: -7651347821549985993
       archer_rapid_fire_1: -7680618336902999815
       archer_rapid_fire_2: 387876121113148299
       archer_rapid_fire_3: 7356136300364299481
-      archer_rapid_fire_4: -135804413653777226
-      archer_rapid_fire_5: -1600118863818042875
-      archer_rapid_fire_6: -6365348560939314314
-      archer_rapid_fire_7: 3200981296126871698
-      archer_rapid_fire_8: 7275477129176392791
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
