@@ -153,7 +153,7 @@ TextureImporter:
         width: 381
         height: 506
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -170,12 +170,12 @@ TextureImporter:
       name: heavy_soldier_charge_1
       rect:
         serializedVersion: 2
-        x: 1083
+        x: 1063
         y: 15
-        width: 592
+        width: 612
         height: 509
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -192,12 +192,12 @@ TextureImporter:
       name: heavy_soldier_charge_2
       rect:
         serializedVersion: 2
-        x: 2107
+        x: 2082
         y: 15
-        width: 592
+        width: 617
         height: 520
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -216,10 +216,10 @@ TextureImporter:
         serializedVersion: 2
         x: 3295
         y: 22
-        width: 527
+        width: 566
         height: 523
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -232,165 +232,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_4
-      rect:
-        serializedVersion: 2
-        x: 3811
-        y: 477
-        width: 15
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ce84e59f9207ce2d0800000000000000
-      internalID: -3248097905661294356
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_5
-      rect:
-        serializedVersion: 2
-        x: 3832
-        y: 471
-        width: 14
-        height: 10
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 39fed31a5ab6bb470800000000000000
-      internalID: 8411435088163499923
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_6
-      rect:
-        serializedVersion: 2
-        x: 1060
-        y: 459
-        width: 312
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e48991bf9b0e2e350800000000000000
-      internalID: 6044640739270957134
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_7
-      rect:
-        serializedVersion: 2
-        x: 2084
-        y: 459
-        width: 312
-        height: 8
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 58c89fe1fa1ad4650800000000000000
-      internalID: 6218804433979542661
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_8
-      rect:
-        serializedVersion: 2
-        x: 3826
-        y: 439
-        width: 36
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 907645739b0d28840800000000000000
-      internalID: 5224968011619002121
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_9
-      rect:
-        serializedVersion: 2
-        x: 1061
-        y: 232
-        width: 272
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b56d9ff717df7d8e0800000000000000
-      internalID: -1668586472997267877
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: heavy_soldier_charge_10
-      rect:
-        serializedVersion: 2
-        x: 2085
-        y: 232
-        width: 272
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a6539c7b319de0260800000000000000
-      internalID: 7065823544101909866
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: e1e751449feb036439b98242ccc21fab
     internalID: 0
     vertices: []
     indices: 

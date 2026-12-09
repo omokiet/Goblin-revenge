@@ -32,6 +32,7 @@ MonoBehaviour:
   - 46
   ComboResetTime: 2
   LightFinisherRecoveryTime: 0.75
+  HeavyFinisherRecoveryTime: 1.5
   FallbackAttackDuration: 0.28
   LightHitstopDuration: 0.04
   FinisherHitstopDuration: 0.08
