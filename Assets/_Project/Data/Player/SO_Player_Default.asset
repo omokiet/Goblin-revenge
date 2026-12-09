@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c57b391a1429410418ede8d9df26f168, type: 3}
+  m_Name: SO_Player_Default
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.PlayerDataSO
+  MaxHp: 200
+  Defense: 15
+  DefenseConstantK: 100
+  SpeedX: 6.5
+  SpeedY: 4.2
+  SprintMultiplier: 1.45
+  DashSpeed: 16
+  DashDuration: 0.18
+  MaxDashCharges: 2
+  DashRechargeDuration: 1
+  LightComboDamages:
+  - 14
+  - 16
+  - 18
+  - 24
+  HeavyComboDamages:
+  - 34
+  - 46
+  ComboResetTime: 2
+  LightFinisherRecoveryTime: 0.75
+  FallbackAttackDuration: 0.28
+  LightHitstopDuration: 0.04
+  FinisherHitstopDuration: 0.08
+  LightLungeDistance: 0.18
+  HeavyLungeDistance: 0.28
+  AttackLungeDuration: 0.08

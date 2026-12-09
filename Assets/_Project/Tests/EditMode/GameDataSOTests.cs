@@ -71,5 +71,19 @@ namespace GoblinRevenge.Tests.EditMode
             Object.DestroyImmediate(restCard);
             Object.DestroyImmediate(changeCard);
         }
+
+        [Test]
+        public void CalculateDamageTaken_UsesDefenseFormulaWithK100()
+        {
+            PlayerDataSO player = ScriptableObject.CreateInstance<PlayerDataSO>();
+            player.Defense = 25f;
+            player.DefenseConstantK = 100f;
+
+            // 100 * (100 / (100 + 25)) = 80
+            Assert.AreEqual(80f, player.CalculateDamageTaken(100f), 0.0001f);
+            Assert.AreEqual(0f, player.CalculateDamageTaken(-10f), 0.0001f);
+
+            Object.DestroyImmediate(player);
+        }
     }
 }

@@ -314,6 +314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a95617516245ce4f96a7a0d7749ab1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  playerData: {fileID: 11400000, guid: 519257e66a8e48b4997857476cb0fe2c, type: 2}
   idleAnim: {fileID: 7400000, guid: ac2b67ef28cfac240ab3d0e6e9bc9f6b, type: 2}
   walkAnim: {fileID: 7400000, guid: 409454eb8dcff244ea2dd0537d767299, type: 2}
   runAnim: {fileID: 7400000, guid: 9d9fdc6ac02dd474d86ff3deea1e9141, type: 2}
@@ -333,30 +334,4 @@ MonoBehaviour:
   enemyLayers:
     serializedVersion: 2
     m_Bits: 64
-  maxHP: 200
   currentHP: 0
-  defense: 15
-  defenseConstantK: 50
-  speedX: 6.5
-  speedY: 4.2
-  sprintMultiplier: 1.45
-  dashSpeed: 16
-  dashDuration: 0.18
-  maxDashCharges: 2
-  dashCooldown: 0.6
-  lightComboDamages:
-  - 14
-  - 16
-  - 18
-  - 24
-  heavyComboDamages:
-  - 34
-  - 46
-  comboResetTime: 0.85
-  lightComboEndPause: 0.5
-  attackLockTime: 0.28
-  lightHitstopDuration: 0.04
-  heavyHitstopDuration: 0.08
-  lightLungeDistance: 0.18
-  heavyLungeDistance: 0.28
-  attackLungeDuration: 0.08

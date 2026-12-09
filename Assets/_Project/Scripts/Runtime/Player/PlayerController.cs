@@ -1,12 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour, IDamageable
 {
+    [Header("=== DỮ LIỆU CHỈ SỐ (SCRIPTABLE OBJECT) ===")]
+    public PlayerDataSO playerData;
+
     [Header("=== KÉO THẢ ANIMATION CLIPS VÀO ĐÂY ===")]
     public AnimationClip idleAnim;
     public AnimationClip walkAnim;
@@ -22,53 +26,25 @@ public class PlayerController : MonoBehaviour, IDamageable
     public float attackRange = 0.9f;
     public LayerMask enemyLayers;
 
-    [Header("=== CHỈ SỐ CƠ BẢN (STATS) ===")]
-    public float maxHP = 200f;
+    [Header("=== TRẠNG THÁI HIỆN TẠI (RUNTIME) ===")]
     public float currentHP;
-    public float defense = 15f;
-    public float defenseConstantK = 100f;
-
-    [Header("=== TỐC ĐỘ DI CHUYỂN (2.5D) ===")]
-    public float speedX = 6.5f;
-    public float speedY = 4.2f;
-    public float sprintMultiplier = 1.45f;
-
-    [Header("=== LƯỚT (DASH) ===")]
-    public float dashSpeed = 16f;
-    public float dashDuration = 0.18f;
-    public int maxDashCharges = 2;
-    public float dashCooldown = 1f;
-
-    [Header("=== SÁT THƯƠNG COMBO ===")]
-    public float[] lightComboDamages = { 14f, 16f, 18f, 24f };
-    public float[] heavyComboDamages = { 34f, 46f };
-    public float comboResetTime = 2f;
-    public float lightComboEndPause = 0.75f;
-    public float attackLockTime = 0.28f;
-
-    [Header("=== CẢM GIÁC ĐÁNH (HITSTOP & LUNGE) ===")]
-    public float lightHitstopDuration = 0.04f;
-    public float heavyHitstopDuration = 0.08f;
-    public float lightLungeDistance = 0.18f;
-    public float heavyLungeDistance = 0.28f;
-    public float attackLungeDuration = 0.08f;
 
     private Rigidbody2D rb;
     private Animator anim;
-    private string currentAnimState;
+    private string currentAnimClipName;
 
     private Vector2 moveInput;
     private bool isSprinting;
     private bool isDashing;
     private int currentDashCharges;
-    private float dashCooldownTimer;
-    private float iframeEndTime;
+    private float dashRechargeTimer;
+    private float invulnerableEndTime;
     private bool isAttacking;
     private bool isDead;
 
-    private int lightStep = 0;
-    private int heavyStep = 0;
-    private float lastAttackTime;
+    private int lightComboIndex = 0;
+    private int heavyComboIndex = 0;
+    private float lastCombatActionTime;
     private float nextLightAttackAllowedTime;
     private bool currentAttackIsLight;
     private float facingDirection = 1f;
@@ -76,7 +52,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Coroutine hitstopCoroutine;
     private bool isHitstopping;
 
-    private bool IsInvulnerable => Time.time < iframeEndTime;
+    private bool IsInvulnerable => Time.time < invulnerableEndTime;
     public bool IsAttacking => isAttacking;
 
     void OnValidate()
@@ -98,20 +74,28 @@ public class PlayerController : MonoBehaviour, IDamageable
         rb = GetComponent<Rigidbody2D>();
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         anim = GetComponent<Animator>();
-        currentHP = maxHP;
-        currentDashCharges = maxDashCharges;
+
+        if (playerData == null)
+        {
+            Debug.LogError("[PlayerController] Chưa gán PlayerDataSO (SO_Player_Default) vào Inspector!", this);
+            enabled = false;
+            return;
+        }
+
+        currentHP = playerData.MaxHp;
+        currentDashCharges = playerData.MaxDashCharges;
     }
 
     void Update()
     {
-        if (isDead) return;
+        if (isDead || playerData == null) return;
 
-        UpdateDashCooldown();
+        UpdateDashRecharge();
 
-        if (!isAttacking && !isDashing && Time.time - lastAttackTime > comboResetTime)
+        if (!isAttacking && !isDashing && Time.time - lastCombatActionTime > playerData.ComboResetTime)
         {
-            lightStep = 0;
-            heavyStep = 0;
+            lightComboIndex = 0;
+            heavyComboIndex = 0;
         }
 
         if (isDashing) return;
@@ -123,7 +107,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     void FixedUpdate()
     {
-        if (isDead || isDashing) return;
+        if (isDead || isDashing || playerData == null) return;
 
         if (isAttacking)
         {
@@ -131,10 +115,10 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
 
-        float currentMult = isSprinting ? sprintMultiplier : 1f;
+        float currentMult = isSprinting ? playerData.SprintMultiplier : 1f;
         Vector2 velocity = new Vector2(
-            moveInput.x * speedX * currentMult,
-            moveInput.y * speedY * currentMult
+            moveInput.x * playerData.SpeedX * currentMult,
+            moveInput.y * playerData.SpeedY * currentMult
         );
 
         rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
@@ -164,15 +148,15 @@ public class PlayerController : MonoBehaviour, IDamageable
         transform.localScale = scale;
     }
 
-    private void UpdateDashCooldown()
+    private void UpdateDashRecharge()
     {
-        if (currentDashCharges >= maxDashCharges) return;
+        if (currentDashCharges >= playerData.MaxDashCharges) return;
 
-        dashCooldownTimer -= Time.deltaTime;
-        if (dashCooldownTimer <= 0f)
+        dashRechargeTimer -= Time.deltaTime;
+        if (dashRechargeTimer <= 0f)
         {
-            currentDashCharges = maxDashCharges;
-            dashCooldownTimer = 0f;
+            currentDashCharges = playerData.MaxDashCharges;
+            dashRechargeTimer = 0f;
         }
     }
 
@@ -188,15 +172,15 @@ public class PlayerController : MonoBehaviour, IDamageable
         currentAttackIsLight = false;
         isDashing = true;
         currentDashCharges = Mathf.Max(0, currentDashCharges - 1);
-        dashCooldownTimer = dashCooldown;
+        dashRechargeTimer = playerData.DashRechargeDuration;
 
-        iframeEndTime = Time.time + dashDuration;
+        invulnerableEndTime = Time.time + playerData.DashDuration;
 
         if (dashAnim != null)
         {
-            if (anim != null && dashDuration > 0f)
+            if (anim != null && playerData.DashDuration > 0f)
             {
-                anim.speed = dashAnim.length / dashDuration;
+                anim.speed = dashAnim.length / playerData.DashDuration;
             }
             PlayAnimation(dashAnim, forceRestart: true);
         }
@@ -204,9 +188,9 @@ public class PlayerController : MonoBehaviour, IDamageable
         Vector2 dashDir = (moveInput.sqrMagnitude > 0.01f ? moveInput : new Vector2(facingDirection, 0f)).normalized;
 
         float elapsed = 0f;
-        while (elapsed < dashDuration)
+        while (elapsed < playerData.DashDuration)
         {
-            rb.linearVelocity = dashDir * dashSpeed;
+            rb.linearVelocity = dashDir * playerData.DashSpeed;
             yield return new WaitForFixedUpdate();
             elapsed += Time.fixedDeltaTime;
         }
@@ -214,7 +198,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         rb.linearVelocity = Vector2.zero;
         if (anim != null) anim.speed = 1f;
         isDashing = false;
-        lastAttackTime = Time.time;
+        lastCombatActionTime = Time.time;
     }
 
     private void HandleMovementInput()
@@ -257,7 +241,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         bool heavyPressed = (kb != null && kb.kKey.wasPressedThisFrame)
                             || (mouse != null && mouse.rightButton.wasPressedThisFrame);
 
-        if (heavyPressed && (!isAttacking || currentAttackIsLight))
+        if (heavyPressed && (!isAttacking || currentAttackIsLight) && playerData.HeavyComboDamages != null && playerData.HeavyComboDamages.Length > 0)
         {
             if (attackCoroutine != null)
             {
@@ -265,25 +249,25 @@ public class PlayerController : MonoBehaviour, IDamageable
                 attackCoroutine = null;
             }
 
-            lightStep = 0;
-            int stepIndex = heavyStep;
-            float dmg = heavyComboDamages[stepIndex];
+            lightComboIndex = 0;
+            int stepIndex = heavyComboIndex % playerData.HeavyComboDamages.Length;
+            float dmg = playerData.HeavyComboDamages[stepIndex];
             AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
 
-            heavyStep = (stepIndex + 1) % heavyComboDamages.Length;
-            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: false, isComboFinisher: false, heavyLungeDistance, heavyHitstopDuration));
+            heavyComboIndex = (stepIndex + 1) % playerData.HeavyComboDamages.Length;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: false, isComboFinisher: false, playerData.HeavyLungeDistance, playerData.FinisherHitstopDuration));
         }
-        else if (lightPressed && !isAttacking && Time.time >= nextLightAttackAllowedTime)
+        else if (lightPressed && !isAttacking && Time.time >= nextLightAttackAllowedTime && playerData.LightComboDamages != null && playerData.LightComboDamages.Length > 0)
         {
-            heavyStep = 0;
-            int stepIndex = lightStep;
-            float dmg = lightComboDamages[stepIndex];
+            heavyComboIndex = 0;
+            int stepIndex = lightComboIndex % playerData.LightComboDamages.Length;
+            float dmg = playerData.LightComboDamages[stepIndex];
             AnimationClip clip = (lightComboAnims != null && stepIndex < lightComboAnims.Length) ? lightComboAnims[stepIndex] : null;
 
-            lightStep = (stepIndex + 1) % lightComboDamages.Length;
-            bool isComboFinisher = lightStep == 0;
-            float hitstop = isComboFinisher ? heavyHitstopDuration : lightHitstopDuration;
-            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: true, isComboFinisher, lightLungeDistance, hitstop));
+            lightComboIndex = (stepIndex + 1) % playerData.LightComboDamages.Length;
+            bool isComboFinisher = lightComboIndex == 0;
+            float hitstop = isComboFinisher ? playerData.FinisherHitstopDuration : playerData.LightHitstopDuration;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: true, isComboFinisher, playerData.LightLungeDistance, hitstop));
         }
     }
 
@@ -297,17 +281,18 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         isAttacking = true;
         currentAttackIsLight = isLightAttack;
-        lastAttackTime = Time.time;
+        lastCombatActionTime = Time.time;
 
         if (clip != null) PlayAnimation(clip, forceRestart: true);
 
         float lungeElapsed = 0f;
-        if (lungeDistance > 0f && attackLungeDuration > 0f)
+        float lungeDuration = playerData.AttackLungeDuration;
+        if (lungeDistance > 0f && lungeDuration > 0f)
         {
-            float lungeSpeed = lungeDistance / attackLungeDuration;
-            while (lungeElapsed < attackLungeDuration)
+            float lungeSpeed = lungeDistance / lungeDuration;
+            while (lungeElapsed < lungeDuration)
             {
-                float step = Mathf.Min(Time.fixedDeltaTime, attackLungeDuration - lungeElapsed);
+                float step = Mathf.Min(Time.fixedDeltaTime, lungeDuration - lungeElapsed);
                 rb.MovePosition(rb.position + new Vector2(facingDirection * lungeSpeed * step, 0f));
                 lungeElapsed += step;
                 yield return new WaitForFixedUpdate();
@@ -323,8 +308,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             TriggerHitstop(hitstopDuration);
         }
 
-        // Dùng chính độ dài của Animation Clip nếu có, nếu không thì dùng attackLockTime
-        float totalWaitTime = (clip != null) ? clip.length : attackLockTime;
+        // Dùng chính độ dài của Animation Clip nếu có, nếu không thì dùng FallbackAttackDuration
+        float totalWaitTime = (clip != null) ? clip.length : playerData.FallbackAttackDuration;
         float remainingWait = Mathf.Max(0f, totalWaitTime - lungeElapsed);
         if (remainingWait > 0f)
         {
@@ -334,11 +319,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         isAttacking = false;
         currentAttackIsLight = false;
         attackCoroutine = null;
-        lastAttackTime = Time.time;
+        lastCombatActionTime = Time.time;
 
-        if (isComboFinisher && lightComboEndPause > 0f)
+        if (isComboFinisher && playerData.LightFinisherRecoveryTime > 0f)
         {
-            nextLightAttackAllowedTime = Time.time + lightComboEndPause;
+            nextLightAttackAllowedTime = Time.time + playerData.LightFinisherRecoveryTime;
         }
     }
 
@@ -376,10 +361,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void PlayAnimation(AnimationClip clip, bool forceRestart = false)
     {
         if (anim == null || clip == null) return;
-        if (!forceRestart && currentAnimState == clip.name) return;
+        if (!forceRestart && currentAnimClipName == clip.name) return;
 
         anim.Play(clip.name, 0, 0f);
-        currentAnimState = clip.name;
+        currentAnimClipName = clip.name;
     }
 
     private bool DealDamageInArea(float rawDamage, bool isHeavyAttack)
@@ -404,11 +389,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
-        if (isDead || IsInvulnerable) return;
+        if (isDead || IsInvulnerable || playerData == null) return;
 
-        float k = Mathf.Max(0.01f, defenseConstantK);
-        float def = Mathf.Max(0f, defense);
-        float actualDamage = rawDamage * (k / (k + def));
+        float actualDamage = playerData.CalculateDamageTaken(rawDamage);
 
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
 

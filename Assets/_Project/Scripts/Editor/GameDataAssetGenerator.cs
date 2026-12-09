@@ -14,6 +14,8 @@ namespace GoblinRevenge.Editor
         [MenuItem("Goblin Revenge/Generate Default SO Assets")]
         public static void GenerateAll()
         {
+            GeneratePlayer();
+
             EquipmentDataSO helmet = UpsertAsset<EquipmentDataSO>(
                 $"{DataRoot}/Equipment/SO_Equip_Helmet.asset",
                 so =>
@@ -67,6 +69,33 @@ namespace GoblinRevenge.Editor
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[GoblinRevenge] Generated/updated all default ScriptableObject assets under Assets/_Project/Data.");
+        }
+
+        private static void GeneratePlayer()
+        {
+            UpsertAsset<PlayerDataSO>($"{DataRoot}/Player/SO_Player_Default.asset", so =>
+            {
+                so.MaxHp = 200f;
+                so.Defense = 15f;
+                so.DefenseConstantK = 100f;
+                so.SpeedX = 6.5f;
+                so.SpeedY = 4.2f;
+                so.SprintMultiplier = 1.45f;
+                so.DashSpeed = 16f;
+                so.DashDuration = 0.18f;
+                so.MaxDashCharges = 2;
+                so.DashRechargeDuration = 1f;
+                so.LightComboDamages = new[] { 14f, 16f, 18f, 24f };
+                so.HeavyComboDamages = new[] { 34f, 46f };
+                so.ComboResetTime = 2f;
+                so.LightFinisherRecoveryTime = 0.75f;
+                so.FallbackAttackDuration = 0.28f;
+                so.LightHitstopDuration = 0.04f;
+                so.FinisherHitstopDuration = 0.08f;
+                so.LightLungeDistance = 0.18f;
+                so.HeavyLungeDistance = 0.28f;
+                so.AttackLungeDuration = 0.08f;
+            });
         }
 
         private static void GenerateEnemies(
