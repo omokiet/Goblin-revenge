@@ -1,0 +1,93 @@
+using GoblinRevenge.Data;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GoblinRevenge.UI
+{
+    /// <summary>
+    /// Gốc UI dùng chung, sống xuyên scene (DontDestroyOnLoad): giữ theme + bể thưởng, chứa Túi đồ và Menu thưởng.
+    /// Đặt 1 object "GameUI" trong StartMenu và Board (menu Setup tự làm); bản trùng sẽ tự hủy.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class GameUi : MonoBehaviour
+    {
+        [SerializeField] private UiThemeSO theme;
+        [SerializeField] private RewardPoolSO rewardPool;
+
+        public static GameUi Instance { get; private set; }
+
+        public UiThemeSO Theme => theme;
+        public RewardPoolSO RewardPool => rewardPool;
+        public InventoryMenu Inventory { get; private set; }
+        public RewardMenu Reward { get; private set; }
+        public ConfirmDialog Confirm { get; private set; }
+
+        /// <summary>True khi đang mở Túi đồ, Menu thưởng hoặc hộp thoại xác nhận (bàn cờ không nhận phím/chuột tung xúc xắc).</summary>
+        public static bool IsModalOpen =>
+            Instance != null
+            && ((Instance.Inventory != null && Instance.Inventory.IsOpen)
+                || (Instance.Reward != null && Instance.Reward.IsOpen)
+                || (Instance.Confirm != null && Instance.Confirm.IsOpen));
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+
+            Inventory = GetComponent<InventoryMenu>();
+            if (Inventory == null)
+            {
+                Inventory = gameObject.AddComponent<InventoryMenu>();
+            }
+
+            Reward = GetComponent<RewardMenu>();
+            if (Reward == null)
+            {
+                Reward = gameObject.AddComponent<RewardMenu>();
+            }
+
+            Confirm = GetComponent<ConfirmDialog>();
+            if (Confirm == null)
+            {
+                Confirm = gameObject.AddComponent<ConfirmDialog>();
+            }
+
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                SceneManager.sceneLoaded -= OnSceneLoaded;
+                Instance = null;
+            }
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            // Đổi scene thì đóng túi đồ; menu thưởng đang chờ chọn thì để coroutine của nó tự xử lý.
+            if (Inventory != null)
+            {
+                Inventory.Close();
+            }
+
+            if (Confirm != null)
+            {
+                Confirm.Close();
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
+    }
+}

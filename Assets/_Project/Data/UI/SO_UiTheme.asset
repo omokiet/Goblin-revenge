@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96ae8e3a51ca33140b2711e42122288a, type: 3}
+  m_Name: SO_UiTheme
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.UI.UiThemeSO
+  StartBackground: {fileID: 2800000, guid: 18a2ba64ad6712b4c91415782b25d37c, type: 3}
+  StartTitleLogo: {fileID: 2800000, guid: 8e0475c521911bc45bcbfdd5f650370a, type: 3}
+  PanelDark: {fileID: 2800000, guid: 94ea97b627a75f345a3df0b6500bd4b4, type: 3}
+  PanelWood: {fileID: 2800000, guid: 860fc61b8433b164197a1d56b2372aa9, type: 3}
+  PanelBorder: 60
+  RewardSlot: {fileID: 2800000, guid: 00e83bc10fe76134dbcf74ba30d70db2, type: 3}
+  RewardSlotSelected: {fileID: 2800000, guid: c600bc3a57d8bfc48818bcb015312ac5, type: 3}
+  BannerRed: {fileID: 2800000, guid: 5edab216b1adb5644b635a363153cc08, type: 3}
+  BannerBlue: {fileID: 2800000, guid: 14ecccf25031e8b40874a7f4be758cdd, type: 3}
+  BannerPurple: {fileID: 2800000, guid: 7a8dfaad5def6414891e7f60fbb7f342, type: 3}
+  ButtonGold: {fileID: 2800000, guid: a91192bb1528f8f41a5c405b91c18d7a, type: 3}
+  ButtonGoldPressed: {fileID: 2800000, guid: b35fc1f61c3698c4d8931dc5a82d26a1, type: 3}
+  ButtonGreen: {fileID: 2800000, guid: 2fc73e383fdadc34bb3462d703565a0c, type: 3}
+  ButtonGreenPressed: {fileID: 2800000, guid: 0b0bdbb3f4daa2c4ba54a1a25d6b43c8, type: 3}
+  ButtonRed: {fileID: 2800000, guid: dbdb31d2da3bdea4cae9334e2d6b2439, type: 3}
+  ButtonRedPressed: {fileID: 2800000, guid: 8582a76c226e0fe4385be40d6f11cc2e, type: 3}
+  ButtonBlue: {fileID: 2800000, guid: 3e40a6cd0d5fee741aae934604957566, type: 3}
+  ButtonBluePressed: {fileID: 2800000, guid: 4a07d9f2c68c77b419d946dcce4723d0, type: 3}
+  ButtonDisabled: {fileID: 2800000, guid: bbe4ef97b5043d24a8bff70091adda96, type: 3}
+  RoundClose: {fileID: 2800000, guid: a7790f3c677b87342a7f2ec33c4940d1, type: 3}
+  RoundPause: {fileID: 2800000, guid: 00a00ad24e38a0c4599c21fa6dec97ec, type: 3}
+  HpBarFrame: {fileID: 2800000, guid: 1156632e96aff064d8bc0dae7f7a2a77, type: 3}
+  HpBarFill: {fileID: 2800000, guid: da0fe56e70b5c7a45a0b0db448804caa, type: 3}
+  HpBarFillDamage: {fileID: 2800000, guid: b203ce89caaab5f4a842fd3379b271b0, type: 3}
+  GoldPlate: {fileID: 2800000, guid: 3284fbe7130eee14c9bda3342c59fe73, type: 3}
+  StoneLevelBadges:
+  - {fileID: 2800000, guid: d2b288117e4749144a9462a362c9adbd, type: 3}
+  - {fileID: 2800000, guid: 6c7366590fac7bd4f97f2c9bbe41036d, type: 3}
+  - {fileID: 2800000, guid: 5d8c292c57065644b9bef4cbabe39d64, type: 3}
+  IconBag: {fileID: 2800000, guid: 9af646d0c77ad614a93d0e1bcee02676, type: 3}
+  IconCoin: {fileID: 2800000, guid: 5a0786557a772014ca8eb260adf5f1b8, type: 3}
+  IconHeart: {fileID: 2800000, guid: e28a427e1c499e74aaf63de8ddd27fa8, type: 3}
+  CardBack: {fileID: 2800000, guid: 1795a9da11a88a5489999f9e0b12ae61, type: 3}
+  EquipSlotIcons:
+  - {fileID: 2800000, guid: b104b03e47207a148ab8ee8537d18fcf, type: 3}
+  - {fileID: 2800000, guid: 6b4a2d97fca51414e853b500ee5ae638, type: 3}
+  - {fileID: 2800000, guid: 99dda10ffb190cc4e8f5c6ff6fcc9201, type: 3}

@@ -201,12 +201,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Board.BoardController
   layout: {fileID: 11400000, guid: 2e85437d475ee494baffacd5571f0101, type: 2}
+  playerData: {fileID: 0}
+  randomizeMapPerRun: 1
+  useFixedMapSeed: 0
+  fixedMapSeed: 12345
+  cornerStopPauseDuration: 0.45
   boardView: {fileID: 150434827}
   pawn: {fileID: 768336065}
   dice: {fileID: 989837084}
   hud: {fileID: 302399434}
   worldCamera: {fileID: 519420031}
   roomSceneName: 
+  firstColumnCombatRoomSceneName: Room02
   roomTileTypes: 04000000050000000600000009000000i
   fadeDuration: 0.35
   simulatedRoomDuration: 0.6
@@ -232,6 +238,15 @@ MonoBehaviour:
     height: 300
   hintCenter: {x: 1550, y: 760}
   fontSize: 26
+  theme: {fileID: 11400000, guid: feea41d739da15f42aa524ac22e71d0a, type: 2}
+  allowInventoryHotkey: 1
+  startMenuSceneName: StartMenu
+  homeButtonRect:
+    serializedVersion: 2
+    x: 24
+    y: 24
+    width: 250
+    height: 78
 --- !u!4 &302399435
 Transform:
   m_ObjectHideFlags: 0
@@ -958,6 +973,78 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1968497616
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1968497620}
+  - component: {fileID: 1968497619}
+  - component: {fileID: 1968497618}
+  - component: {fileID: 1968497617}
+  m_Layer: 0
+  m_Name: GameUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1968497617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968497616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a33397875c185c94c8fe374fcafe399a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.UI.RewardMenu
+--- !u!114 &1968497618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968497616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5338c0d654f0c042b6ea4d6e10e9e3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.UI.InventoryMenu
+--- !u!114 &1968497619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968497616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b5c489efc2a17346a83d057be509839, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.UI.GameUi
+  theme: {fileID: 11400000, guid: feea41d739da15f42aa524ac22e71d0a, type: 2}
+  rewardPool: {fileID: 11400000, guid: 06206d29cc03d9741bed6a6c4b718f8d, type: 2}
+--- !u!4 &1968497620
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968497616}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1979472871
 GameObject:
   m_ObjectHideFlags: 0
@@ -1175,3 +1262,4 @@ SceneRoots:
   - {fileID: 768336066}
   - {fileID: 989837086}
   - {fileID: 302399435}
+  - {fileID: 1968497620}

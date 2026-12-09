@@ -138,7 +138,14 @@ Assets/
      git branch -d feat/ten-chuc-nang
      ```
 
-### 5. Kiểm thử & Chất lượng code
+### 5. Màn hình bắt đầu & UI (Túi đồ, Menu thưởng)
+
+- UI vẽ bằng IMGUI giống `BoardHud` (không cần Canvas), code trong `Scripts/Runtime/UI/`, kho đồ của run ở `Scripts/Runtime/Core/RunInventory.cs` (`BoardRunState.Inventory`).
+- Sau khi pull, chạy menu **`Goblin Revenge/UI/Setup Start Menu + Board UI`**: tạo `Data/UI/SO_UiTheme.asset`, `Data/Rewards/SO_RewardPool.asset`, dựng `Scenes/Boot/StartMenu.unity` (đặt đầu Build Settings) và thêm object `GameUI` vào `Board.unity`. Chạy lại an toàn.
+- Thêm Stone/Card mới vào `Data/` thì chạy `Goblin Revenge/UI/Refresh Reward Pool` để cập nhật bể thưởng.
+- Phím: `I`/`Tab` mở Túi đồ trên bàn cờ, `ESC` đóng; Menu thưởng chọn bằng chuột hoặc phím `1–6` + `ENTER`.
+
+### 6. Kiểm thử & Chất lượng code
 
 - Logic độc lập cảnh (công thức sát thương DEF `K = 100`, tung xúc xắc `d4`, sinh map 31 ô, `Shuffle`, tính Max HP, điều kiện Wave) cần có Unit Test trong `Tests/EditMode/`.
 - Luồng chuyển cảnh Bàn cờ ↔ Phòng phải bảo toàn trạng thái run (HP, Max HP, vàng, Stone, Card, trang bị, danh sách ô đã xóa).
@@ -165,7 +172,7 @@ Assets/
 
 ### Nội dung chính (`Must` & `Should`)
 
-- [ ] Menu thưởng `1/6` (3 Stone + 3 Card)
+- [x] Menu thưởng `1/6` (3 Stone + 3 Card)
 - [x] Quái `Archer` (nỏ tầm xa, dao áp sát, Rapid Fire) và `Jester` (lao tới ôm bom, bị Counter rơi bom + stun `2s` + bỏ chạy, Evade trục Y tự nổ)
 - [ ] Quái `Tank` (chùy, che trước `Archer`, hất khiên, Charge CD `15s`) và `Draconic Knight` (bổ rìu Unblockable, Fireball CD `8s`)
 - [ ] Wave Spawner theo Row & lần vào (giãn cách `0.35s–0.5s`, giới hạn `7–9` quái sống đồng thời)

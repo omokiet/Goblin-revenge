@@ -1,0 +1,70 @@
+using UnityEngine;
+
+namespace GoblinRevenge.UI
+{
+    /// <summary>
+    /// Bộ texture dùng chung cho UI (màn hình bắt đầu, HUD bàn cờ, Túi đồ, Menu thưởng).
+    /// Tạo/cập nhật tự động bằng menu "Goblin Revenge/UI/Setup Start Menu + Board UI".
+    /// </summary>
+    [CreateAssetMenu(fileName = "SO_UiTheme", menuName = "Goblin Revenge/UI/Ui Theme")]
+    public class UiThemeSO : ScriptableObject
+    {
+        [Header("Màn hình bắt đầu")]
+        public Texture2D StartBackground;
+        public Texture2D StartTitleLogo;
+
+        [Header("Panel")]
+        public Texture2D PanelDark;
+        public Texture2D PanelWood;
+        [Tooltip("Viền 9-slice (pixel trên texture gốc 512px) của PanelDark/PanelWood.")]
+        public int PanelBorder = 60;
+        public Texture2D RewardSlot;
+        public Texture2D RewardSlotSelected;
+        public Texture2D BannerRed;
+        public Texture2D BannerBlue;
+        public Texture2D BannerPurple;
+
+        [Header("Nút")]
+        public Texture2D ButtonGold;
+        public Texture2D ButtonGoldPressed;
+        public Texture2D ButtonGreen;
+        public Texture2D ButtonGreenPressed;
+        public Texture2D ButtonRed;
+        public Texture2D ButtonRedPressed;
+        public Texture2D ButtonBlue;
+        public Texture2D ButtonBluePressed;
+        public Texture2D ButtonDisabled;
+        public Texture2D RoundClose;
+        public Texture2D RoundPause;
+
+        [Header("HUD")]
+        public Texture2D HpBarFrame;
+        public Texture2D HpBarFill;
+        public Texture2D HpBarFillDamage;
+        public Texture2D GoldPlate;
+        public Texture2D[] StoneLevelBadges = new Texture2D[3];
+
+        [Header("Icon")]
+        public Texture2D IconBag;
+        public Texture2D IconCoin;
+        public Texture2D IconHeart;
+        public Texture2D CardBack;
+        [Tooltip("Bóng mờ cho ô trang bị trống, theo thứ tự Mũ / Giáp / Găng.")]
+        public Texture2D[] EquipSlotIcons = new Texture2D[3];
+
+        public Texture2D GetEquipSlotIcon(int index)
+        {
+            return EquipSlotIcons != null && index >= 0 && index < EquipSlotIcons.Length ? EquipSlotIcons[index] : null;
+        }
+
+        public Texture2D GetStoneBadge(int level)
+        {
+            if (StoneLevelBadges == null || StoneLevelBadges.Length == 0 || level <= 0)
+            {
+                return null;
+            }
+
+            return StoneLevelBadges[Mathf.Clamp(level, 1, StoneLevelBadges.Length) - 1];
+        }
+    }
+}
