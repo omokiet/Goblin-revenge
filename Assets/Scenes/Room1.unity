@@ -808,9 +808,13 @@ MonoBehaviour:
   runAnim: {fileID: 7400000, guid: 9d9fdc6ac02dd474d86ff3deea1e9141, type: 2}
   dashAnim: {fileID: 7400000, guid: 6ac6711bbf5ef964aaea9736d091e6a0, type: 2}
   lightComboAnims:
-  - {fileID: 7400000, guid: 7106cc2ba12f81c48ba90f4cbad864c9, type: 2}
+  - {fileID: 7400000, guid: 787304f174c49ed4ea664740d6bba13b, type: 2}
+  - {fileID: 7400000, guid: c90fa4a8e7ab6c343b3d0d011ecc41a0, type: 2}
+  - {fileID: 7400000, guid: dd387eb875e566544a7f1ebc226eebdc, type: 2}
+  - {fileID: 7400000, guid: 3de5e77b441870943ade316032736ef3, type: 2}
   heavyComboAnims:
-  - {fileID: 7400000, guid: a5ead290edefe3541a3679f1c062f86a, type: 2}
+  - {fileID: 7400000, guid: 51d225314df8845488a58414a0074754, type: 2}
+  - {fileID: 7400000, guid: 6af9598369b90db4f95e466fcf990062, type: 2}
   hurtAnim: {fileID: 7400000, guid: 03f627e106798ca478abe717c9f67056, type: 2}
   deathAnim: {fileID: 0}
   attackPoint: {fileID: 1212268297}
@@ -827,6 +831,7 @@ MonoBehaviour:
   sprintMultiplier: 1.45
   dashSpeed: 16
   dashDuration: 0.18
+  maxDashCharges: 2
   dashCooldown: 0.6
   lightComboDamages:
   - 14
@@ -837,7 +842,13 @@ MonoBehaviour:
   - 34
   - 46
   comboResetTime: 0.85
+  lightComboEndPause: 0.5
   attackLockTime: 0.28
+  lightHitstopDuration: 0.04
+  heavyHitstopDuration: 0.08
+  lightLungeDistance: 0.18
+  heavyLungeDistance: 0.28
+  attackLungeDuration: 0.08
 --- !u!1 &1515577196
 GameObject:
   m_ObjectHideFlags: 0
