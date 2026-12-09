@@ -25,6 +25,60 @@ namespace GoblinRevenge.Board
         /// <summary>True khi đang rời bàn cờ để vào phòng (để bàn cờ biết phải fade-in lúc quay về).</summary>
         public static bool IsInRoom { get; set; }
 
+        /// <summary>Dữ liệu ô phòng vừa bước vào (để scene phòng biết thưởng vàng/loại phòng).</summary>
+        public static BoardTileDataSO ActiveRoomTile { get; set; }
+
+        public static bool HasPlayerState { get; private set; }
+        public static float PlayerCurrentHp { get; private set; }
+        public static float PlayerMaxHp { get; private set; }
+        public static int Gold { get; private set; }
+
+        public static void InitializePlayerStateIfNeeded(float maxHp)
+        {
+            if (HasPlayerState)
+            {
+                return;
+            }
+
+            PlayerMaxHp = Mathf.Max(1f, maxHp);
+            PlayerCurrentHp = PlayerMaxHp;
+            Gold = 0;
+            HasPlayerState = true;
+        }
+
+        public static void SavePlayerHp(float currentHp, float maxHp)
+        {
+            PlayerMaxHp = Mathf.Max(1f, maxHp);
+            PlayerCurrentHp = Mathf.Clamp(currentHp, 0f, PlayerMaxHp);
+            HasPlayerState = true;
+        }
+
+        public static void AddGold(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            Gold += amount;
+        }
+
+        public static bool SpendGold(int amount)
+        {
+            if (amount <= 0)
+            {
+                return true;
+            }
+
+            if (Gold < amount)
+            {
+                return false;
+            }
+
+            Gold -= amount;
+            return true;
+        }
+
         public static BoardModel StartNewRun(IEnumerable<BoardTileDataSO> tiles, int seed = 0)
         {
             Current = new BoardModel(tiles);
@@ -32,6 +86,11 @@ namespace GoblinRevenge.Board
             LastRunTiles = new List<BoardTileDataSO>(Current.Tiles);
             LastRoll = 0;
             IsInRoom = false;
+            ActiveRoomTile = null;
+            HasPlayerState = false;
+            PlayerCurrentHp = 0f;
+            PlayerMaxHp = 0f;
+            Gold = 0;
             pendingRemovalVisuals.Clear();
             return Current;
         }
@@ -42,6 +101,11 @@ namespace GoblinRevenge.Board
             CurrentSeed = 0;
             LastRoll = 0;
             IsInRoom = false;
+            ActiveRoomTile = null;
+            HasPlayerState = false;
+            PlayerCurrentHp = 0f;
+            PlayerMaxHp = 0f;
+            Gold = 0;
             pendingRemovalVisuals.Clear();
         }
 

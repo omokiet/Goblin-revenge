@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
 using UnityEngine;
@@ -70,6 +71,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         ResetHitstop();
         if (anim != null) anim.speed = 1f;
+        if (playerData != null && BoardRunState.HasPlayerState)
+        {
+            BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
+        }
     }
 
     void Awake()
@@ -85,7 +90,16 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
 
-        currentHP = playerData.MaxHp;
+        if (BoardRunState.HasPlayerState)
+        {
+            currentHP = Mathf.Clamp(BoardRunState.PlayerCurrentHp, 0f, playerData.MaxHp);
+        }
+        else
+        {
+            BoardRunState.InitializePlayerStateIfNeeded(playerData.MaxHp);
+            currentHP = playerData.MaxHp;
+        }
+
         currentDashCharges = playerData.MaxDashCharges;
     }
 
@@ -416,6 +430,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         float actualDamage = DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
+        BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
 
         if (currentHP <= 0f)
         {

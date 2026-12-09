@@ -26,6 +26,7 @@ namespace GoblinRevenge.Board
 
         [Header("Dữ liệu")]
         [SerializeField] private BoardLayoutSO layout;
+        [SerializeField] private PlayerDataSO playerData;
 
         [Header("Sinh map ngẫu nhiên")]
         [Tooltip("Bật để sinh ngẫu nhiên vị trí các ô theo từng Row cho mỗi run mới (giữ cố định ô 1, 11, 21, 31).")]
@@ -44,8 +45,10 @@ namespace GoblinRevenge.Board
         [SerializeField] private Camera worldCamera;
 
         [Header("Chuyển cảnh")]
-        [Tooltip("Scene phòng sẽ load khi đáp ô phòng. Để trống hoặc scene chưa có trong Build Settings = giả lập chuyển cảnh ngay trên bàn cờ.")]
-        [SerializeField] private string roomSceneName = string.Empty;
+        [Tooltip("Scene phòng mặc định khi đáp ô phòng.")]
+        [SerializeField] private string roomSceneName = "Room01";
+        [Tooltip("Scene phòng dùng cho ô phòng tấn công (MonsterRoom) ở cột đầu tiên.")]
+        [SerializeField] private string firstColumnCombatRoomSceneName = "Room02";
         [Tooltip("Các loại ô dẫn vào phòng (có chuyển cảnh). Các ô còn lại áp dụng ngay trên bàn cờ.")]
         [SerializeField] private List<BoardTileType> roomTileTypes = new List<BoardTileType>
         {
@@ -262,11 +265,13 @@ namespace GoblinRevenge.Board
                 }
 
                 BoardRunState.StartNewRun(generatedTiles, seed);
+                BoardRunState.InitializePlayerStateIfNeeded(playerData != null ? playerData.MaxHp : 200f);
                 Debug.Log($"[Board] Đã sinh map ngẫu nhiên mới theo Row (seed = {seed}).");
                 return;
             }
 
             BoardRunState.StartNewRun(layout.BuildTileList());
+            BoardRunState.InitializePlayerStateIfNeeded(playerData != null ? playerData.MaxHp : 200f);
         }
 
         private IEnumerator HandleCornerStopTile(int stopIndex, bool isPassThrough)
@@ -282,7 +287,12 @@ namespace GoblinRevenge.Board
             }
             else
             {
-                // Chưa có sự kiện thật cho ô 11/21: ghi log "đã heal" rồi tiếp tục hành trình.
+                if (stopTile != null && stopTile.HealMaxHpPercent > 0f && BoardRunState.HasPlayerState)
+                {
+                    float healAmount = BoardRunState.PlayerMaxHp * stopTile.HealMaxHpPercent;
+                    BoardRunState.SavePlayerHp(BoardRunState.PlayerCurrentHp + healAmount, BoardRunState.PlayerMaxHp);
+                }
+
                 Debug.Log($"[Board] Ô {stopIndex + 1}: đã heal");
                 hud.SetHint($"Ô {stopIndex + 1}: đã heal");
                 if (cornerStopPauseDuration > 0f)
@@ -306,8 +316,34 @@ namespace GoblinRevenge.Board
 
             if (!IsRoomTile(tile))
             {
-                // TODO (phân hệ ô bàn cờ): áp dụng hiệu ứng thật (+Vàng, -HP, Heal/Shop, ...).
+                ApplyNonRoomTileEffect(tile);
                 model.CompleteLandedTile();
+            }
+        }
+
+        private void ApplyNonRoomTileEffect(BoardTileDataSO tile)
+        {
+            if (tile == null || !BoardRunState.HasPlayerState)
+            {
+                return;
+            }
+
+            switch (tile.Type)
+            {
+                case BoardTileType.AddGold:
+                    BoardRunState.AddGold(tile.GoldReward);
+                    break;
+                case BoardTileType.MinusHP:
+                    int nextHp = tile.ApplyHpPenalty(Mathf.RoundToInt(BoardRunState.PlayerCurrentHp));
+                    BoardRunState.SavePlayerHp(nextHp, BoardRunState.PlayerMaxHp);
+                    break;
+                case BoardTileType.HealAndShop:
+                    if (tile.HealMaxHpPercent > 0f && !model.IsStopTile(model.PawnIndex))
+                    {
+                        float heal = BoardRunState.PlayerMaxHp * tile.HealMaxHpPercent;
+                        BoardRunState.SavePlayerHp(BoardRunState.PlayerCurrentHp + heal, BoardRunState.PlayerMaxHp);
+                    }
+                    break;
             }
         }
 
@@ -321,11 +357,13 @@ namespace GoblinRevenge.Board
 
             // Ô đã đi qua đã bị xóa lúc di chuyển; gọi lại cho chắc trước khi rời scene.
             BoardRunState.QueueRemovalVisuals(model.RemovePassedTiles());
+            BoardRunState.ActiveRoomTile = tile;
             BoardRunState.IsInRoom = true;
 
-            if (CanLoadRoomScene())
+            string targetScene = ResolveRoomSceneName(index, tile);
+            if (CanLoadRoomScene(targetScene))
             {
-                SceneManager.LoadScene(roomSceneName);
+                SceneManager.LoadScene(targetScene);
                 yield break;
             }
 
@@ -372,9 +410,22 @@ namespace GoblinRevenge.Board
             return tile != null && roomTileTypes.Contains(tile.Type);
         }
 
-        private bool CanLoadRoomScene()
+        private string ResolveRoomSceneName(int index, BoardTileDataSO tile)
         {
-            return !string.IsNullOrEmpty(roomSceneName) && Application.CanStreamedLevelBeLoaded(roomSceneName);
+            int stepsPerSide = BoardGeometry.GetStepsPerSide(model.TileCount);
+            bool isFirstColumn = stepsPerSide > 0 && index < stepsPerSide;
+
+            if (isFirstColumn)
+            {
+                return string.IsNullOrEmpty(firstColumnCombatRoomSceneName) ? "Room02" : firstColumnCombatRoomSceneName;
+            }
+
+            return string.IsNullOrEmpty(roomSceneName) ? "Room01" : roomSceneName;
+        }
+
+        private bool CanLoadRoomScene(string sceneName)
+        {
+            return !string.IsNullOrEmpty(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName);
         }
 
         private void UpdateStatus()
@@ -398,9 +449,13 @@ namespace GoblinRevenge.Board
             BoardTileDataSO tile = model.GetTile(safeIndex);
             string tileName = tile != null ? tile.DisplayName : "-";
             string roll = BoardRunState.LastRoll > 0 ? BoardRunState.LastRoll.ToString() : "-";
+            string hpLine = BoardRunState.HasPlayerState
+                ? $"HP: <b>{Mathf.CeilToInt(BoardRunState.PlayerCurrentHp)}/{Mathf.CeilToInt(BoardRunState.PlayerMaxHp)}</b> | Vàng: <b>{BoardRunState.Gold}</b>\n"
+                : string.Empty;
             string text =
                 $"<b>BÀN CỜ</b>\n" +
                 $"Ô hiện tại: <b>{safeIndex + 1}/{model.TileCount}</b> – {tileName}\n" +
+                hpLine +
                 $"Xúc xắc d4: <b>{roll}</b>";
 
             hud.SetStatus(text);
