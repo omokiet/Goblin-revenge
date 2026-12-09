@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Data;
+using GoblinRevenge.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +11,8 @@ namespace GoblinRevenge.Rooms
 {
     /// <summary>
     /// Theo dõi quái và Player trong scene phòng chiến đấu:
-    /// - Khi toàn bộ quái bị hạ: lưu HP hiện tại, cộng vàng thưởng từ ô phòng, xóa ô vừa vào và quay về bàn cờ.
+    /// - Khi toàn bộ quái bị hạ: lưu HP hiện tại, cộng vàng thưởng từ ô phòng, mở Menu thưởng (chọn 1/6: 3 Stone + 3 Card),
+    ///   rồi xóa ô vừa vào và quay về bàn cờ. Phòng Boss không mở Menu thưởng.
     /// - Khi Player chết: kết thúc run và quay về bàn cờ để chơi lại.
     /// </summary>
     public class RoomController : MonoBehaviour
@@ -17,6 +20,8 @@ namespace GoblinRevenge.Rooms
         [Header("Hoàn thành phòng")]
         [SerializeField] private float returnDelay = 1.0f;
         [SerializeField] private int fallbackGoldReward = 10;
+        [Tooltip("Mở Menu thưởng 1/6 sau khi dọn sạch phòng (trừ phòng Boss).")]
+        [SerializeField] private bool showRewardMenu = true;
 
         [Header("Tạm thời: Tự hoàn thành sau N giây để test")]
         [SerializeField] private bool enableAutoCompleteTimer = true;
@@ -123,11 +128,17 @@ namespace GoblinRevenge.Rooms
                 BoardRunState.SavePlayerHp(player.currentHP, player.playerData.MaxHp);
             }
 
-            int goldReward = BoardRunState.ActiveRoomTile != null
-                ? BoardRunState.ActiveRoomTile.GoldReward
-                : fallbackGoldReward;
+            BoardTileDataSO roomTile = BoardRunState.ActiveRoomTile;
+            int goldReward = roomTile != null ? roomTile.GoldReward : fallbackGoldReward;
             BoardRunState.AddGold(goldReward);
             BoardRunState.ActiveRoomTile = null;
+
+            bool isBossRoom = roomTile != null && roomTile.Type == BoardTileType.Boss;
+            if (showRewardMenu && !isBossRoom && GameUi.Instance != null)
+            {
+                yield return ShowRewardMenu();
+                skipReturnDelay = true; // Đã dừng ở menu thưởng, về bàn cờ ngay.
+            }
 
             if (!skipReturnDelay && returnDelay > 0f)
             {
@@ -135,6 +146,30 @@ namespace GoblinRevenge.Rooms
             }
 
             BoardRunState.ReturnToBoard(roomCleared: true);
+        }
+
+        /// <summary>Dừng combat (đóng băng thời gian + khóa điều khiển Player) trong lúc người chơi chọn thưởng.</summary>
+        private IEnumerator ShowRewardMenu()
+        {
+            bool playerWasEnabled = player != null && player.enabled;
+            if (player != null)
+            {
+                player.enabled = false;
+            }
+
+            Time.timeScale = 0f;
+            try
+            {
+                yield return GameUi.Instance.Reward.ShowAndWait("PHÒNG ĐÃ SẠCH!");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                if (player != null && playerWasEnabled)
+                {
+                    player.enabled = true;
+                }
+            }
         }
 
         private IEnumerator HandlePlayerDefeat()

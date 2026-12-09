@@ -6,8 +6,13 @@ using UnityEngine;
 namespace GoblinRevenge.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class ArcherEnemy : MonoBehaviour, IDamageable
+    public class ArcherEnemy : MonoBehaviour, IDamageable, IHealthReadable
     {
+        // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
+        public float CurrentHp => currentHP;
+        public float MaxHp => maxHP;
+        public bool IsAlive => !isDead && currentHP > 0f;
+
         [Header("Data")]
         [SerializeField] private EnemyDataSO enemyData;
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoblinRevenge.Core;
 using GoblinRevenge.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,6 +33,9 @@ namespace GoblinRevenge.Board
         public static float PlayerCurrentHp { get; private set; }
         public static float PlayerMaxHp { get; private set; }
         public static int Gold { get; private set; }
+
+        /// <summary>Kho đồ của run hiện tại (Stone, Card, Trang bị). Xóa trắng khi bắt đầu/kết thúc run.</summary>
+        public static RunInventory Inventory { get; } = new RunInventory();
 
         public static void InitializePlayerStateIfNeeded(float maxHp)
         {
@@ -91,6 +95,7 @@ namespace GoblinRevenge.Board
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;
             Gold = 0;
+            Inventory.Clear();
             pendingRemovalVisuals.Clear();
             return Current;
         }
@@ -106,6 +111,7 @@ namespace GoblinRevenge.Board
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;
             Gold = 0;
+            Inventory.Clear();
             pendingRemovalVisuals.Clear();
         }
 

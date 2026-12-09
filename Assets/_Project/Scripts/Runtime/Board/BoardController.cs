@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Data;
+using GoblinRevenge.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -11,7 +12,7 @@ namespace GoblinRevenge.Board
     /// <summary>
     /// Điều phối 1 lượt trên bàn cờ: tung d4 → quân tốt đi đúng N ô (dừng kích hoạt sự kiện tại ô góc 11/21 rồi đi tiếp)
     /// → kích hoạt ô đáp → các ô đã đi qua bị xóa ngay sau khi đi xong → (ô phòng) chuyển cảnh → quay lại bàn cờ, xóa luôn ô phòng vừa thắng.
-    /// Đã hỗ trợ sinh map ngẫu nhiên theo Row cho mỗi run mới. Chưa làm: Card, hiệu ứng thật của từng loại ô (các phân hệ khác).
+    /// Đã hỗ trợ sinh map ngẫu nhiên theo Row cho mỗi run mới và Menu thưởng cho ô +Stone/Card. Chưa làm: dùng Card, Shop, ô -Stone/Card (các phân hệ khác).
     /// </summary>
     public class BoardController : MonoBehaviour
     {
@@ -122,6 +123,12 @@ namespace GoblinRevenge.Board
 
         private void Update()
         {
+            // Đang mở Túi đồ / Menu thưởng thì không nhận phím & click tung xúc xắc.
+            if (GameUi.IsModalOpen)
+            {
+                return;
+            }
+
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
             {
@@ -243,6 +250,13 @@ namespace GoblinRevenge.Board
             {
                 yield return EnterRoom(move.Landing, tile);
                 yield break;
+            }
+
+            // Ô +Stone/Card: mở Menu thưởng 6 món (3 Stone + 3 Card), chọn 1.
+            if (tile != null && tile.Type == BoardTileType.AddStoneOrCard && GameUi.Instance != null)
+            {
+                hud.SetHint(string.Empty);
+                yield return GameUi.Instance.Reward.ShowAndWait("NHẬN STONE / CARD");
             }
 
             FinishTurn();
@@ -449,13 +463,10 @@ namespace GoblinRevenge.Board
             BoardTileDataSO tile = model.GetTile(safeIndex);
             string tileName = tile != null ? tile.DisplayName : "-";
             string roll = BoardRunState.LastRoll > 0 ? BoardRunState.LastRoll.ToString() : "-";
-            string hpLine = BoardRunState.HasPlayerState
-                ? $"HP: <b>{Mathf.CeilToInt(BoardRunState.PlayerCurrentHp)}/{Mathf.CeilToInt(BoardRunState.PlayerMaxHp)}</b> | Vàng: <b>{BoardRunState.Gold}</b>\n"
-                : string.Empty;
+            // HP và vàng được BoardHud vẽ thành thanh máu / bảng vàng riêng.
             string text =
                 $"<b>BÀN CỜ</b>\n" +
                 $"Ô hiện tại: <b>{safeIndex + 1}/{model.TileCount}</b> – {tileName}\n" +
-                hpLine +
                 $"Xúc xắc d4: <b>{roll}</b>";
 
             hud.SetStatus(text);

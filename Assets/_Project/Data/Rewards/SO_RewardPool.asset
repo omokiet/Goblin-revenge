@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae166af55c1eeed4baadbcb6448bda0c, type: 3}
+  m_Name: SO_RewardPool
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.RewardPoolSO
+  Stones:
+  - {fileID: 11400000, guid: 0378c85480009f54497d521591f74a91, type: 2}
+  - {fileID: 11400000, guid: 4e7b4b36176d8704d965de45193034e4, type: 2}
+  - {fileID: 11400000, guid: 5eb5fcd1db81cf44fafc7a96acd5adb2, type: 2}
+  - {fileID: 11400000, guid: 05a98a5dde8092040afad2e99736032a, type: 2}
+  Cards:
+  - {fileID: 11400000, guid: eedffe87fe415ae4ca7714e3ffafc944, type: 2}
+  - {fileID: 11400000, guid: 65bd7e7d2cbbcf0448549132b470ab15, type: 2}
+  - {fileID: 11400000, guid: 2485980a44ccf57468ba1e8d991afc31, type: 2}
+  - {fileID: 11400000, guid: 0cccea2a13c9b8d4b849da65ea97968c, type: 2}
+  - {fileID: 11400000, guid: 22894cbd98a1bdc4b9f5bcda8b62023d, type: 2}
+  - {fileID: 11400000, guid: 2302c1dc5d9335042b2b37a2b627d1fb, type: 2}
+  - {fileID: 11400000, guid: dceb66be824ffd843ac2b714d705f072, type: 2}
+  - {fileID: 11400000, guid: 81670ccab371f274abb55889e3c728ae, type: 2}
+  StoneChoices: 3
+  CardChoices: 3
+  IncludeExtendedCards: 0
+  ExcludeMaxedStones: 1
