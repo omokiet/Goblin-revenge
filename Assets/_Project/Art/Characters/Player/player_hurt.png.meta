@@ -52,7 +52,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -138,7 +138,7 @@ TextureImporter:
         width: 171
         height: 279
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -155,34 +155,12 @@ TextureImporter:
       name: player_hurt_1
       rect:
         serializedVersion: 2
-        x: 363
-        y: 228
-        width: 30
-        height: 20
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a2512b7bc7b5c9410800000000000000
-      internalID: 1485162568341394730
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_hurt_2
-      rect:
-        serializedVersion: 2
         x: 840
-        y: 15
+        y: 13
         width: 200
         height: 284
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -196,15 +174,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_hurt_3
+      name: player_hurt_2
       rect:
         serializedVersion: 2
         x: 1486
-        y: 21
+        y: 23
         width: 139
         height: 287
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -217,55 +195,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: player_hurt_4
-      rect:
-        serializedVersion: 2
-        x: 367
-        y: 213
-        width: 34
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6be90f72b3effbdc0800000000000000
-      internalID: -3620896045355983178
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_hurt_5
-      rect:
-        serializedVersion: 2
-        x: 363
-        y: 184
-        width: 30
-        height: 20
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1478d421419a9da30800000000000000
-      internalID: 4240606427817543489
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 58b026d6010d3bf4880d60927076c9f9
     internalID: 0
     vertices: []
     indices: 
@@ -276,9 +210,8 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       player_hurt_0: -7904621904222629982
-      player_hurt_1: 1485162568341394730
-      player_hurt_2: -8594245170099802833
-      player_hurt_3: 2989271740092384243
+      player_hurt_1: -8594245170099802833
+      player_hurt_2: 2989271740092384243
       player_hurt_4: -3620896045355983178
       player_hurt_5: 4240606427817543489
   mipmapLimitGroupName: 

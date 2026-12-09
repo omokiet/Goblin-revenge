@@ -46,7 +46,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -132,7 +132,7 @@ TextureImporter:
         width: 118
         height: 287
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -151,10 +151,10 @@ TextureImporter:
         serializedVersion: 2
         x: 886
         y: 17
-        width: 195
+        width: 197
         height: 287
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -171,34 +171,12 @@ TextureImporter:
       name: soldier_guard_2
       rect:
         serializedVersion: 2
-        x: 1050
-        y: 210
-        width: 33
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9b26d328ca96dddc0800000000000000
-      internalID: -3612615136440917319
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: soldier_guard_3
-      rect:
-        serializedVersion: 2
         x: 1537
         y: 18
         width: 118
         height: 287
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -215,7 +193,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 350b49df3ea855647a48e8eae9798e97
     internalID: 0
     vertices: []
     indices: 
@@ -227,8 +205,7 @@ TextureImporter:
     nameFileIdTable:
       soldier_guard_0: 7766127812942097201
       soldier_guard_1: 3115456376398855455
-      soldier_guard_2: -3612615136440917319
-      soldier_guard_3: -2255702139737237581
+      soldier_guard_2: -2255702139737237581
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

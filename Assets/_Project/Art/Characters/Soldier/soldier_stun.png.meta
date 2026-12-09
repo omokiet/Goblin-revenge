@@ -52,7 +52,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -130,15 +130,15 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: soldier_stun_0
+      name: soldier_stun_1
       rect:
         serializedVersion: 2
-        x: 872
-        y: 20
+        x: 870
+        y: 18
         width: 129
         height: 293
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -152,15 +152,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: soldier_stun_1
+      name: soldier_stun_2
       rect:
         serializedVersion: 2
         x: 1520
         y: 21
         width: 118
-        height: 284
+        height: 291
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -174,50 +174,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: soldier_stun_2
-      rect:
-        serializedVersion: 2
-        x: 1576
-        y: 301
-        width: 9
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a19986bc5153eb7d0800000000000000
-      internalID: -2900822742256805606
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: soldier_stun_3
-      rect:
-        serializedVersion: 2
-        x: 1587
-        y: 295
-        width: 26
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e23cb0f56833ace00800000000000000
-      internalID: 1065720914039784238
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: soldier_stun_4
       rect:
         serializedVersion: 2
@@ -226,7 +182,7 @@ TextureImporter:
         width: 124
         height: 292
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -240,7 +196,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: soldier_stun_5
+      name: soldier_stun_0
       rect:
         serializedVersion: 2
         x: 167
@@ -248,7 +204,7 @@ TextureImporter:
         width: 241
         height: 279
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -265,7 +221,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: af48bdd74a227c541926bbdcef8635a0
     internalID: 0
     vertices: []
     indices: 
@@ -275,12 +231,11 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      soldier_stun_0: 1942600217885178736
-      soldier_stun_1: -994677328722242555
-      soldier_stun_2: -2900822742256805606
+      soldier_stun_0: -89420779108577560
+      soldier_stun_1: 1942600217885178736
+      soldier_stun_2: -994677328722242555
       soldier_stun_3: 1065720914039784238
       soldier_stun_4: 4193101698532936199
-      soldier_stun_5: -89420779108577560
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

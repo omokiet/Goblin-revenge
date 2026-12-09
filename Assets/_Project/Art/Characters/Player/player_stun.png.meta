@@ -64,7 +64,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -145,12 +145,12 @@ TextureImporter:
       name: player_stun_0
       rect:
         serializedVersion: 2
-        x: 212
-        y: 20
+        x: 210
+        y: 22
         width: 136
         height: 292
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -167,56 +167,12 @@ TextureImporter:
       name: player_stun_1
       rect:
         serializedVersion: 2
-        x: 287
-        y: 308
-        width: 31
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0e6a059619ed8b860800000000000000
-      internalID: 7546025891777783520
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_stun_2
-      rect:
-        serializedVersion: 2
-        x: 320
-        y: 300
-        width: 25
-        height: 18
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 965b25f12445626b0800000000000000
-      internalID: -5321473266721573527
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_stun_3
-      rect:
-        serializedVersion: 2
-        x: 850
-        y: 21
+        x: 845
+        y: 23
         width: 137
         height: 288
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -230,81 +186,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_stun_4
+      name: player_stun_2
       rect:
         serializedVersion: 2
-        x: 915
-        y: 298
-        width: 32
-        height: 21
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b8aa27e2a87260420800000000000000
-      internalID: 2595805709663906443
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_stun_5
-      rect:
-        serializedVersion: 2
-        x: 949
-        y: 308
-        width: 24
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 03bc4362874b72f00800000000000000
-      internalID: 1092039862790703920
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_stun_6
-      rect:
-        serializedVersion: 2
-        x: 970
-        y: 301
-        width: 8
-        height: 14
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2b2deec0e9c53b0f0800000000000000
-      internalID: -1102435649884073294
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_stun_7
-      rect:
-        serializedVersion: 2
-        x: 1480
-        y: 21
+        x: 1478
+        y: 26
         width: 147
         height: 305
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -318,15 +208,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_stun_8
+      name: player_stun_3
       rect:
         serializedVersion: 2
         x: 2126
-        y: 21
+        y: 26
         width: 141
         height: 298
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -339,33 +229,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: player_stun_9
-      rect:
-        serializedVersion: 2
-        x: 2237
-        y: 301
-        width: 21
-        height: 23
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a3a81d48452a123c0800000000000000
-      internalID: -4386046078192874950
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 9e18c3e23057f1946abc1e9a966cbadb
     internalID: 0
     vertices: []
     indices: 
@@ -376,14 +244,12 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       player_stun_0: -6574029465298312167
-      player_stun_1: 7546025891777783520
-      player_stun_2: -5321473266721573527
-      player_stun_3: -3624892504996656772
+      player_stun_1: -3624892504996656772
+      player_stun_2: -4499707127983343997
+      player_stun_3: 5313783627244050287
       player_stun_4: 2595805709663906443
       player_stun_5: 1092039862790703920
       player_stun_6: -1102435649884073294
-      player_stun_7: -4499707127983343997
-      player_stun_8: 5313783627244050287
       player_stun_9: -4386046078192874950
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
