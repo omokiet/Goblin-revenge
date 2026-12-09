@@ -139,12 +139,12 @@ TextureImporter:
       name: jester_stunned_0
       rect:
         serializedVersion: 2
-        x: 145
-        y: 92
-        width: 233
-        height: 197
+        x: 0
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -161,12 +161,12 @@ TextureImporter:
       name: jester_stunned_1
       rect:
         serializedVersion: 2
-        x: 351
-        y: 252
-        width: 74
-        height: 71
+        x: 640
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -183,12 +183,12 @@ TextureImporter:
       name: jester_stunned_2
       rect:
         serializedVersion: 2
-        x: 854
-        y: 18
-        width: 182
-        height: 201
+        x: 1280
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -205,12 +205,12 @@ TextureImporter:
       name: jester_stunned_3
       rect:
         serializedVersion: 2
-        x: 1034
-        y: 21
-        width: 67
-        height: 52
+        x: 1920
+        y: 0
+        width: 640
+        height: 512
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -223,99 +223,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: jester_stunned_4
-      rect:
-        serializedVersion: 2
-        x: 1509
-        y: 18
-        width: 167
-        height: 202
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d5f774a27970e7030800000000000000
-      internalID: 3494238706716868445
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: jester_stunned_5
-      rect:
-        serializedVersion: 2
-        x: 1674
-        y: 21
-        width: 67
-        height: 52
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a8f7a8fef9aee90c0800000000000000
-      internalID: -4566954999467573366
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: jester_stunned_6
-      rect:
-        serializedVersion: 2
-        x: 2129
-        y: 18
-        width: 187
-        height: 200
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: aef72896cd437c7b0800000000000000
-      internalID: -5204132723135709206
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: jester_stunned_7
-      rect:
-        serializedVersion: 2
-        x: 2314
-        y: 21
-        width: 67
-        height: 52
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 733388b8e1acee720800000000000000
-      internalID: 2877459444475114295
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: d5e8b7320b5c0b94c8b209d08bd8c016
     internalID: 0
     vertices: []
     indices: 
@@ -323,16 +235,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":640.0,"y":512.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
       jester_stunned_0: -1404974773758273112
       jester_stunned_1: -7556299766015397587
       jester_stunned_2: -7858776785635694486
       jester_stunned_3: 740048334454662589
-      jester_stunned_4: 3494238706716868445
-      jester_stunned_5: -4566954999467573366
-      jester_stunned_6: -5204132723135709206
-      jester_stunned_7: 2877459444475114295
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
