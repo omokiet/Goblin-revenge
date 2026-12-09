@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
@@ -8,8 +9,14 @@ namespace GoblinRevenge.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     public class SoldierEnemy : MonoBehaviour, IDamageable
     {
+        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
+        public event Action<SoldierEnemy> OnDied;
+
         [Header("=== DỮ LIỆU SCRIPTABLE OBJECT ===")]
         [SerializeField] private EnemyDataSO enemyData;
+
+        [Header("=== LOOT / RƠI ĐỒ ===")]
+        [SerializeField] private GameObject equipmentPickupPrefab;
 
         [Header("=== ANIMATION CLIPS ===")]
         [SerializeField] private AnimationClip idleAnim;
@@ -156,7 +163,7 @@ namespace GoblinRevenge.Enemies
             // Nếu chưa vào Guard nhưng đạt đủ điều kiện khi Player tung đòn nhẹ
             if (!isHeavyAttack && !isStunned && !isAttacking && !isHurt && Time.time >= nextGuardTime)
             {
-                if (Random.value < guardTriggerChance)
+                if (UnityEngine.Random.value < guardTriggerChance)
                 {
                     StartGuard();
                     return;
@@ -192,7 +199,7 @@ namespace GoblinRevenge.Enemies
             Vector2 delta = targetPlayer.position - transform.position;
             if (Mathf.Abs(delta.x) <= attackRangeX * 1.5f && Mathf.Abs(delta.y) <= attackRangeY * 1.5f)
             {
-                if (Random.value < guardTriggerChance)
+                if (UnityEngine.Random.value < guardTriggerChance)
                 {
                     StartGuard();
                 }
@@ -314,10 +321,37 @@ namespace GoblinRevenge.Enemies
 
         private void Die()
         {
+            if (isDead) return;
+
             isDead = true;
             CancelCurrentAction();
             rb.linearVelocity = Vector2.zero;
+
+            TryDropEquipment();
+            OnDied?.Invoke(this);
+
             Destroy(gameObject);
+        }
+
+        private void TryDropEquipment()
+        {
+            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
+            {
+                return;
+            }
+
+            if (UnityEngine.Random.value >= enemyData.DropChance)
+            {
+                return;
+            }
+
+            if (equipmentPickupPrefab != null)
+            {
+                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
+            }
+
+            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
+            Debug.Log($"[SoldierEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private void CancelCurrentAction()
