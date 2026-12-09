@@ -96,6 +96,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         anim = GetComponent<Animator>();
         currentHP = maxHP;
         currentDashCharges = maxDashCharges;
@@ -200,15 +201,17 @@ public class PlayerController : MonoBehaviour, IDamageable
             PlayAnimation(dashAnim, forceRestart: true);
         }
 
-        Vector2 dashDir = moveInput.sqrMagnitude > 0.01f ? moveInput : new Vector2(facingDirection, 0f);
+        Vector2 dashDir = (moveInput.sqrMagnitude > 0.01f ? moveInput : new Vector2(facingDirection, 0f)).normalized;
 
-        float startTime = Time.time;
-        while (Time.time < startTime + dashDuration)
+        float elapsed = 0f;
+        while (elapsed < dashDuration)
         {
-            rb.MovePosition(rb.position + dashDir * dashSpeed * Time.fixedDeltaTime);
+            rb.linearVelocity = dashDir * dashSpeed;
             yield return new WaitForFixedUpdate();
+            elapsed += Time.fixedDeltaTime;
         }
 
+        rb.linearVelocity = Vector2.zero;
         if (anim != null) anim.speed = 1f;
         isDashing = false;
         lastAttackTime = Time.time;
