@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6931818fa50f91b4f807b3c2be2b8527, type: 3}
+  m_Name: SO_Enemy_King
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.EnemyDataSO
+  EnemyId: enemy_king
+  DisplayName: King
+  Type: 5
+  IsBoss: 1
+  Icon: {fileID: 0}
+  Prefab: {fileID: 0}
+  MaxHp: 500
+  Defense: 35
+  SpeedX: 4
+  SpeedY: 2.5
+  BaseDamage: 40
+  MeleeFallbackDamage: 0
+  UnblockableBasicAttack: 1
+  BasicAttackInterruptedByHeavy: 0
+  SpecialDamage: 0
+  SpecialCooldown: 0
+  SpecialDuration: 0
+  SecondaryDuration: 0
+  SpecialMinCount: 0
+  SpecialMaxCount: 0
+  TickDamagePerSecond: 0
+  ProtectsAllyArcher: 0
+  SelfDestructOnEvade: 0
+  PhaseCount: 2
+  DropEquipment: {fileID: 0}
+  DropChance: 0

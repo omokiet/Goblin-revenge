@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a423c66c7500c94b8d2536d2644602c, type: 3}
+  m_Name: SO_Card_DotKich
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.CardDataSO
+  CardId: card_dot_kich
+  DisplayName: "\u0110\u1ED9t k\xEDch"
+  Description: "Ch\u1ECDn 1 Ph\xF2ng qu\xE1i b\u1EA5t k\u1EF3 trong ph\u1EA1m vi 5 b\u01B0\u1EDBc ph\xEDa tr\u01B0\u1EDBc v\xE0 \u0111i th\u1EB3ng t\u1EDBi \u0111\xF3."
+  CardSprite: {fileID: 4129921749911390555, guid: ae55b869394f47749b4d0888e4a62fe2, type: 3}
+  Artwork: {fileID: -504161594359405779, guid: 172d3a78864349544bb5c33f71d980f2, type: 3}
+  Group: 0
+  EffectType: 0
+  IsExtendedCard: 0
+  RollsDiceAfterUse: 0
+  MaxStepRange: 5
+  TargetTileTypes: 04000000i

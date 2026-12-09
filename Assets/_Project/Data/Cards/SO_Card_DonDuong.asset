@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a423c66c7500c94b8d2536d2644602c, type: 3}
+  m_Name: SO_Card_DonDuong
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.CardDataSO
+  CardId: card_don_duong
+  DisplayName: "D\u1ECDn \u0111\u01B0\u1EDDng"
+  Description: "X\xF3a 1 \xF4 -HP ho\u1EB7c -Card/Stone ph\xEDa tr\u01B0\u1EDBc trong ph\u1EA1m vi 5 b\u01B0\u1EDBc."
+  CardSprite: {fileID: 1428287192588608973, guid: 559393e4ce6da3a4192f08f78990757a, type: 3}
+  Artwork: {fileID: -8457198569711023111, guid: 0cb44493a9836ad4e8b0fd8a81e74b80, type: 3}
+  Group: 1
+  EffectType: 3
+  IsExtendedCard: 0
+  RollsDiceAfterUse: 1
+  MaxStepRange: 5
+  TargetTileTypes: 0700000008000000i

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: afa4c55ab0ee1064a8a9bc95d6f5dea5, type: 3}
+  m_Name: SO_Tile_EventRoom
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
+  Type: 6
+  DisplayName: "Ph\xF2ng s\u1EF1 ki\u1EC7n"
+  Description: "S\u1EF1 ki\u1EC7n non-combat, c\xF3 quy\u1EC1n tham gia ho\u1EB7c t\u1EEB ch\u1ED1i."
+  TileSprite: {fileID: -8657753157673307235, guid: feece706745e2034381ce797c642fcaf, type: 3}
+  FixedByDefault: 0
+  TriggersOnPassThrough: 0
+  PersistAfterClear: 0
+  GoldReward: 0
+  HpPenalty: 0
+  MinHpAfterPenalty: 1
+  HealMaxHpPercent: 0
+  ShopItemCount: 0
+  ShopItemPrice: 0
+  FirstRerollFree: 0
+  RerollCost: 0

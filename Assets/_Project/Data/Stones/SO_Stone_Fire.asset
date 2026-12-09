@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8697d6452b61144469ee1119297f0e84, type: 3}
+  m_Name: SO_Stone_Fire
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.StoneDataSO
+  StoneId: stone_fire
+  DisplayName: "Stone L\u1EEDa"
+  Description: "\u0110\u1ED1t 4 HP/gi\xE2y trong 3 gi\xE2y khi \u0111\xE1nh tr\xFAng."
+  Type: 0
+  StatusIcon: {fileID: 2760131992861099498, guid: 5e95e5dbfa48ef342800337d404f3bc3, type: 3}
+  IgnoreDefense: 0
+  Levels:
+  - Icon: {fileID: -2186864359270966271, guid: 3c1602777f22fdf45bf4be43f10ccc4c, type: 3}
+    TriggerChance: 0.2
+    DamagePerSecond: 4
+    Duration: 3
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 0
+    ChainDamageMultiplier: 0
+  - Icon: {fileID: -714842235847232680, guid: 6e78439fc91b8a84e8a472ca16c6e9a8, type: 3}
+    TriggerChance: 0.3
+    DamagePerSecond: 4
+    Duration: 3
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 0
+    ChainDamageMultiplier: 0
+  - Icon: {fileID: -9070831092686636931, guid: d9c1e029547cae342a0c8b94d3ded948, type: 3}
+    TriggerChance: 0.4
+    DamagePerSecond: 4
+    Duration: 3
+    SlowPercent: 0
+    MaxStacks: 0
+    ChainTargets: 0
+    ChainDamageMultiplier: 0
