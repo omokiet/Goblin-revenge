@@ -34,13 +34,22 @@ public class PlayerController : MonoBehaviour
     [Header("=== LƯỚT (DASH) ===")]
     public float dashSpeed = 16f;
     public float dashDuration = 0.18f;
-    public float dashCooldown = 0.6f;
+    public int maxDashCharges = 2;
+    public float dashCooldown = 1f;
 
     [Header("=== SÁT THƯƠNG COMBO ===")]
     public float[] lightComboDamages = { 14f, 16f, 18f, 24f };
     public float[] heavyComboDamages = { 34f, 46f };
-    public float comboResetTime = 0.85f;
+    public float comboResetTime = 2f;
+    public float lightComboEndPause = 0.5f;
     public float attackLockTime = 0.28f;
+
+    [Header("=== CẢM GIÁC ĐÁNH (HITSTOP & LUNGE) ===")]
+    public float lightHitstopDuration = 0.04f;
+    public float heavyHitstopDuration = 0.08f;
+    public float lightLungeDistance = 0.18f;
+    public float heavyLungeDistance = 0.28f;
+    public float attackLungeDuration = 0.08f;
 
     private Rigidbody2D rb;
     private Animator anim;
@@ -49,27 +58,43 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveInput;
     private bool isSprinting;
     private bool isDashing;
-    private bool canDash = true;
+    private int currentDashCharges;
+    private float dashCooldownTimer;
+    private float iframeEndTime;
     private bool isAttacking;
     private bool isDead;
 
     private int lightStep = 0;
     private int heavyStep = 0;
     private float lastAttackTime;
+    private float nextAttackAllowedTime;
     private float facingDirection = 1f;
+    private Coroutine attackCoroutine;
+    private Coroutine hitstopCoroutine;
+    private bool isHitstopping;
+
+    private bool IsInvulnerable => Time.time < iframeEndTime;
+
+    void OnDisable()
+    {
+        ResetHitstop();
+    }
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
         currentHP = maxHP;
+        currentDashCharges = maxDashCharges;
     }
 
     void Update()
     {
         if (isDead) return;
 
-        if (Time.time - lastAttackTime > comboResetTime)
+        UpdateDashCooldown();
+
+        if (!isAttacking && !isDashing && Time.time - lastAttackTime > comboResetTime)
         {
             lightStep = 0;
             heavyStep = 0;
@@ -125,13 +150,35 @@ public class PlayerController : MonoBehaviour
         transform.localScale = scale;
     }
 
+    private void UpdateDashCooldown()
+    {
+        if (currentDashCharges >= maxDashCharges) return;
+
+        dashCooldownTimer -= Time.deltaTime;
+        if (dashCooldownTimer <= 0f)
+        {
+            currentDashCharges = maxDashCharges;
+            dashCooldownTimer = 0f;
+        }
+    }
+
     private IEnumerator PerformDash()
     {
-        canDash = false;
-        isDashing = true;
-        isAttacking = false;
+        if (attackCoroutine != null)
+        {
+            StopCoroutine(attackCoroutine);
+            attackCoroutine = null;
+        }
 
-        if (dashAnim != null) PlayAnimation(dashAnim);
+        isAttacking = false;
+        isDashing = true;
+        currentDashCharges = Mathf.Max(0, currentDashCharges - 1);
+        dashCooldownTimer = dashCooldown;
+
+        float iframeDuration = (dashAnim != null) ? Mathf.Max(dashDuration, dashAnim.length) : dashDuration;
+        iframeEndTime = Time.time + iframeDuration;
+
+        if (dashAnim != null) PlayAnimation(dashAnim, forceRestart: true);
 
         Vector2 dashDir = moveInput.sqrMagnitude > 0.01f ? moveInput : new Vector2(facingDirection, 0f);
 
@@ -143,8 +190,7 @@ public class PlayerController : MonoBehaviour
         }
 
         isDashing = false;
-        yield return new WaitForSeconds(dashCooldown);
-        canDash = true;
+        lastAttackTime = Time.time;
     }
 
     private void HandleMovementInput()
@@ -171,7 +217,7 @@ public class PlayerController : MonoBehaviour
             else if (x < 0) SetFacing(-1f);
         }
 
-        if ((kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame) && canDash)
+        if ((kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame) && currentDashCharges > 0)
         {
             StartCoroutine(PerformDash());
         }
@@ -179,69 +225,154 @@ public class PlayerController : MonoBehaviour
 
     private void HandleCombatInput()
     {
-        var kb = Keyboard.current;
-        if (kb == null || isAttacking) return;
+        if (isAttacking || Time.time < nextAttackAllowedTime) return;
 
-        if (kb.jKey.wasPressedThisFrame)
+        var kb = Keyboard.current;
+        var mouse = Mouse.current;
+
+        bool lightPressed = (kb != null && kb.jKey.wasPressedThisFrame)
+                            || (mouse != null && mouse.leftButton.wasPressedThisFrame);
+        bool heavyPressed = (kb != null && kb.kKey.wasPressedThisFrame)
+                            || (mouse != null && mouse.rightButton.wasPressedThisFrame);
+
+        if (lightPressed)
         {
             heavyStep = 0;
-            float dmg = lightComboDamages[lightStep];
-            AnimationClip clip = (lightComboAnims != null && lightStep < lightComboAnims.Length) ? lightComboAnims[lightStep] : null;
+            int stepIndex = lightStep;
+            float dmg = lightComboDamages[stepIndex];
+            AnimationClip clip = (lightComboAnims != null && stepIndex < lightComboAnims.Length) ? lightComboAnims[stepIndex] : null;
 
-            StartCoroutine(ExecuteAttack(clip, dmg));
-            lightStep = (lightStep + 1) % lightComboDamages.Length;
+            lightStep = (stepIndex + 1) % lightComboDamages.Length;
+            bool isComboFinisher = lightStep == 0;
+            float hitstop = isComboFinisher ? heavyHitstopDuration : lightHitstopDuration;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isComboFinisher, lightLungeDistance, hitstop));
         }
-        else if (kb.kKey.wasPressedThisFrame)
+        else if (heavyPressed)
         {
             lightStep = 0;
-            float dmg = heavyComboDamages[heavyStep];
-            AnimationClip clip = (heavyComboAnims != null && heavyStep < heavyComboAnims.Length) ? heavyComboAnims[heavyStep] : null;
+            int stepIndex = heavyStep;
+            float dmg = heavyComboDamages[stepIndex];
+            AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
 
-            StartCoroutine(ExecuteAttack(clip, dmg));
-            heavyStep = (heavyStep + 1) % heavyComboDamages.Length;
+            heavyStep = (stepIndex + 1) % heavyComboDamages.Length;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isComboFinisher: false, heavyLungeDistance, heavyHitstopDuration));
         }
     }
 
-    private IEnumerator ExecuteAttack(AnimationClip clip, float rawDamage)
+    private IEnumerator ExecuteAttack(
+        AnimationClip clip,
+        float rawDamage,
+        bool isComboFinisher,
+        float lungeDistance,
+        float hitstopDuration)
     {
         isAttacking = true;
         lastAttackTime = Time.time;
 
-        if (clip != null) PlayAnimation(clip);
+        if (clip != null) PlayAnimation(clip, forceRestart: true);
 
-        DealDamageInArea(rawDamage);
+        float lungeElapsed = 0f;
+        if (lungeDistance > 0f && attackLungeDuration > 0f)
+        {
+            float lungeSpeed = lungeDistance / attackLungeDuration;
+            while (lungeElapsed < attackLungeDuration)
+            {
+                float step = Mathf.Min(Time.fixedDeltaTime, attackLungeDuration - lungeElapsed);
+                rb.MovePosition(rb.position + new Vector2(facingDirection * lungeSpeed * step, 0f));
+                lungeElapsed += step;
+                yield return new WaitForFixedUpdate();
+            }
+        }
+        else if (lungeDistance > 0f)
+        {
+            rb.MovePosition(rb.position + new Vector2(facingDirection * lungeDistance, 0f));
+        }
+
+        if (DealDamageInArea(rawDamage) && hitstopDuration > 0f)
+        {
+            TriggerHitstop(hitstopDuration);
+        }
 
         // Dùng chính độ dài của Animation Clip nếu có, nếu không thì dùng attackLockTime
-        float waitTime = (clip != null) ? clip.length : attackLockTime;
-        yield return new WaitForSeconds(waitTime);
+        float totalWaitTime = (clip != null) ? clip.length : attackLockTime;
+        float remainingWait = Mathf.Max(0f, totalWaitTime - lungeElapsed);
+        if (remainingWait > 0f)
+        {
+            yield return new WaitForSeconds(remainingWait);
+        }
 
         isAttacking = false;
+        attackCoroutine = null;
+        lastAttackTime = Time.time;
+
+        if (isComboFinisher && lightComboEndPause > 0f)
+        {
+            nextAttackAllowedTime = Time.time + lightComboEndPause;
+        }
     }
 
-    private void PlayAnimation(AnimationClip clip)
+    private void TriggerHitstop(float duration)
+    {
+        ResetHitstop();
+        hitstopCoroutine = StartCoroutine(PerformHitstop(duration));
+    }
+
+    private IEnumerator PerformHitstop(float duration)
+    {
+        isHitstopping = true;
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(duration);
+        Time.timeScale = 1f;
+        isHitstopping = false;
+        hitstopCoroutine = null;
+    }
+
+    private void ResetHitstop()
+    {
+        if (hitstopCoroutine != null)
+        {
+            StopCoroutine(hitstopCoroutine);
+            hitstopCoroutine = null;
+        }
+
+        if (isHitstopping)
+        {
+            Time.timeScale = 1f;
+            isHitstopping = false;
+        }
+    }
+
+    private void PlayAnimation(AnimationClip clip, bool forceRestart = false)
     {
         if (anim == null || clip == null) return;
-        if (currentAnimState == clip.name) return;
+        if (!forceRestart && currentAnimState == clip.name) return;
 
-        anim.Play(clip.name);
+        anim.Play(clip.name, 0, 0f);
         currentAnimState = clip.name;
     }
 
-    private void DealDamageInArea(float rawDamage)
+    private bool DealDamageInArea(float rawDamage)
     {
-        if (attackPoint == null) return;
+        if (attackPoint == null) return false;
 
+        bool hitAny = false;
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
         foreach (Collider2D enemy in hitEnemies)
         {
             IDamageable target = enemy.GetComponent<IDamageable>();
-            if (target != null) target.TakeDamage(rawDamage);
+            if (target != null)
+            {
+                target.TakeDamage(rawDamage);
+                hitAny = true;
+            }
         }
+
+        return hitAny;
     }
 
     public void TakeDamage(float rawDamage)
     {
-        if (isDead || isDashing) return;
+        if (isDead || IsInvulnerable) return;
 
         float k = Mathf.Max(0.01f, defenseConstantK);
         float def = Mathf.Max(0f, defense);
