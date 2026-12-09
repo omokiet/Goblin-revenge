@@ -1,17 +1,19 @@
 using System.Collections;
+using System.Collections.Generic;
+using GoblinRevenge.Combat;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IDamageable
 {
     [Header("=== KÉO THẢ ANIMATION CLIPS VÀO ĐÂY ===")]
     public AnimationClip idleAnim;
     public AnimationClip walkAnim;
     public AnimationClip runAnim;
     public AnimationClip dashAnim;
-    public AnimationClip[] lightComboAnims; // Nhập size = 4 rồi kéo 4 đòn đánh nhẹ vào
-    public AnimationClip[] heavyComboAnims; // Nhập size = 2 rồi kéo 2 đòn đánh nặng vào
+    public AnimationClip[] lightComboAnims = new AnimationClip[4]; // 4 đòn đánh nhẹ
+    public AnimationClip[] heavyComboAnims = new AnimationClip[2]; // 2 đòn đánh nặng
     public AnimationClip hurtAnim;
     public AnimationClip deathAnim;
 
@@ -24,7 +26,7 @@ public class PlayerController : MonoBehaviour
     public float maxHP = 200f;
     public float currentHP;
     public float defense = 15f;
-    public float defenseConstantK = 50f;
+    public float defenseConstantK = 100f;
 
     [Header("=== TỐC ĐỘ DI CHUYỂN (2.5D) ===")]
     public float speedX = 6.5f;
@@ -41,7 +43,7 @@ public class PlayerController : MonoBehaviour
     public float[] lightComboDamages = { 14f, 16f, 18f, 24f };
     public float[] heavyComboDamages = { 34f, 46f };
     public float comboResetTime = 2f;
-    public float lightComboEndPause = 0.5f;
+    public float lightComboEndPause = 0.75f;
     public float attackLockTime = 0.28f;
 
     [Header("=== CẢM GIÁC ĐÁNH (HITSTOP & LUNGE) ===")]
@@ -67,17 +69,28 @@ public class PlayerController : MonoBehaviour
     private int lightStep = 0;
     private int heavyStep = 0;
     private float lastAttackTime;
-    private float nextAttackAllowedTime;
+    private float nextLightAttackAllowedTime;
+    private bool currentAttackIsLight;
     private float facingDirection = 1f;
     private Coroutine attackCoroutine;
     private Coroutine hitstopCoroutine;
     private bool isHitstopping;
 
     private bool IsInvulnerable => Time.time < iframeEndTime;
+    public bool IsAttacking => isAttacking;
+
+    void OnValidate()
+    {
+        if (lightComboAnims == null || lightComboAnims.Length != 4)
+            System.Array.Resize(ref lightComboAnims, 4);
+        if (heavyComboAnims == null || heavyComboAnims.Length != 2)
+            System.Array.Resize(ref heavyComboAnims, 2);
+    }
 
     void OnDisable()
     {
         ResetHitstop();
+        if (anim != null) anim.speed = 1f;
     }
 
     void Awake()
@@ -171,14 +184,21 @@ public class PlayerController : MonoBehaviour
         }
 
         isAttacking = false;
+        currentAttackIsLight = false;
         isDashing = true;
         currentDashCharges = Mathf.Max(0, currentDashCharges - 1);
         dashCooldownTimer = dashCooldown;
 
-        float iframeDuration = (dashAnim != null) ? Mathf.Max(dashDuration, dashAnim.length) : dashDuration;
-        iframeEndTime = Time.time + iframeDuration;
+        iframeEndTime = Time.time + dashDuration;
 
-        if (dashAnim != null) PlayAnimation(dashAnim, forceRestart: true);
+        if (dashAnim != null)
+        {
+            if (anim != null && dashDuration > 0f)
+            {
+                anim.speed = dashAnim.length / dashDuration;
+            }
+            PlayAnimation(dashAnim, forceRestart: true);
+        }
 
         Vector2 dashDir = moveInput.sqrMagnitude > 0.01f ? moveInput : new Vector2(facingDirection, 0f);
 
@@ -189,6 +209,7 @@ public class PlayerController : MonoBehaviour
             yield return new WaitForFixedUpdate();
         }
 
+        if (anim != null) anim.speed = 1f;
         isDashing = false;
         lastAttackTime = Time.time;
     }
@@ -225,8 +246,6 @@ public class PlayerController : MonoBehaviour
 
     private void HandleCombatInput()
     {
-        if (isAttacking || Time.time < nextAttackAllowedTime) return;
-
         var kb = Keyboard.current;
         var mouse = Mouse.current;
 
@@ -235,7 +254,23 @@ public class PlayerController : MonoBehaviour
         bool heavyPressed = (kb != null && kb.kKey.wasPressedThisFrame)
                             || (mouse != null && mouse.rightButton.wasPressedThisFrame);
 
-        if (lightPressed)
+        if (heavyPressed && (!isAttacking || currentAttackIsLight))
+        {
+            if (attackCoroutine != null)
+            {
+                StopCoroutine(attackCoroutine);
+                attackCoroutine = null;
+            }
+
+            lightStep = 0;
+            int stepIndex = heavyStep;
+            float dmg = heavyComboDamages[stepIndex];
+            AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
+
+            heavyStep = (stepIndex + 1) % heavyComboDamages.Length;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: false, isComboFinisher: false, heavyLungeDistance, heavyHitstopDuration));
+        }
+        else if (lightPressed && !isAttacking && Time.time >= nextLightAttackAllowedTime)
         {
             heavyStep = 0;
             int stepIndex = lightStep;
@@ -245,28 +280,20 @@ public class PlayerController : MonoBehaviour
             lightStep = (stepIndex + 1) % lightComboDamages.Length;
             bool isComboFinisher = lightStep == 0;
             float hitstop = isComboFinisher ? heavyHitstopDuration : lightHitstopDuration;
-            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isComboFinisher, lightLungeDistance, hitstop));
-        }
-        else if (heavyPressed)
-        {
-            lightStep = 0;
-            int stepIndex = heavyStep;
-            float dmg = heavyComboDamages[stepIndex];
-            AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
-
-            heavyStep = (stepIndex + 1) % heavyComboDamages.Length;
-            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isComboFinisher: false, heavyLungeDistance, heavyHitstopDuration));
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: true, isComboFinisher, lightLungeDistance, hitstop));
         }
     }
 
     private IEnumerator ExecuteAttack(
         AnimationClip clip,
         float rawDamage,
+        bool isLightAttack,
         bool isComboFinisher,
         float lungeDistance,
         float hitstopDuration)
     {
         isAttacking = true;
+        currentAttackIsLight = isLightAttack;
         lastAttackTime = Time.time;
 
         if (clip != null) PlayAnimation(clip, forceRestart: true);
@@ -288,7 +315,7 @@ public class PlayerController : MonoBehaviour
             rb.MovePosition(rb.position + new Vector2(facingDirection * lungeDistance, 0f));
         }
 
-        if (DealDamageInArea(rawDamage) && hitstopDuration > 0f)
+        if (DealDamageInArea(rawDamage, !isLightAttack) && hitstopDuration > 0f)
         {
             TriggerHitstop(hitstopDuration);
         }
@@ -302,12 +329,13 @@ public class PlayerController : MonoBehaviour
         }
 
         isAttacking = false;
+        currentAttackIsLight = false;
         attackCoroutine = null;
         lastAttackTime = Time.time;
 
         if (isComboFinisher && lightComboEndPause > 0f)
         {
-            nextAttackAllowedTime = Time.time + lightComboEndPause;
+            nextLightAttackAllowedTime = Time.time + lightComboEndPause;
         }
     }
 
@@ -351,18 +379,19 @@ public class PlayerController : MonoBehaviour
         currentAnimState = clip.name;
     }
 
-    private bool DealDamageInArea(float rawDamage)
+    private bool DealDamageInArea(float rawDamage, bool isHeavyAttack)
     {
         if (attackPoint == null) return false;
 
         bool hitAny = false;
+        var hitTargets = new HashSet<IDamageable>();
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
         foreach (Collider2D enemy in hitEnemies)
         {
-            IDamageable target = enemy.GetComponent<IDamageable>();
-            if (target != null)
+            IDamageable target = enemy.GetComponentInParent<IDamageable>();
+            if (target != null && hitTargets.Add(target))
             {
-                target.TakeDamage(rawDamage);
+                target.TakeDamage(rawDamage, isHeavyAttack);
                 hitAny = true;
             }
         }
@@ -370,7 +399,7 @@ public class PlayerController : MonoBehaviour
         return hitAny;
     }
 
-    public void TakeDamage(float rawDamage)
+    public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
         if (isDead || IsInvulnerable) return;
 
@@ -396,9 +425,4 @@ public class PlayerController : MonoBehaviour
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(attackPoint.position, attackRange);
     }
-}
-
-public interface IDamageable
-{
-    void TakeDamage(float rawDamage);
 }
