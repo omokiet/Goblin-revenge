@@ -537,6 +537,13 @@ namespace GoblinRevenge.Editor
 
         private static void GenerateWaveTable(EnemyDataSO[] enemies)
         {
+            ChallengeWaveTableSO challengeTable = UpsertAsset<ChallengeWaveTableSO>(
+                $"{DataRoot}/Waves/SO_ChallengeWaveTable.asset",
+                so =>
+                {
+                    so.Entries = ChallengeWaveTableSO.BuildDefaultEntries();
+                });
+
             UpsertAsset<MonsterWaveTableSO>($"{DataRoot}/Waves/SO_MonsterWaveTable.asset", so =>
             {
                 so.ActiveCap = 8;
@@ -544,6 +551,7 @@ namespace GoblinRevenge.Editor
                 so.MaxStaggerDelay = 0.5f;
                 so.EnemyCatalog = new List<EnemyDataSO>(enemies);
                 so.FallbackEnemyPrefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
+                so.ChallengeTable = challengeTable;
                 so.Encounters = new List<WaveEncounterEntry>
                 {
                     CreateWaveEntry(1, 1, 1,

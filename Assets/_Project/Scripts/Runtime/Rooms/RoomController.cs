@@ -27,12 +27,25 @@ namespace GoblinRevenge.Rooms
         [SerializeField] private bool enableAutoCompleteTimer = true;
         [SerializeField] private float autoCompleteDelay = 10f;
 
+        [Header("Phòng Thử thách")]
+        [SerializeField] private float challengeFailReturnDelay = 0.9f;
+
         private readonly List<MonoBehaviour> trackedEnemies = new List<MonoBehaviour>();
         private PlayerController player;
         private WaveSpawner waveSpawner;
         private bool hasInitialEnemies;
         private bool isFinishing;
+        private bool isActiveSession;
         private float roomTimer;
+        private float entryPlayerHp;
+
+        public bool IsChallengeActive { get; private set; }
+        public ChallengeMode ActiveChallengeMode { get; private set; }
+        public float RemainingChallengeTime { get; private set; }
+        public bool IsChallengeFailed { get; private set; }
+        public bool IsRoomCompleted { get; private set; }
+        public bool IsPlayerDefeated { get; private set; }
+        public string ChallengeBannerOverride { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterSceneLoadedHook()
@@ -45,7 +58,11 @@ namespace GoblinRevenge.Rooms
         {
             if (!BoardRunState.IsInRoom)
             {
-                return;
+                WaveSpawner debugSpawner = FindAnyObjectByType<WaveSpawner>();
+                if (debugSpawner == null || !debugSpawner.UseDebugOverride)
+                {
+                    return;
+                }
             }
 
             if (FindAnyObjectByType<RoomController>() == null)
@@ -61,8 +78,20 @@ namespace GoblinRevenge.Rooms
             waveSpawner = FindAnyObjectByType<WaveSpawner>();
             if (waveSpawner != null && waveSpawner.IsHandlingRoom)
             {
+                if (waveSpawner.IsChallengeRoom)
+                {
+                    ConfigureChallenge(player, waveSpawner, waveSpawner.ActiveChallengeMode, waveSpawner.ChallengeTimeLimit);
+                }
+                else
+                {
+                    ConfigureStandardRoom(player, waveSpawner);
+                }
+
                 return;
             }
+
+            ConfigureStandardRoom(player, waveSpawner);
+            isActiveSession = BoardRunState.IsInRoom;
 
             MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>();
             for (int i = 0; i < behaviours.Length; i++)
@@ -82,16 +111,94 @@ namespace GoblinRevenge.Rooms
             hasInitialEnemies = trackedEnemies.Count > 0;
         }
 
+        public void ConfigureStandardRoom(PlayerController targetPlayer, WaveSpawner targetSpawner)
+        {
+            BindTargets(targetPlayer, targetSpawner);
+            IsChallengeActive = false;
+            ActiveChallengeMode = ChallengeMode.NoDamage;
+            RemainingChallengeTime = 0f;
+            isActiveSession = true;
+        }
+
+        public void ConfigureChallenge(
+            PlayerController targetPlayer,
+            WaveSpawner targetSpawner,
+            ChallengeMode mode,
+            float timeLimitSeconds)
+        {
+            BindTargets(targetPlayer, targetSpawner);
+            IsChallengeActive = true;
+            ActiveChallengeMode = mode;
+            RemainingChallengeTime = mode == ChallengeMode.Timer ? Mathf.Max(0f, timeLimitSeconds) : 0f;
+            isActiveSession = true;
+        }
+
+        private void BindTargets(PlayerController targetPlayer, WaveSpawner targetSpawner)
+        {
+            UnhookDamageInterceptor();
+            player = targetPlayer;
+            waveSpawner = targetSpawner;
+            entryPlayerHp = player != null ? player.currentHP : BoardRunState.PlayerCurrentHp;
+            if (player != null)
+            {
+                player.DamageInterceptor = OnPlayerBeforeDamage;
+            }
+        }
+
+        private void OnDisable()
+        {
+            UnhookDamageInterceptor();
+        }
+
+        private void OnDestroy()
+        {
+            UnhookDamageInterceptor();
+        }
+
+        private void UnhookDamageInterceptor()
+        {
+            if (player != null && player.DamageInterceptor == OnPlayerBeforeDamage)
+            {
+                player.DamageInterceptor = null;
+            }
+        }
+
+        private bool OnPlayerBeforeDamage(float rawDamage)
+        {
+            if (isFinishing)
+            {
+                return true;
+            }
+
+            if (IsChallengeActive && ActiveChallengeMode == ChallengeMode.NoDamage)
+            {
+                TriggerChallengeFailure();
+                return true;
+            }
+
+            return false;
+        }
+
         private void Update()
         {
-            if (isFinishing || !BoardRunState.IsInRoom)
+            if (!isActiveSession)
+            {
+                return;
+            }
+
+            TickRoom(Time.deltaTime);
+        }
+
+        public void TickRoom(float dt)
+        {
+            if (isFinishing)
             {
                 return;
             }
 
             if (player != null && player.currentHP <= 0f)
             {
-                StartCoroutine(HandlePlayerDefeat());
+                BeginPlayerDefeat();
                 return;
             }
 
@@ -99,7 +206,17 @@ namespace GoblinRevenge.Rooms
             {
                 if (waveSpawner.IsEncounterCompleted)
                 {
-                    StartCoroutine(HandleRoomVictory(skipReturnDelay: false));
+                    BeginRoomVictory(skipReturnDelay: false);
+                    return;
+                }
+
+                if (IsChallengeActive && ActiveChallengeMode == ChallengeMode.Timer)
+                {
+                    RemainingChallengeTime = Mathf.Max(0f, RemainingChallengeTime - Mathf.Max(0f, dt));
+                    if (RemainingChallengeTime <= 0f)
+                    {
+                        TriggerChallengeFailure();
+                    }
                 }
 
                 return;
@@ -109,11 +226,11 @@ namespace GoblinRevenge.Rooms
             {
                 if (enableAutoCompleteTimer)
                 {
-                    roomTimer += Time.deltaTime;
+                    roomTimer += Mathf.Max(0f, dt);
                     if (roomTimer >= autoCompleteDelay)
                     {
                         Debug.Log($"[RoomController] Hết {autoCompleteDelay:0.#}s test: tự động hoàn thành phòng và quay về bàn cờ.");
-                        StartCoroutine(HandleRoomVictory(skipReturnDelay: true));
+                        BeginRoomVictory(skipReturnDelay: true);
                     }
                 }
 
@@ -130,13 +247,86 @@ namespace GoblinRevenge.Rooms
 
             if (trackedEnemies.Count == 0)
             {
-                StartCoroutine(HandleRoomVictory(skipReturnDelay: false));
+                BeginRoomVictory(skipReturnDelay: false);
             }
         }
 
-        private IEnumerator HandleRoomVictory(bool skipReturnDelay)
+        private void TriggerChallengeFailure()
         {
+            if (isFinishing)
+            {
+                return;
+            }
+
             isFinishing = true;
+            IsChallengeFailed = true;
+            ChallengeBannerOverride = ActiveChallengeMode == ChallengeMode.NoDamage
+                ? "THẤT BẠI: ĐÃ DÍNH ĐÒN!"
+                : "THẤT BẠI: HẾT THỜI GIAN!";
+
+            if (waveSpawner != null)
+            {
+                waveSpawner.StopSpawning();
+            }
+
+            ClearPlayerBurn();
+
+            if (ActiveChallengeMode == ChallengeMode.NoDamage)
+            {
+                if (player != null)
+                {
+                    player.currentHP = entryPlayerHp;
+                }
+
+                float maxHp = player != null && player.playerData != null ? player.playerData.MaxHp : BoardRunState.PlayerMaxHp;
+                if (maxHp > 0f)
+                {
+                    BoardRunState.SavePlayerHp(entryPlayerHp, maxHp);
+                }
+            }
+            else if (player != null && player.playerData != null)
+            {
+                BoardRunState.SavePlayerHp(player.currentHP, player.playerData.MaxHp);
+            }
+
+            BoardRunState.ActiveRoomTile = null;
+            BoardRunState.MarkCurrentTileCompleted();
+
+            if (Application.isPlaying && isActiveAndEnabled)
+            {
+                StartCoroutine(CompleteChallengeFailureRoutine());
+            }
+        }
+
+        private IEnumerator CompleteChallengeFailureRoutine()
+        {
+            if (challengeFailReturnDelay > 0f)
+            {
+                yield return new WaitForSeconds(challengeFailReturnDelay);
+            }
+
+            if (BoardRunState.IsInRoom)
+            {
+                BoardRunState.ReturnToBoard(roomCleared: true);
+            }
+        }
+
+        private void BeginRoomVictory(bool skipReturnDelay)
+        {
+            if (isFinishing)
+            {
+                return;
+            }
+
+            isFinishing = true;
+            IsRoomCompleted = true;
+
+            if (waveSpawner != null)
+            {
+                waveSpawner.StopSpawning();
+            }
+
+            ClearPlayerBurn();
 
             if (player != null && player.playerData != null)
             {
@@ -147,12 +337,23 @@ namespace GoblinRevenge.Rooms
             int goldReward = roomTile != null ? roomTile.GoldReward : fallbackGoldReward;
             BoardRunState.AddGold(goldReward);
             BoardRunState.ActiveRoomTile = null;
+            BoardRunState.MarkCurrentTileCompleted();
 
             bool isBossRoom = roomTile != null && roomTile.Type == BoardTileType.Boss;
-            if (showRewardMenu && !isBossRoom && GameUi.Instance != null)
+            bool shouldShowReward = showRewardMenu && !isBossRoom && GameUi.Instance != null;
+
+            if (Application.isPlaying && isActiveAndEnabled)
+            {
+                StartCoroutine(CompleteRoomVictoryRoutine(skipReturnDelay, shouldShowReward));
+            }
+        }
+
+        private IEnumerator CompleteRoomVictoryRoutine(bool skipReturnDelay, bool shouldShowReward)
+        {
+            if (shouldShowReward)
             {
                 yield return ShowRewardMenu();
-                skipReturnDelay = true; // Đã dừng ở menu thưởng, về bàn cờ ngay.
+                skipReturnDelay = true;
             }
 
             if (!skipReturnDelay && returnDelay > 0f)
@@ -160,10 +361,12 @@ namespace GoblinRevenge.Rooms
                 yield return new WaitForSeconds(returnDelay);
             }
 
-            BoardRunState.ReturnToBoard(roomCleared: true);
+            if (BoardRunState.IsInRoom)
+            {
+                BoardRunState.ReturnToBoard(roomCleared: true);
+            }
         }
 
-        /// <summary>Dừng combat (đóng băng thời gian + khóa điều khiển Player) trong lúc người chơi chọn thưởng.</summary>
         private IEnumerator ShowRewardMenu()
         {
             bool playerWasEnabled = player != null && player.enabled;
@@ -175,7 +378,8 @@ namespace GoblinRevenge.Rooms
             Time.timeScale = 0f;
             try
             {
-                yield return GameUi.Instance.Reward.ShowAndWait("PHÒNG ĐÃ SẠCH!");
+                string title = IsChallengeActive ? "VƯỢT THỬ THÁCH!" : "PHÒNG ĐÃ SẠCH!";
+                yield return GameUi.Instance.Reward.ShowAndWait(title);
             }
             finally
             {
@@ -187,9 +391,43 @@ namespace GoblinRevenge.Rooms
             }
         }
 
+        private void BeginPlayerDefeat()
+        {
+            if (isFinishing)
+            {
+                return;
+            }
+
+            isFinishing = true;
+            IsPlayerDefeated = true;
+
+            if (waveSpawner != null)
+            {
+                waveSpawner.StopSpawning();
+            }
+
+            ClearPlayerBurn();
+
+            if (Application.isPlaying && isActiveAndEnabled)
+            {
+                StartCoroutine(HandlePlayerDefeat());
+            }
+            else
+            {
+                BoardRunState.EndRun();
+            }
+        }
+
+        private void ClearPlayerBurn()
+        {
+            if (player != null && player.TryGetComponent(out PlayerBurnStatus burn))
+            {
+                burn.ClearBurn();
+            }
+        }
+
         private IEnumerator HandlePlayerDefeat()
         {
-            isFinishing = true;
             yield return new WaitForSeconds(returnDelay);
 
             string boardScene = BoardRunState.BoardSceneName;

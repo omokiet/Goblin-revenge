@@ -143,3 +143,4 @@ MonoBehaviour:
       Count: 1
     - Type: 1
       Count: 3
+  ChallengeTable: {fileID: 11400000, guid: 5ddd430c786cd8c459b12de4f95a8dd4, type: 2}

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Board;
@@ -62,6 +63,12 @@ public class PlayerController : MonoBehaviour, IDamageable
     public bool IsStunned => Time.time < stunEndTime;
     public bool IsAttacking => isAttacking;
     public Vector2 MoveInput => moveInput;
+    public Func<float, bool> DamageInterceptor { get; set; }
+
+    public void GrantInvulnerability(float duration)
+    {
+        invulnerableEndTime = duration > 0f ? Mathf.Max(invulnerableEndTime, Time.time + duration) : 0f;
+    }
 
     void OnValidate()
     {
@@ -507,7 +514,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
-        if (isDead || IsInvulnerable || playerData == null) return;
+        if (isDead || IsInvulnerable || playerData == null || rawDamage <= 0f) return;
+        // Run after IsInvulnerable so valid Dash i-frames do not fail No Damage challenges, and before SavePlayerHp.
+        if (DamageInterceptor != null && DamageInterceptor(rawDamage)) return;
 
         float actualDamage = DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
@@ -531,6 +540,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public float ApplyStatusDamage(float rawDamage, bool ignoreDefense = false)
     {
         if (isDead || playerData == null || rawDamage <= 0f) return 0f;
+        if (DamageInterceptor != null && DamageInterceptor(rawDamage)) return 0f;
 
         float actualDamage = ignoreDefense
             ? rawDamage

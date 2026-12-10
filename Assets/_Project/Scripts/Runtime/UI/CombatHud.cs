@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
+using GoblinRevenge.Rooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -59,6 +60,7 @@ namespace GoblinRevenge.UI
         private readonly HashSet<MonoBehaviour> known = new HashSet<MonoBehaviour>();
         private GUIStyle popupStyle;
         private PlayerController player;
+        private RoomController roomController;
         private Camera cam;
         private float nextScan;
         private float playerTrail = -1f;
@@ -135,6 +137,10 @@ namespace GoblinRevenge.UI
             {
                 nextScan = Time.unscaledTime + 0.4f;
                 ScanEnemies();
+                if (roomController == null)
+                {
+                    roomController = FindAnyObjectByType<RoomController>();
+                }
             }
 
             float dt = Time.unscaledDeltaTime;
@@ -271,6 +277,64 @@ namespace GoblinRevenge.UI
             DrawEnemyBars();
             DrawDamagePopups();
             DrawPlayerBar();
+            DrawChallengeHud();
+        }
+
+        public static string FormatCountdown(float remainingSeconds)
+        {
+            int totalSeconds = Mathf.CeilToInt(Mathf.Max(0f, remainingSeconds));
+            return $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+        }
+
+        private void DrawChallengeHud()
+        {
+            if (roomController == null || !roomController.IsChallengeActive)
+            {
+                return;
+            }
+
+            UiThemeSO theme = GameUi.Instance != null ? GameUi.Instance.Theme : null;
+            Matrix4x4 previous = ImGuiKit.PushCentered();
+
+            var box = new Rect(ImGuiKit.RefWidth * 0.5f - 230f, 24f, 460f, 74f);
+            if (theme != null && theme.PanelWood != null)
+            {
+                ImGuiKit.Panel(box, theme.PanelWood, theme.PanelBorder, 32f);
+            }
+            else
+            {
+                ImGuiKit.Tint(box, Texture2D.whiteTexture, new Color(0.12f, 0.07f, 0.12f, 0.85f));
+            }
+
+            if (roomController.ActiveChallengeMode == ChallengeMode.NoDamage)
+            {
+                ImGuiKit.OutlinedText(box, "THỬ THÁCH: KHÔNG MẤT MÁU", 28, ImGuiKit.Gold, 2f);
+            }
+            else
+            {
+                Color timerColor = roomController.RemainingChallengeTime <= 15f
+                    ? new Color(1f, 0.35f, 0.35f, 1f)
+                    : ImGuiKit.Cream;
+                string label = $"THỬ THÁCH THỜI GIAN  {FormatCountdown(roomController.RemainingChallengeTime)}";
+                ImGuiKit.OutlinedText(box, label, 28, timerColor, 2f);
+            }
+
+            if (!string.IsNullOrEmpty(roomController.ChallengeBannerOverride))
+            {
+                var banner = new Rect(ImGuiKit.RefWidth * 0.5f - 320f, 190f, 640f, 104f);
+                if (theme != null && theme.BannerRed != null)
+                {
+                    ImGuiKit.Tex(banner, theme.BannerRed);
+                }
+                else
+                {
+                    ImGuiKit.Tint(banner, Texture2D.whiteTexture, new Color(0.45f, 0.08f, 0.08f, 0.92f));
+                }
+
+                ImGuiKit.OutlinedText(banner, roomController.ChallengeBannerOverride, 34, ImGuiKit.Cream, 3f);
+            }
+
+            ImGuiKit.PopMatrix(previous);
         }
 
         private void DrawPlayerBar()
