@@ -28,7 +28,7 @@ MonoBehaviour:
   BasicAttackInterruptedByHeavy: 0
   SpecialDamage: 36
   SpecialCooldown: 15
-  SpecialDuration: 3
+  SpecialDuration: 1.5
   SecondaryDuration: 1
   SpecialMinCount: 0
   SpecialMaxCount: 0

@@ -47,6 +47,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private int heavyComboIndex = 0;
     private float lastCombatActionTime;
     private float nextLightAttackAllowedTime;
+    private float nextHeavyAttackAllowedTime;
     private bool currentAttackIsLight;
     private float facingDirection = 1f;
     private Coroutine attackCoroutine;
@@ -54,10 +55,13 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Coroutine hitstopCoroutine;
     private bool isHitstopping;
     private float stunEndTime;
+    private float knockbackEndTime;
+    private Vector2 knockbackVelocity;
 
     public bool IsInvulnerable => Time.time < invulnerableEndTime;
     public bool IsStunned => Time.time < stunEndTime;
     public bool IsAttacking => isAttacking;
+    public Vector2 MoveInput => moveInput;
 
     void OnValidate()
     {
@@ -126,7 +130,20 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     void FixedUpdate()
     {
-        if (isDead || IsStunned)
+        if (isDead)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        if (Time.time < knockbackEndTime)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.MovePosition(rb.position + knockbackVelocity * Time.fixedDeltaTime);
+            return;
+        }
+
+        if (IsStunned)
         {
             rb.linearVelocity = Vector2.zero;
             return;
@@ -267,7 +284,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         bool heavyPressed = (kb != null && kb.kKey.wasPressedThisFrame)
                             || (mouse != null && mouse.rightButton.wasPressedThisFrame);
 
-        if (heavyPressed && (!isAttacking || currentAttackIsLight) && playerData.HeavyComboDamages != null && playerData.HeavyComboDamages.Length > 0)
+        if (heavyPressed
+            && (!isAttacking || currentAttackIsLight)
+            && Time.time >= nextHeavyAttackAllowedTime
+            && playerData.HeavyComboDamages != null
+            && playerData.HeavyComboDamages.Length > 0)
         {
             if (attackCoroutine != null)
             {
@@ -281,7 +302,8 @@ public class PlayerController : MonoBehaviour, IDamageable
             AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
 
             heavyComboIndex = (stepIndex + 1) % playerData.HeavyComboDamages.Length;
-            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: false, isComboFinisher: false, playerData.HeavyLungeDistance, playerData.FinisherHitstopDuration));
+            bool isHeavyFinisher = heavyComboIndex == 0;
+            attackCoroutine = StartCoroutine(ExecuteAttack(clip, dmg, isLightAttack: false, isHeavyFinisher, playerData.HeavyLungeDistance, playerData.FinisherHitstopDuration));
         }
         else if (lightPressed && !isAttacking && Time.time >= nextLightAttackAllowedTime && playerData.LightComboDamages != null && playerData.LightComboDamages.Length > 0)
         {
@@ -347,9 +369,18 @@ public class PlayerController : MonoBehaviour, IDamageable
         attackCoroutine = null;
         lastCombatActionTime = Time.time;
 
-        if (isComboFinisher && playerData.LightFinisherRecoveryTime > 0f)
+        if (isComboFinisher)
         {
-            nextLightAttackAllowedTime = Time.time + playerData.LightFinisherRecoveryTime;
+            if (isLightAttack && playerData.LightFinisherRecoveryTime > 0f)
+            {
+                nextLightAttackAllowedTime = Time.time + playerData.LightFinisherRecoveryTime;
+            }
+            else if (!isLightAttack && playerData.HeavyFinisherRecoveryTime > 0f)
+            {
+                float heavyCooldownEnd = Time.time + playerData.HeavyFinisherRecoveryTime;
+                nextHeavyAttackAllowedTime = heavyCooldownEnd;
+                nextLightAttackAllowedTime = Mathf.Max(nextLightAttackAllowedTime, heavyCooldownEnd);
+            }
         }
     }
 
@@ -424,6 +455,15 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (hurtAnim != null) PlayAnimation(hurtAnim, forceRestart: true);
     }
 
+    public void ApplyKnockback(Vector2 direction, float distance, float duration = 0.18f)
+    {
+        if (isDead || distance <= 0f || duration <= 0f) return;
+
+        Vector2 dir = direction.sqrMagnitude > 0.0001f ? direction.normalized : new Vector2(facingDirection, 0f);
+        knockbackVelocity = dir * (distance / duration);
+        knockbackEndTime = Time.time + duration;
+    }
+
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
         if (isDead || IsInvulnerable || playerData == null) return;
@@ -465,6 +505,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         moveInput = Vector2.zero;
         isSprinting = false;
+        if (isDead) knockbackEndTime = 0f;
         if (rb != null) rb.linearVelocity = Vector2.zero;
     }
 

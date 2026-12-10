@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
@@ -13,8 +14,14 @@ namespace GoblinRevenge.Enemies
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
 
+        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
+        public event Action<ArcherEnemy> OnDied;
+
         [Header("Data")]
         [SerializeField] private EnemyDataSO enemyData;
+
+        [Header("Loot")]
+        [SerializeField] private GameObject equipmentPickupPrefab;
 
         [Header("Animation Clips")]
         [SerializeField] private AnimationClip idleAnim;
@@ -214,7 +221,7 @@ namespace GoblinRevenge.Enemies
             float initialDelay = Mathf.Min(shootReleaseDelay, 0.2f);
             if (initialDelay > 0f) yield return new WaitForSeconds(initialDelay);
 
-            int shots = Random.Range(rapidFireMinShots, rapidFireMaxShots + 1);
+            int shots = UnityEngine.Random.Range(rapidFireMinShots, rapidFireMaxShots + 1);
             for (int i = 0; i < shots; i++)
             {
                 if (isDead) yield break;
@@ -308,10 +315,37 @@ namespace GoblinRevenge.Enemies
 
         private void Die()
         {
+            if (isDead) return;
+
             isDead = true;
             CancelCurrentAction();
             rb.linearVelocity = Vector2.zero;
+
+            TryDropEquipment();
+            OnDied?.Invoke(this);
+
             Destroy(gameObject);
+        }
+
+        private void TryDropEquipment()
+        {
+            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
+            {
+                return;
+            }
+
+            if (UnityEngine.Random.value >= enemyData.DropChance)
+            {
+                return;
+            }
+
+            if (equipmentPickupPrefab != null)
+            {
+                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
+            }
+
+            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
+            Debug.Log($"[ArcherEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private void CancelCurrentAction()
