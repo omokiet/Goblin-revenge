@@ -55,7 +55,6 @@ namespace GoblinRevenge.Board
         {
             BoardTileType.MonsterRoom,
             BoardTileType.ChallengeRoom,
-            BoardTileType.EventRoom,
             BoardTileType.Boss
         };
         [SerializeField] private float fadeDuration = 0.35f;
@@ -258,6 +257,12 @@ namespace GoblinRevenge.Board
                 hud.SetHint(string.Empty);
                 yield return GameUi.Instance.Reward.ShowAndWait("NHẬN STONE / CARD");
             }
+            // Ô -Card/Stone: hiện tối đa 2 Stone + 2 Card đang có để chọn bỏ 1 món.
+            else if (tile != null && tile.Type == BoardTileType.MinusStoneOrCard && GameUi.Instance != null && GameUi.Instance.Penalty != null)
+            {
+                hud.SetHint(string.Empty);
+                yield return GameUi.Instance.Penalty.ShowAndWait("CHỌN 1 MÓN ĐỂ BỎ");
+            }
 
             FinishTurn();
         }
@@ -421,7 +426,7 @@ namespace GoblinRevenge.Board
 
         private bool IsRoomTile(BoardTileDataSO tile)
         {
-            return tile != null && roomTileTypes.Contains(tile.Type);
+            return tile != null && tile.Type != BoardTileType.EventRoom && roomTileTypes.Contains(tile.Type);
         }
 
         private string ResolveRoomSceneName(int index, BoardTileDataSO tile)
