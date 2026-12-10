@@ -237,5 +237,99 @@ namespace GoblinRevenge.Tests.EditMode
                 Assert.IsFalse(usedFallback, $"{enemyType} vẫn đang rơi về FallbackEnemyPrefab");
             }
         }
+
+        [Test]
+        public void ComputeSpawnPosition_KeepsTankAndArcherFootCollidersInsidePolygon()
+        {
+            // Mô phỏng đa giác hành lang có trần dốc ở 2 mép giống Room01.
+            Vector2[] polygon =
+            {
+                new Vector2(-8.9f, -5.0f),
+                new Vector2(8.9f, -5.0f),
+                new Vector2(8.9f, -3.2f),
+                new Vector2(3.5f, -2.3f),
+                new Vector2(-5.7f, -2.3f),
+                new Vector2(-8.9f, -3.4f)
+            };
+
+            MonsterWaveTableSO table = AssetDatabase.LoadAssetAtPath<MonsterWaveTableSO>(WaveTableAssetPath);
+            Assert.IsNotNull(table);
+
+            EnemyType[] types = { EnemyType.Tank, EnemyType.Archer, EnemyType.Soldier, EnemyType.Jester };
+            foreach (EnemyType enemyType in types)
+            {
+                GameObject prefab = table.ResolvePrefab(enemyType, out _);
+                WaveSpawner.FootColliderInfo foot = WaveSpawner.ExtractFootColliderInfo(prefab);
+
+                for (int side = 0; side < 2; side++)
+                {
+                    bool spawnLeft = side == 0;
+                    for (int lane = 0; lane < 4; lane++)
+                    {
+                        Vector3 pos = WaveSpawner.ComputeSpawnPosition(
+                            polygon,
+                            foot,
+                            spawnLeft,
+                            lane,
+                            laneJitter: 0f,
+                            edgeInsetX: 0.7f,
+                            edgeInsetY: 0.4f,
+                            fallbackMin: new Vector2(-7.8f, -4.7f),
+                            fallbackMax: new Vector2(7.8f, -3.4f));
+
+                        // Kiểm tra cả khi chưa flip (+1) lẫn khi quay mặt (-1).
+                        foreach (float facingSign in new[] { 1f, -1f })
+                        {
+                            float footCenterX = pos.x + foot.Offset.x * facingSign;
+                            float footCenterY = pos.y + foot.Offset.y;
+                            float leftFootX = footCenterX - foot.HalfSize.x;
+                            float rightFootX = footCenterX + foot.HalfSize.x;
+
+                            Assert.IsTrue(WaveSpawner.TryGetVerticalSpanAtX(polygon, leftFootX, out float lMinY, out float lMaxY),
+                                $"{enemyType} mép trái chân ngoài đa giác ({leftFootX})");
+                            Assert.IsTrue(WaveSpawner.TryGetVerticalSpanAtX(polygon, rightFootX, out float rMinY, out float rMaxY),
+                                $"{enemyType} mép phải chân ngoài đa giác ({rightFootX})");
+
+                            float bottomFootY = footCenterY - foot.HalfSize.y;
+                            float topFootY = footCenterY + foot.HalfSize.y;
+                            Assert.GreaterOrEqual(bottomFootY, Mathf.Max(lMinY, rMinY) - 0.001f, $"{enemyType} chân lọt đáy");
+                            Assert.LessOrEqual(topFootY, Mathf.Min(lMaxY, rMaxY) + 0.001f, $"{enemyType} chân vượt trần");
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void ComputeSpawnPosition_StepsInwardWhenEdgeIsTooNarrowForFootHeight()
+        {
+            // Mép trái dốc nhọn, phải dịch vào trong mới đủ chiều cao chứa hộp chân Tank.
+            Vector2[] narrowEdgePolygon =
+            {
+                new Vector2(-9.4f, -5.5f),
+                new Vector2(8.9f, -5.8f),
+                new Vector2(8.9f, -2.5f),
+                new Vector2(-6.0f, -2.3f),
+                new Vector2(-9.4f, -5.2f)
+            };
+
+            var tankFoot = new WaveSpawner.FootColliderInfo(new Vector2(-0.44f, -2.33f), new Vector2(2.11f, 0.74f));
+            Vector3 pos = WaveSpawner.ComputeSpawnPosition(
+                narrowEdgePolygon,
+                tankFoot,
+                spawnLeft: true,
+                laneIndex: 0,
+                laneJitter: 0f,
+                edgeInsetX: 0.7f,
+                edgeInsetY: 0.4f,
+                fallbackMin: new Vector2(-7.8f, -4.7f),
+                fallbackMax: new Vector2(7.8f, -3.4f));
+
+            float footCenterY = pos.y + tankFoot.Offset.y;
+            Assert.IsTrue(WaveSpawner.TryGetVerticalSpanAtX(narrowEdgePolygon, pos.x - tankFoot.MaxHorizontalReach, out float lMin, out float lMax));
+            Assert.IsTrue(WaveSpawner.TryGetVerticalSpanAtX(narrowEdgePolygon, pos.x + tankFoot.MaxHorizontalReach, out float rMin, out float rMax));
+            Assert.GreaterOrEqual(footCenterY - tankFoot.HalfSize.y, Mathf.Max(lMin, rMin));
+            Assert.LessOrEqual(footCenterY + tankFoot.HalfSize.y, Mathf.Min(lMax, rMax));
+        }
     }
 }
