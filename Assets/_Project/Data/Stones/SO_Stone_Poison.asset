@@ -20,25 +20,25 @@ MonoBehaviour:
   IgnoreDefense: 1
   Levels:
   - Icon: {fileID: -9092431651624895556, guid: e08b68edd7016ee4c8e17b33f32687d7, type: 3}
-    TriggerChance: 1
-    DamagePerSecond: 0
-    Duration: 0
+    TriggerChance: 0.4
+    DamagePerSecond: 2
+    Duration: 6
     SlowPercent: 0
     MaxStacks: 3
     ChainTargets: 0
     ChainDamageMultiplier: 0
   - Icon: {fileID: 6620581338108057055, guid: 1558fce010333c449a08a91efb13ea58, type: 3}
-    TriggerChance: 1
-    DamagePerSecond: 0
-    Duration: 0
+    TriggerChance: 0.4
+    DamagePerSecond: 2
+    Duration: 6
     SlowPercent: 0
     MaxStacks: 4
     ChainTargets: 0
     ChainDamageMultiplier: 0
   - Icon: {fileID: 2774843485451614135, guid: a23a39dd33200c2428ce66761cbb1aa9, type: 3}
-    TriggerChance: 1
-    DamagePerSecond: 0
-    Duration: 0
+    TriggerChance: 0.4
+    DamagePerSecond: 2
+    Duration: 6
     SlowPercent: 0
     MaxStacks: 5
     ChainTargets: 0

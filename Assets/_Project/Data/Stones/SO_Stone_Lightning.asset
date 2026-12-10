@@ -20,7 +20,7 @@ MonoBehaviour:
   IgnoreDefense: 0
   Levels:
   - Icon: {fileID: -373659400722711270, guid: 632248ff807762a499696e40c8c68f13, type: 3}
-    TriggerChance: 1
+    TriggerChance: 0.7
     DamagePerSecond: 0
     Duration: 0
     SlowPercent: 0
@@ -28,7 +28,7 @@ MonoBehaviour:
     ChainTargets: 1
     ChainDamageMultiplier: 0.4
   - Icon: {fileID: -635366445890797924, guid: 9bd79f39d21c638419899de590d595db, type: 3}
-    TriggerChance: 1
+    TriggerChance: 0.7
     DamagePerSecond: 0
     Duration: 0
     SlowPercent: 0
@@ -36,7 +36,7 @@ MonoBehaviour:
     ChainTargets: 2
     ChainDamageMultiplier: 0.5
   - Icon: {fileID: 3265097384609967134, guid: 81ea62603e0a4ce4aa3d203d04265b6a, type: 3}
-    TriggerChance: 1
+    TriggerChance: 0.7
     DamagePerSecond: 0
     Duration: 0
     SlowPercent: 0

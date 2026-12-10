@@ -7,12 +7,13 @@ using UnityEngine;
 namespace GoblinRevenge.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class ArcherEnemy : MonoBehaviour, IDamageable, IHealthReadable
+    public class ArcherEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
         // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
+        public float DefenseValue => defense;
 
         public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
         public event Action<ArcherEnemy> OnDied;
@@ -73,6 +74,7 @@ namespace GoblinRevenge.Enemies
         private int rapidFireMaxShots = 5;
 
         private float facingDirection = 1f;
+        private float slowMultiplier = 1f;
         private bool isAttacking;
         private bool isPerformingMelee;
         private bool isHurt;
@@ -161,8 +163,29 @@ namespace GoblinRevenge.Enemies
             float moveX = Mathf.Abs(delta.x) > shootRangeX ? Mathf.Sign(delta.x) : 0f;
             float moveY = Mathf.Abs(delta.y) > shootAlignY ? Mathf.Sign(delta.y) : 0f;
             Vector2 dir = new Vector2(moveX, moveY).normalized;
-            Vector2 velocity = new Vector2(dir.x * speedX, dir.y * speedY);
+            Vector2 velocity = new Vector2(dir.x * speedX * slowMultiplier, dir.y * speedY * slowMultiplier);
             rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
+        }
+
+        public void ApplyStatusDamage(float damage, bool ignoreDefense)
+        {
+            if (isDead) return;
+
+            float actualDamage = ignoreDefense
+                ? Mathf.Max(0f, damage)
+                : DamageCalculator.ApplyDefense(damage, defense);
+
+            currentHP = Mathf.Max(0f, currentHP - actualDamage);
+            if (currentHP <= 0f)
+            {
+                Die();
+            }
+        }
+
+        public void SetSlowMultiplier(float multiplier)
+        {
+            slowMultiplier = Mathf.Clamp(multiplier, 0.1f, 1f);
+            if (anim != null) anim.speed = slowMultiplier;
         }
 
         public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
@@ -208,7 +231,7 @@ namespace GoblinRevenge.Enemies
             if (remaining > 0f) yield return new WaitForSeconds(remaining);
 
             isAttacking = false;
-            nextAttackTime = Time.time + attackCooldown;
+            nextAttackTime = Time.time + (attackCooldown / Mathf.Max(0.1f, slowMultiplier));
             actionCoroutine = null;
         }
 
@@ -241,7 +264,7 @@ namespace GoblinRevenge.Enemies
 
             isAttacking = false;
             nextRapidFireTime = Time.time + rapidFireCooldown;
-            nextAttackTime = Time.time + attackCooldown;
+            nextAttackTime = Time.time + (attackCooldown / Mathf.Max(0.1f, slowMultiplier));
             actionCoroutine = null;
         }
 
@@ -262,7 +285,7 @@ namespace GoblinRevenge.Enemies
 
             isAttacking = false;
             isPerformingMelee = false;
-            nextAttackTime = Time.time + attackCooldown;
+            nextAttackTime = Time.time + (attackCooldown / Mathf.Max(0.1f, slowMultiplier));
             actionCoroutine = null;
         }
 

@@ -436,8 +436,29 @@ public class PlayerController : MonoBehaviour, IDamageable
             IDamageable target = enemy.GetComponentInParent<IDamageable>();
             if (target != null && hitTargets.Add(target))
             {
+                IStatusTarget statusTarget = enemy.GetComponentInParent<IStatusTarget>();
+                float postDefDamage = statusTarget != null
+                    ? DamageCalculator.ApplyDefense(rawDamage, statusTarget.DefenseValue)
+                    : rawDamage;
+
                 target.TakeDamage(rawDamage, isHeavyAttack);
                 hitAny = true;
+
+                Component targetComp = target as Component;
+                if (targetComp != null)
+                {
+                    CombatDamageEvents.RaiseDamage(targetComp.transform.position + Vector3.up * 1.2f, postDefDamage, null);
+
+                    var stones = BoardRunState.Inventory.Stones;
+                    if (stones.Count > 0)
+                    {
+                        EnemyStatusController status = EnemyStatusController.GetOrAdd(targetComp.gameObject);
+                        for (int i = 0; i < stones.Count; i++)
+                        {
+                            status.ApplyStoneHit(stones[i].Data, stones[i].Level, postDefDamage);
+                        }
+                    }
+                }
             }
         }
 
