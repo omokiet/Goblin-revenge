@@ -233,6 +233,7 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.DraconicKnight;
                 so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/DraconicKnight/draconic_knight_idle.png");
+                so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_DraconicKnight.prefab");
                 so.MaxHp = 260;
                 so.Defense = 30;
                 so.SpeedX = 5.0f;
@@ -262,7 +263,7 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.King;
                 so.IsBoss = true;
                 so.Icon = null;
-                // Placeholder stats until Boss (King) values are finalized in GDD Part VII.
+                // Chỉ số tạm thời cho đến khi chốt thông số Boss (King) trong GDD Phần VII.
                 so.MaxHp = 500;
                 so.Defense = 35;
                 so.SpeedX = 4.0f;

@@ -461,7 +461,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         target.TakeDamage(rawDamage, isHeavyAttack);
 
-        // Guarded Light Attacks deal zero HP damage and must not trigger damage numbers or Stone effects through shield.
+        // Đòn đánh nhẹ bị đỡ gây 0 sát thương HP và không được kích hoạt số sát thương hay hiệu ứng Stone xuyên khiên.
         if (health != null && health.CurrentHp >= hpBefore)
         {
             return false;
@@ -485,8 +485,8 @@ public class PlayerController : MonoBehaviour, IDamageable
         return true;
     }
 
-    // Jester's Suicide Bomb latches onto the player for 1s before detonating,
-    // so external enemies need a stun lock that interrupts mid-flight attacks and dashes cleanly.
+    // Bom tự sát của Jester bám vào Player 1 giây trước khi nổ,
+    // nên cần cơ chế làm choáng ngắt gọn đòn đánh và Dash đang thực hiện.
     public void ApplyStun(float duration)
     {
         if (isDead || duration <= 0f) return;
@@ -522,6 +522,30 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
 
         if (hurtAnim != null) PlayAnimation(hurtAnim);
+    }
+
+    /// <summary>
+    /// Nhận sát thương theo thời gian từ hiệu ứng trạng thái (ví dụ Burn của Draconic Knight)
+    /// mà không bị chặn bởi i-frame Dash và không làm gián đoạn animation hành động hiện tại.
+    /// </summary>
+    public float ApplyStatusDamage(float rawDamage, bool ignoreDefense = false)
+    {
+        if (isDead || playerData == null || rawDamage <= 0f) return 0f;
+
+        float actualDamage = ignoreDefense
+            ? rawDamage
+            : DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
+        currentHP = Mathf.Max(0f, currentHP - actualDamage);
+        BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
+
+        if (currentHP <= 0f)
+        {
+            isDead = true;
+            CancelActiveActions();
+            if (deathAnim != null) PlayAnimation(deathAnim);
+        }
+
+        return actualDamage;
     }
 
     private void CancelActiveActions()

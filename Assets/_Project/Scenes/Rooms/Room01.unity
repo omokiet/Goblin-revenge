@@ -246,7 +246,7 @@ MonoBehaviour:
   edgeInsetY: 0.4
   fallbackBoundsMin: {x: -7.8, y: -4.7}
   fallbackBoundsMax: {x: 7.8, y: -3.4}
-  useDebugOverride: 0
+  useDebugOverride: 1
   debugRow: 1
   debugVisitNumber: 1
 --- !u!4 &1084134652

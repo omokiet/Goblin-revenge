@@ -132,7 +132,7 @@ TextureImporter:
         width: 322
         height: 367
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -146,28 +146,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: draconic_knight_dash_1
-      rect:
-        serializedVersion: 2
-        x: 985
-        y: 338
-        width: 237
-        height: 6
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5c735442acbafce90800000000000000
-      internalID: -7003190010857572411
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: draconic_knight_dash_2
       rect:
         serializedVersion: 2
@@ -176,7 +154,7 @@ TextureImporter:
         width: 473
         height: 343
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -198,7 +176,7 @@ TextureImporter:
         width: 246
         height: 506
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -215,7 +193,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 8728ff4c0f0c7bd4598029d3b583dabc
     internalID: 0
     vertices: []
     indices: 
