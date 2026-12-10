@@ -185,6 +185,11 @@ namespace GoblinRevenge.Editor
                 animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(
                     $"{AnimDir}/DragonicKnight_FireBall.controller");
 
+                Rigidbody2D rb = root.AddComponent<Rigidbody2D>();
+                rb.bodyType = RigidbodyType2D.Kinematic;
+                rb.gravityScale = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
                 BoxCollider2D hitbox = root.AddComponent<BoxCollider2D>();
                 hitbox.isTrigger = true;
                 hitbox.size = new Vector2(1.3f, 0.65f);

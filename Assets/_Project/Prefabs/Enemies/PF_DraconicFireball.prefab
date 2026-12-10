@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4524922001020984282}
   - component: {fileID: 6049219107736509676}
   - component: {fileID: 1552745393030813333}
+  - component: {fileID: 7788990011223344556}
   - component: {fileID: 46722219409835480}
   m_Layer: 0
   m_Name: PF_DraconicFireball
@@ -178,3 +179,31 @@ MonoBehaviour:
   defaultSpeed: 9.5
   maxLifetime: 3.5
   spriteFacesRight: 1
+  screenMargin: 0.08
+--- !u!50 &7788990011223344556
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5808078071006095088}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4

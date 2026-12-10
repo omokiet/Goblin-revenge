@@ -13,6 +13,7 @@ namespace GoblinRevenge.Combat
         [SerializeField] private float defaultSpeed = 9.5f;
         [SerializeField] private float maxLifetime = 3.5f;
         [SerializeField] private bool spriteFacesRight = true;
+        [SerializeField] private float screenMargin = 0.08f;
 
         private float impactDamage;
         private float burnDamagePerSecond;
@@ -21,6 +22,7 @@ namespace GoblinRevenge.Combat
         private float speed;
         private LayerMask targetLayers;
         private Sprite burnEffectSprite;
+        private Camera mainCamera;
         private bool hasHit;
         private float despawnTime;
 
@@ -48,6 +50,8 @@ namespace GoblinRevenge.Combat
 
         private void OnEnable()
         {
+            mainCamera = Camera.main;
+
             if (despawnTime <= 0f)
             {
                 despawnTime = Time.time + maxLifetime;
@@ -63,7 +67,7 @@ namespace GoblinRevenge.Combat
         {
             transform.position += (Vector3)(moveDirection * (speed * Time.deltaTime));
 
-            if (Time.time >= despawnTime)
+            if (Time.time >= despawnTime || IsOutsideScreenBounds())
             {
                 Destroy(gameObject);
             }
@@ -76,6 +80,12 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
+            IDamageable target = other.GetComponentInParent<IDamageable>();
+            if (target == null)
+            {
+                return;
+            }
+
             if (targetLayers.value != 0)
             {
                 if ((targetLayers.value & (1 << other.gameObject.layer)) == 0)
@@ -83,9 +93,14 @@ namespace GoblinRevenge.Combat
                     return;
                 }
             }
-            else if (other.GetComponentInParent<PlayerController>() == null)
+            else
             {
-                return;
+                PlayerController owner = other.GetComponentInParent<PlayerController>();
+                // Bỏ qua BoxCollider2D rắn ở dưới chân Player để chỉ nhận va chạm vào Hitbox thân người.
+                if (owner == null || !other.isTrigger)
+                {
+                    return;
+                }
             }
 
             PlayerController player = other.GetComponentInParent<PlayerController>();
@@ -95,14 +110,8 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
-            IDamageable target = other.GetComponentInParent<IDamageable>();
-            if (target == null)
-            {
-                return;
-            }
-
             hasHit = true;
-            target.TakeDamage(impactDamage, isHeavyAttack: true);
+            target.TakeDamage(impactDamage, isHeavyAttack: false);
 
             if (burnDamagePerSecond > 0f && burnDuration > 0f)
             {
@@ -115,6 +124,23 @@ namespace GoblinRevenge.Combat
             }
 
             Destroy(gameObject);
+        }
+
+        private bool IsOutsideScreenBounds()
+        {
+            if (mainCamera == null)
+            {
+                mainCamera = Camera.main;
+            }
+
+            if (mainCamera == null)
+            {
+                return false;
+            }
+
+            float viewportX = mainCamera.WorldToViewportPoint(transform.position).x;
+            return (moveDirection.x < 0f && viewportX < -screenMargin)
+                || (moveDirection.x > 0f && viewportX > 1f + screenMargin);
         }
 
         private void ApplyVisualOrientation()

@@ -87,6 +87,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float dashCooldown = 5.0f;
         [SerializeField] private float initialDashDelay = 2.0f;
         [SerializeField, Range(0f, 0.2f)] private float dashScreenEdgeMargin = 0.04f;
+        [SerializeField] private bool chainSlamAfterDash = true;
 
         [Header("Runtime")]
         [SerializeField] private float currentHP;
@@ -411,6 +412,7 @@ namespace GoblinRevenge.Enemies
             UpdateFacing(dirX);
             PlayAnimation(dashAnim != null ? dashAnim : walkAnim, DefaultDashState, forceRestart: true);
 
+            bool closedInToTarget = false;
             float elapsed = 0f;
             int stalledSteps = 0;
 
@@ -444,6 +446,7 @@ namespace GoblinRevenge.Enemies
                     Vector2 delta = targetPlayer.position - transform.position;
                     if (Mathf.Abs(delta.x) <= dashStopDistanceX && Mathf.Abs(delta.y) <= slamRangeY)
                     {
+                        closedInToTarget = true;
                         break;
                     }
                 }
@@ -458,8 +461,16 @@ namespace GoblinRevenge.Enemies
             }
 
             hitBoundaryDuringDash = false;
-            state = DraconicState.Chase;
             nextDashTime = Time.time + dashCooldown;
+
+            if (chainSlamAfterDash && closedInToTarget && !isDead && targetPlayer != null)
+            {
+                UpdateFacing(targetPlayer.position.x - transform.position.x);
+                yield return PerformAxeSlam();
+                yield break;
+            }
+
+            state = DraconicState.Chase;
             actionCoroutine = null;
         }
 
@@ -503,7 +514,8 @@ namespace GoblinRevenge.Enemies
                 if (hit != null)
                 {
                     IDamageable target = hit.GetComponentInParent<IDamageable>();
-                    target?.TakeDamage(slamDamage, isHeavyAttack: unblockableBasicAttack);
+                    // UnblockableBasicAttack là cờ riêng của quái; đòn thường không phải Heavy Attack của Player.
+                    target?.TakeDamage(slamDamage, isHeavyAttack: false);
                 }
 
                 return;
@@ -512,7 +524,7 @@ namespace GoblinRevenge.Enemies
             Vector2 delta = targetPlayer.position - transform.position;
             if (IsInRange(delta, slamRangeX, slamRangeY) && playerDamageable != null)
             {
-                playerDamageable.TakeDamage(slamDamage, isHeavyAttack: unblockableBasicAttack);
+                playerDamageable.TakeDamage(slamDamage, isHeavyAttack: false);
             }
         }
 
