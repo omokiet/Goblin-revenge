@@ -7,12 +7,13 @@ using UnityEngine;
 namespace GoblinRevenge.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class HeavySoldierEnemy : MonoBehaviour, IDamageable, IHealthReadable
+    public class HeavySoldierEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
         // IHealthReadable: cho CombatHud vẽ thanh máu trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
+        public float DefenseValue => defense;
 
         public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
         public event Action<HeavySoldierEnemy> OnDied;
@@ -104,6 +105,7 @@ namespace GoblinRevenge.Enemies
 
         private TankState state = TankState.MoveOrGuard;
         private float facingDirection = 1f;
+        private float slowMultiplier = 1f;
         private bool isDead;
         private float nextAttackTime;
         private float nextChargeTime;
@@ -217,6 +219,27 @@ namespace GoblinRevenge.Enemies
             }
         }
 
+        public void ApplyStatusDamage(float damage, bool ignoreDefense)
+        {
+            if (isDead) return;
+
+            float actualDamage = ignoreDefense
+                ? Mathf.Max(0f, damage)
+                : DamageCalculator.ApplyDefense(damage, defense);
+
+            currentHP = Mathf.Max(0f, currentHP - actualDamage);
+            if (currentHP <= 0f)
+            {
+                Die();
+            }
+        }
+
+        public void SetSlowMultiplier(float multiplier)
+        {
+            slowMultiplier = Mathf.Clamp(multiplier, 0.1f, 1f);
+            if (anim != null) anim.speed = slowMultiplier;
+        }
+
         private void UpdateIndependentBehavior(Vector2 deltaToPlayer)
         {
             if (IsInRange(deltaToPlayer, slamRangeX, slamRangeY))
@@ -234,7 +257,7 @@ namespace GoblinRevenge.Enemies
             }
 
             Vector2 dir = deltaToPlayer.normalized;
-            desiredMoveVelocity = new Vector2(dir.x * speedX, dir.y * speedY);
+            desiredMoveVelocity = new Vector2(dir.x * speedX * slowMultiplier, dir.y * speedY * slowMultiplier);
             PlayAnimation(walkAnim);
         }
 
@@ -281,7 +304,7 @@ namespace GoblinRevenge.Enemies
             bool playerFlanking = playerInput.sqrMagnitude > 0.01f;
             float moveMult = playerFlanking ? interceptSpeedMultiplier : 1f;
             Vector2 moveDir = toGuard.normalized;
-            desiredMoveVelocity = new Vector2(moveDir.x * speedX * moveMult, moveDir.y * speedY * moveMult);
+            desiredMoveVelocity = new Vector2(moveDir.x * speedX * moveMult * slowMultiplier, moveDir.y * speedY * moveMult * slowMultiplier);
             PlayAnimation(walkAnim);
         }
 

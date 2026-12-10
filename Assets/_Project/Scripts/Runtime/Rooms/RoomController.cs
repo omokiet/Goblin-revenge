@@ -24,7 +24,7 @@ namespace GoblinRevenge.Rooms
         [SerializeField] private bool showRewardMenu = true;
 
         [Header("Tạm thời: Tự hoàn thành sau N giây để test")]
-        [SerializeField] private bool enableAutoCompleteTimer = true;
+        [SerializeField] private bool enableAutoCompleteTimer = false;
         [SerializeField] private float autoCompleteDelay = 10f;
 
         private readonly List<MonoBehaviour> trackedEnemies = new List<MonoBehaviour>();

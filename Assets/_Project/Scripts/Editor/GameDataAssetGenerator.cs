@@ -315,9 +315,9 @@ namespace GoblinRevenge.Editor
                 so.IgnoreDefense = true;
                 so.Levels = new[]
                 {
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv1.png"), TriggerChance = 1f, MaxStacks = 3 },
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv2.png"), TriggerChance = 1f, MaxStacks = 4 },
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv3.png"), TriggerChance = 1f, MaxStacks = 5 }
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv1.png"), TriggerChance = 0.40f, DamagePerSecond = 2, Duration = 6f, MaxStacks = 3 },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv2.png"), TriggerChance = 0.40f, DamagePerSecond = 2, Duration = 6f, MaxStacks = 4 },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_poison_lv3.png"), TriggerChance = 0.40f, DamagePerSecond = 2, Duration = 6f, MaxStacks = 5 }
                 };
             });
 
@@ -331,9 +331,9 @@ namespace GoblinRevenge.Editor
                 so.IgnoreDefense = false;
                 so.Levels = new[]
                 {
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv1.png"), TriggerChance = 1f, ChainTargets = 1, ChainDamageMultiplier = 0.40f },
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv2.png"), TriggerChance = 1f, ChainTargets = 2, ChainDamageMultiplier = 0.50f },
-                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv3.png"), TriggerChance = 1f, ChainTargets = 3, ChainDamageMultiplier = 0.60f }
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv1.png"), TriggerChance = 0.70f, ChainTargets = 1, ChainDamageMultiplier = 0.40f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv2.png"), TriggerChance = 0.70f, ChainTargets = 2, ChainDamageMultiplier = 0.50f },
+                    new StoneLevelStats { Icon = LoadSprite($"{ArtRoot}/Items/Stones/stone_lightning_lv3.png"), TriggerChance = 0.70f, ChainTargets = 3, ChainDamageMultiplier = 0.60f }
                 };
             });
         }

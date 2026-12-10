@@ -6,12 +6,13 @@ using UnityEngine;
 namespace GoblinRevenge.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class JesterEnemy : MonoBehaviour, IDamageable, IHealthReadable
+    public class JesterEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
         // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => currentHP > 0f;
+        public float DefenseValue => defense;
 
         private enum JesterState
         {
@@ -69,6 +70,7 @@ namespace GoblinRevenge.Enemies
 
         private JesterState state = JesterState.Chase;
         private float facingDirection = 1f;
+        private float slowMultiplier = 1f;
         private float leapDirX = 1f;
         private float leapStartY;
         private float fleeDirX = 1f;
@@ -125,12 +127,12 @@ namespace GoblinRevenge.Enemies
             if (state == JesterState.Chase)
             {
                 Vector2 dir = ((Vector2)(targetPlayer.position - transform.position)).normalized;
-                Vector2 velocity = new Vector2(dir.x * speedX, dir.y * speedY);
+                Vector2 velocity = new Vector2(dir.x * speedX * slowMultiplier, dir.y * speedY * slowMultiplier);
                 rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
             }
             else if (state == JesterState.Flee)
             {
-                Vector2 velocity = new Vector2(fleeDirX * speedX, 0f);
+                Vector2 velocity = new Vector2(fleeDirX * speedX * slowMultiplier, 0f);
                 rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
             }
             else if (state != JesterState.Leap)
@@ -158,6 +160,27 @@ namespace GoblinRevenge.Enemies
                 StopActiveStateCoroutine();
                 stateCoroutine = StartCoroutine(PerformCounterStunThenFlee());
             }
+        }
+
+        public void ApplyStatusDamage(float damage, bool ignoreDefense)
+        {
+            if (state == JesterState.Dead || state == JesterState.FallExplode) return;
+
+            float actualDamage = ignoreDefense
+                ? Mathf.Max(0f, damage)
+                : DamageCalculator.ApplyDefense(damage, defense);
+
+            currentHP = Mathf.Max(0f, currentHP - actualDamage);
+            if (currentHP <= 0f)
+            {
+                Die();
+            }
+        }
+
+        public void SetSlowMultiplier(float multiplier)
+        {
+            slowMultiplier = Mathf.Clamp(multiplier, 0.1f, 1f);
+            if (anim != null) anim.speed = slowMultiplier;
         }
 
         private void StartLeap(float deltaX)

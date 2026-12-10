@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Data;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -34,6 +35,7 @@ namespace GoblinRevenge.UI
         {
             public MonoBehaviour Behaviour;
             public IHealthReadable Health;
+            public EnemyStatusController Status;
             public Collider2D Body;
             public Renderer Renderer;
             public float Trail = 1f;
@@ -42,8 +44,20 @@ namespace GoblinRevenge.UI
             public float Alpha;
         }
 
+        private class DamagePopup
+        {
+            public Vector3 WorldPos;
+            public string Text;
+            public Color Color;
+            public float Age;
+            public float Duration;
+            public float OffsetX;
+        }
+
         private readonly List<Tracked> enemies = new List<Tracked>();
+        private readonly List<DamagePopup> popups = new List<DamagePopup>();
         private readonly HashSet<MonoBehaviour> known = new HashSet<MonoBehaviour>();
+        private GUIStyle popupStyle;
         private PlayerController player;
         private Camera cam;
         private float nextScan;
@@ -72,6 +86,42 @@ namespace GoblinRevenge.UI
             go.AddComponent<PauseMenu>();
         }
 
+        private void OnEnable()
+        {
+            CombatDamageEvents.DamagePopped += HandleDamagePopped;
+            CombatDamageEvents.TextPopped += HandleTextPopped;
+        }
+
+        private void OnDisable()
+        {
+            CombatDamageEvents.DamagePopped -= HandleDamagePopped;
+            CombatDamageEvents.TextPopped -= HandleTextPopped;
+        }
+
+        private void HandleDamagePopped(Vector3 worldPos, float amount, StoneType? element)
+        {
+            string label = Mathf.Max(1, Mathf.RoundToInt(amount)).ToString();
+            SpawnPopup(worldPos, label, CombatDamageEvents.GetElementColor(element));
+        }
+
+        private void HandleTextPopped(Vector3 worldPos, string text, Color color)
+        {
+            SpawnPopup(worldPos, text, color);
+        }
+
+        private void SpawnPopup(Vector3 worldPos, string text, Color color)
+        {
+            popups.Add(new DamagePopup
+            {
+                WorldPos = worldPos,
+                Text = text,
+                Color = color,
+                Age = 0f,
+                Duration = 0.75f,
+                OffsetX = Random.Range(-0.25f, 0.25f)
+            });
+        }
+
         // ---------------------------------------------------------------- Update
 
         private void Update()
@@ -89,6 +139,7 @@ namespace GoblinRevenge.UI
 
             float dt = Time.unscaledDeltaTime;
             UpdatePlayerTrail(dt);
+            UpdatePopups(dt);
 
             for (int i = enemies.Count - 1; i >= 0; i--)
             {
@@ -106,6 +157,22 @@ namespace GoblinRevenge.UI
                 bool visible = e.Health.IsAlive && e.Behaviour.isActiveAndEnabled
                                && (!hideEnemyBarWhenFull || pct < 0.999f);
                 e.Alpha = Mathf.MoveTowards(e.Alpha, visible ? 1f : 0f, dt * 6f);
+                if (e.Status == null)
+                {
+                    e.Status = e.Behaviour.GetComponent<EnemyStatusController>();
+                }
+            }
+        }
+
+        private void UpdatePopups(float dt)
+        {
+            for (int i = popups.Count - 1; i >= 0; i--)
+            {
+                popups[i].Age += dt;
+                if (popups[i].Age >= popups[i].Duration)
+                {
+                    popups.RemoveAt(i);
+                }
             }
         }
 
@@ -161,6 +228,7 @@ namespace GoblinRevenge.UI
                 {
                     Behaviour = mb,
                     Health = health,
+                    Status = mb.GetComponent<EnemyStatusController>(),
                     Body = FindBodyCollider(mb),
                     Renderer = mb.GetComponentInChildren<SpriteRenderer>()
                 });
@@ -201,6 +269,7 @@ namespace GoblinRevenge.UI
 
             GUI.depth = 5;
             DrawEnemyBars();
+            DrawDamagePopups();
             DrawPlayerBar();
         }
 
@@ -271,7 +340,119 @@ namespace GoblinRevenge.UI
                     Fill(new Rect(bar.x, bar.y, bar.width * pct, Mathf.Max(1f, bar.height * 0.3f)),
                         new Color(1f, 0.55f, 0.55f, a * 0.8f));
                 }
+
+                if (e.Status != null)
+                {
+                    DrawEnemyStatusBadges(bar, e.Status, a, s);
+                }
             }
+        }
+
+        private void DrawEnemyStatusBadges(Rect bar, EnemyStatusController status, float alpha, float s)
+        {
+            var badges = new List<(Sprite icon, Color color, string text)>(4);
+            if (status.IsBurning) badges.Add((status.FireIcon, CombatDamageEvents.GetElementColor(StoneType.Fire), string.Empty));
+            if (status.IsSlowed) badges.Add((status.IceIcon, CombatDamageEvents.GetElementColor(StoneType.Ice), string.Empty));
+            if (status.PoisonStacksCount > 0) badges.Add((status.PoisonIcon, CombatDamageEvents.GetElementColor(StoneType.Poison), $"x{status.PoisonStacksCount}"));
+            if (status.IsShocked) badges.Add((status.LightningIcon, CombatDamageEvents.GetElementColor(StoneType.Lightning), string.Empty));
+
+            if (badges.Count == 0)
+            {
+                return;
+            }
+
+            float size = Mathf.Max(12f, 18f * s);
+            float gap = Mathf.Max(2f, 4f * s);
+            float totalW = badges.Count * size + (badges.Count - 1) * gap;
+            float startX = bar.center.x - totalW * 0.5f;
+            float y = bar.y - size - Mathf.Max(3f, 4f * s);
+
+            for (int i = 0; i < badges.Count; i++)
+            {
+                var b = badges[i];
+                var r = new Rect(startX + i * (size + gap), y, size, size);
+                Fill(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), new Color(0f, 0f, 0f, alpha * 0.7f));
+                if (b.icon != null && b.icon.texture != null)
+                {
+                    DrawSprite(r, b.icon, new Color(1f, 1f, 1f, alpha));
+                }
+                else
+                {
+                    Color c = b.color;
+                    c.a = alpha;
+                    Fill(r, c);
+                }
+
+                if (!string.IsNullOrEmpty(b.text))
+                {
+                    EnsurePopupStyle(s);
+                    popupStyle.fontSize = Mathf.Max(9, Mathf.RoundToInt(11f * s));
+                    popupStyle.normal.textColor = new Color(1f, 1f, 1f, alpha);
+                    GUI.Label(new Rect(r.x, r.y - size * 0.45f, size + 12f, size), b.text, popupStyle);
+                }
+            }
+        }
+
+        private void DrawDamagePopups()
+        {
+            if (popups.Count == 0)
+            {
+                return;
+            }
+
+            if (cam == null)
+            {
+                cam = Camera.main;
+                if (cam == null) return;
+            }
+
+            float s = Screen.height / RefHeight;
+            EnsurePopupStyle(s);
+
+            for (int i = 0; i < popups.Count; i++)
+            {
+                DamagePopup p = popups[i];
+                float t = Mathf.Clamp01(p.Age / p.Duration);
+                Vector3 world = p.WorldPos + new Vector3(p.OffsetX, t * 0.9f, 0f);
+                Vector3 sp = cam.WorldToScreenPoint(world);
+                if (sp.z < 0f) continue;
+
+                float alpha = 1f - t * t;
+                var rect = new Rect(sp.x - 45f * s, Screen.height - sp.y - 16f * s, 90f * s, 32f * s);
+
+                popupStyle.normal.textColor = new Color(0f, 0f, 0f, alpha * 0.85f);
+                GUI.Label(new Rect(rect.x + 1.5f, rect.y + 1.5f, rect.width, rect.height), p.Text, popupStyle);
+
+                Color c = p.Color;
+                c.a = alpha;
+                popupStyle.normal.textColor = c;
+                GUI.Label(rect, p.Text, popupStyle);
+            }
+        }
+
+        private void EnsurePopupStyle(float s)
+        {
+            if (popupStyle == null)
+            {
+                popupStyle = new GUIStyle(GUI.skin.label)
+                {
+                    alignment = TextAnchor.MiddleCenter,
+                    fontStyle = FontStyle.Bold
+                };
+            }
+
+            popupStyle.fontSize = Mathf.Max(14, Mathf.RoundToInt(22f * s));
+        }
+
+        private static void DrawSprite(Rect rect, Sprite sprite, Color tint)
+        {
+            Texture2D tex = sprite.texture;
+            Rect tr = sprite.textureRect;
+            var uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            Color old = GUI.color;
+            GUI.color = tint;
+            GUI.DrawTextureWithTexCoords(rect, tex, uv);
+            GUI.color = old;
         }
 
         private Vector3 GetHeadPosition(Tracked e)
