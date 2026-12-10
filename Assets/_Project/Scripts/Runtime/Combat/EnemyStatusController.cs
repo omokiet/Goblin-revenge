@@ -57,21 +57,40 @@ namespace GoblinRevenge.Combat
             return controller;
         }
 
-        private void Awake()
+        private void ResolveTargets()
         {
             statusTarget = GetComponent<IStatusTarget>();
             healthReadable = GetComponent<IHealthReadable>();
         }
 
+        private void Awake()
+        {
+            ResolveTargets();
+        }
+
         private void Update()
         {
+            Tick(Time.deltaTime);
+        }
+
+        public void Tick(float dt)
+        {
+            if (statusTarget == null)
+            {
+                ResolveTargets();
+            }
+
             if (statusTarget == null || (healthReadable != null && !healthReadable.IsAlive))
             {
                 return;
             }
 
-            float dt = Time.deltaTime;
             UpdateFire(dt);
+            if (healthReadable != null && !healthReadable.IsAlive)
+            {
+                return;
+            }
+
             UpdateIce(dt);
             UpdatePoison(dt);
 
@@ -83,6 +102,11 @@ namespace GoblinRevenge.Combat
 
         public void ApplyStoneHit(StoneDataSO stone, int level, float postDefenseHitDamage)
         {
+            if (statusTarget == null)
+            {
+                ResolveTargets();
+            }
+
             if (stone == null || statusTarget == null)
             {
                 return;
@@ -175,7 +199,7 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
-            MonoBehaviour[] allBehaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            MonoBehaviour[] allBehaviours = FindObjectsByType<MonoBehaviour>();
             var candidates = new List<(MonoBehaviour mb, IStatusTarget target, float sqrDist)>();
             Vector3 origin = transform.position;
 
@@ -284,6 +308,7 @@ namespace GoblinRevenge.Combat
                 stack.RemainingDuration -= dt;
                 stack.TickTimer -= dt;
 
+                bool killedTarget = false;
                 if (stack.TickTimer <= 0f)
                 {
                     stack.TickTimer += 1f;
@@ -292,11 +317,17 @@ namespace GoblinRevenge.Combat
                     stack.TickCount++;
                     statusTarget.ApplyStatusDamage(tickDamage, ignoreDefense: true);
                     CombatDamageEvents.RaiseDamage(transform.position + Vector3.up * 1.2f, tickDamage, StoneType.Poison);
+                    killedTarget = healthReadable != null && !healthReadable.IsAlive;
                 }
 
                 if (stack.RemainingDuration <= 0f)
                 {
                     poisonStacks.RemoveAt(i);
+                }
+
+                if (killedTarget)
+                {
+                    return;
                 }
             }
         }

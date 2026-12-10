@@ -76,7 +76,7 @@ namespace GoblinRevenge.UI
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (FindFirstObjectByType<CombatHud>() != null || FindFirstObjectByType<PlayerController>() == null)
+            if (FindAnyObjectByType<CombatHud>() != null || FindAnyObjectByType<PlayerController>() == null)
             {
                 return;
             }
@@ -128,7 +128,7 @@ namespace GoblinRevenge.UI
         {
             if (player == null)
             {
-                player = FindFirstObjectByType<PlayerController>();
+                player = FindAnyObjectByType<PlayerController>();
             }
 
             if (Time.unscaledTime >= nextScan)
@@ -214,7 +214,7 @@ namespace GoblinRevenge.UI
 
         private void ScanEnemies()
         {
-            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>();
             for (int i = 0; i < behaviours.Length; i++)
             {
                 MonoBehaviour mb = behaviours[i];
