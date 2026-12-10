@@ -20,13 +20,15 @@ namespace GoblinRevenge.UI
         public RewardPoolSO RewardPool => rewardPool;
         public InventoryMenu Inventory { get; private set; }
         public RewardMenu Reward { get; private set; }
+        public PenaltyMenu Penalty { get; private set; }
         public ConfirmDialog Confirm { get; private set; }
 
-        /// <summary>True khi đang mở Túi đồ, Menu thưởng hoặc hộp thoại xác nhận (bàn cờ không nhận phím/chuột tung xúc xắc).</summary>
+        /// <summary>True khi đang mở Túi đồ, Menu thưởng, Menu trừ đồ hoặc hộp thoại xác nhận (bàn cờ không nhận phím/chuột tung xúc xắc).</summary>
         public static bool IsModalOpen =>
             Instance != null
             && ((Instance.Inventory != null && Instance.Inventory.IsOpen)
                 || (Instance.Reward != null && Instance.Reward.IsOpen)
+                || (Instance.Penalty != null && Instance.Penalty.IsOpen)
                 || (Instance.Confirm != null && Instance.Confirm.IsOpen));
 
         private void Awake()
@@ -50,6 +52,12 @@ namespace GoblinRevenge.UI
             if (Reward == null)
             {
                 Reward = gameObject.AddComponent<RewardMenu>();
+            }
+
+            Penalty = GetComponent<PenaltyMenu>();
+            if (Penalty == null)
+            {
+                Penalty = gameObject.AddComponent<PenaltyMenu>();
             }
 
             Confirm = GetComponent<ConfirmDialog>();
