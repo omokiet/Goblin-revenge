@@ -39,6 +39,9 @@ namespace GoblinRevenge.Data
         [Header("Encounters (Row 1–3 × Lần 1–3)")]
         public List<WaveEncounterEntry> Encounters = new List<WaveEncounterEntry>();
 
+        [Header("Challenge Encounters (Row 1–3 × NoDamage/Timer)")]
+        public ChallengeWaveTableSO ChallengeTable;
+
         public WaveEncounterEntry GetEncounter(int row, int visitNumber)
         {
             int clampedRow = Mathf.Clamp(row, 1, 3);

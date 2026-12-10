@@ -34,8 +34,16 @@ namespace GoblinRevenge.Rooms
             public IHealthReadable Health;
         }
 
+        public enum DebugRoomKind
+        {
+            MonsterRoom,
+            ChallengeNoDamage,
+            ChallengeTimer
+        }
+
         [Header("Dữ liệu Wave")]
         [SerializeField] private MonsterWaveTableSO waveTable;
+        [SerializeField] private ChallengeWaveTableSO challengeWaveTable;
 
         [Header("Vùng hành lang spawn")]
         [SerializeField] private EdgeCollider2D walkableBoundsCollider;
@@ -47,6 +55,7 @@ namespace GoblinRevenge.Rooms
         [Header("Debug / Test Mode")]
         [Tooltip("Bật để ép Row & Lần vào khi test trực tiếp trong Editor (tắt khi build thật).")]
         [SerializeField] private bool useDebugOverride;
+        [SerializeField] private DebugRoomKind debugRoomKind = DebugRoomKind.MonsterRoom;
         [SerializeField, Range(1, 3)] private int debugRow = 1;
         [SerializeField, Range(1, 3)] private int debugVisitNumber = 1;
 
@@ -58,6 +67,10 @@ namespace GoblinRevenge.Rooms
         private int spawnIndex;
 
         public bool IsHandlingRoom { get; private set; }
+        public bool IsChallengeRoom { get; private set; }
+        public ChallengeMode ActiveChallengeMode { get; private set; }
+        public float ChallengeTimeLimit { get; private set; }
+        public WaveEncounterController Encounter => encounter;
         public bool IsEncounterCompleted => encounter != null && encounter.IsCompleted;
         public bool UseDebugOverride => useDebugOverride;
 
@@ -76,27 +89,99 @@ namespace GoblinRevenge.Rooms
 
         private void Start()
         {
-            bool isMonsterRoom = BoardRunState.IsInRoom
-                && BoardRunState.ActiveRoomTile != null
-                && BoardRunState.ActiveRoomTile.Type == BoardTileType.MonsterRoom;
+            bool fromBoard = BoardRunState.IsInRoom && BoardRunState.ActiveRoomTile != null;
+            // Ignore scene debug overrides during board runs so leftover Inspector toggles cannot hijack Row 2-3 rooms.
+            bool allowDebug = useDebugOverride && !BoardRunState.IsInRoom;
 
-            if (!isMonsterRoom && !useDebugOverride)
+            if (fromBoard)
+            {
+                int row = BoardRunState.ActiveRoomRow > 0 ? BoardRunState.ActiveRoomRow : 1;
+                if (BoardRunState.ActiveRoomTile.Type == BoardTileType.MonsterRoom)
+                {
+                    int visit = BoardRunState.ActiveMonsterVisitNumber > 0 ? BoardRunState.ActiveMonsterVisitNumber : 1;
+                    StartMonsterEncounter(row, visit);
+                }
+                else if (BoardRunState.ActiveRoomTile.Type == BoardTileType.ChallengeRoom)
+                {
+                    ChallengeMode mode = Random.value < 0.5f ? ChallengeMode.NoDamage : ChallengeMode.Timer;
+                    ConfigureChallengeEncounter(row, mode, startSpawnLoop: true);
+                }
+
+                return;
+            }
+
+            if (!allowDebug)
             {
                 return;
             }
 
+            if (debugRoomKind == DebugRoomKind.MonsterRoom)
+            {
+                StartMonsterEncounter(debugRow, debugVisitNumber);
+            }
+            else
+            {
+                ChallengeMode mode = debugRoomKind == DebugRoomKind.ChallengeTimer
+                    ? ChallengeMode.Timer
+                    : ChallengeMode.NoDamage;
+                ConfigureChallengeEncounter(debugRow, mode, startSpawnLoop: true);
+            }
+        }
+
+        public bool ConfigureChallengeEncounter(int row, ChallengeMode mode, bool startSpawnLoop = false)
+        {
+            ChallengeWaveTableSO table = challengeWaveTable != null
+                ? challengeWaveTable
+                : (waveTable != null ? waveTable.ChallengeTable : null);
+            ChallengeWaveEntry entry = table != null
+                ? table.GetEntry(row, mode)
+                : ChallengeWaveTableSO.FindDefaultEntry(row, mode);
+
+            if (entry == null)
+            {
+                Debug.LogWarning($"[WaveSpawner] Không tìm thấy cấu hình Thử thách cho Row {row}, Mode {mode}.", this);
+                return false;
+            }
+
+            if (startSpawnLoop && waveTable == null)
+            {
+                Debug.LogError("[WaveSpawner] Chưa gán MonsterWaveTableSO vào Inspector.", this);
+                return false;
+            }
+
+            int cap = waveTable != null ? waveTable.ActiveCap : 8;
+            IsHandlingRoom = true;
+            IsChallengeRoom = true;
+            ActiveChallengeMode = entry.Mode;
+            ChallengeTimeLimit = entry.Mode == ChallengeMode.Timer ? entry.TimeLimitSeconds : 0f;
+            encounter = new WaveEncounterController(entry, cap);
+            player = FindAnyObjectByType<PlayerController>();
+
+            if (startSpawnLoop)
+            {
+                StopSpawning();
+                spawnCoroutine = StartCoroutine(SpawnLoop());
+            }
+
+            return true;
+        }
+
+        public void StopSpawning()
+        {
+            if (spawnCoroutine != null)
+            {
+                StopCoroutine(spawnCoroutine);
+                spawnCoroutine = null;
+            }
+        }
+
+        private void StartMonsterEncounter(int row, int visit)
+        {
             if (waveTable == null)
             {
                 Debug.LogError("[WaveSpawner] Chưa gán MonsterWaveTableSO vào Inspector.", this);
                 return;
             }
-
-            int row = useDebugOverride
-                ? debugRow
-                : (BoardRunState.ActiveRoomRow > 0 ? BoardRunState.ActiveRoomRow : 1);
-            int visit = useDebugOverride
-                ? debugVisitNumber
-                : (BoardRunState.ActiveMonsterVisitNumber > 0 ? BoardRunState.ActiveMonsterVisitNumber : 1);
 
             WaveEncounterEntry entry = waveTable.GetEncounter(row, visit);
             if (entry == null)
@@ -106,12 +191,16 @@ namespace GoblinRevenge.Rooms
             }
 
             IsHandlingRoom = true;
+            IsChallengeRoom = false;
+            ActiveChallengeMode = ChallengeMode.NoDamage;
+            ChallengeTimeLimit = 0f;
             encounter = new WaveEncounterController(entry, waveTable.ActiveCap);
             player = FindAnyObjectByType<PlayerController>();
 
             Debug.Log($"[WaveSpawner] Bắt đầu Row {entry.Row} – Lần {entry.VisitNumber} " +
                       $"(Tổng {encounter.TotalPlanned} quái, ActiveCap {encounter.ActiveCap}).");
 
+            StopSpawning();
             spawnCoroutine = StartCoroutine(SpawnLoop());
         }
 

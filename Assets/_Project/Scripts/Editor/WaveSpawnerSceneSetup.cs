@@ -11,6 +11,7 @@ namespace GoblinRevenge.Editor
     public static class WaveSpawnerSceneSetup
     {
         private const string WaveTablePath = "Assets/_Project/Data/Waves/SO_MonsterWaveTable.asset";
+        private const string ChallengeWaveTablePath = "Assets/_Project/Data/Waves/SO_ChallengeWaveTable.asset";
         private static readonly string[] RoomScenes =
         {
             "Assets/_Project/Scenes/Rooms/Room01.unity",
@@ -67,6 +68,11 @@ namespace GoblinRevenge.Editor
 
             var so = new SerializedObject(spawner);
             so.FindProperty("waveTable").objectReferenceValue = waveTable;
+            SerializedProperty challengeProp = so.FindProperty("challengeWaveTable");
+            if (challengeProp != null)
+            {
+                challengeProp.objectReferenceValue = AssetDatabase.LoadAssetAtPath<ChallengeWaveTableSO>(ChallengeWaveTablePath);
+            }
             so.FindProperty("walkableBoundsCollider").objectReferenceValue = walkableCollider;
             so.FindProperty("useDebugOverride").boolValue = false;
             so.ApplyModifiedPropertiesWithoutUndo();

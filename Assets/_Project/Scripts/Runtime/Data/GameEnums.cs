@@ -53,4 +53,10 @@ namespace GoblinRevenge.Data
         Armor,
         Gloves
     }
+
+    public enum ChallengeMode
+    {
+        NoDamage,
+        Timer
+    }
 }
