@@ -11,7 +11,7 @@ namespace GoblinRevenge.Enemies
         // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
-        public bool IsAlive => currentHP > 0f;
+        public bool IsAlive => currentHP > 0f && state != JesterState.Flee && state != JesterState.FallExplode && state != JesterState.Dead;
 
         private enum JesterState
         {

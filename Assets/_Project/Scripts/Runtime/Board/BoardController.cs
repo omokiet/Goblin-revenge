@@ -372,6 +372,12 @@ namespace GoblinRevenge.Board
             // Ô đã đi qua đã bị xóa lúc di chuyển; gọi lại cho chắc trước khi rời scene.
             BoardRunState.QueueRemovalVisuals(model.RemovePassedTiles());
             BoardRunState.ActiveRoomTile = tile;
+            int roomRow = ResolveTileRow(index);
+            BoardRunState.ActiveRoomRow = roomRow;
+            if (tile != null && tile.Type == BoardTileType.MonsterRoom)
+            {
+                BoardRunState.RegisterMonsterRoomEntry(roomRow);
+            }
             BoardRunState.IsInRoom = true;
 
             string targetScene = ResolveRoomSceneName(index, tile);
@@ -422,6 +428,36 @@ namespace GoblinRevenge.Board
         private bool IsRoomTile(BoardTileDataSO tile)
         {
             return tile != null && roomTileTypes.Contains(tile.Type);
+        }
+
+        private int ResolveTileRow(int index)
+        {
+            if (layout != null)
+            {
+                int layoutRow = layout.GetRowOfTile(index);
+                if (layoutRow >= 0)
+                {
+                    return layoutRow + 1;
+                }
+            }
+
+            int stepsPerSide = model != null ? BoardGeometry.GetStepsPerSide(model.TileCount) : 0;
+            if (stepsPerSide > 0)
+            {
+                if (index < stepsPerSide)
+                {
+                    return 1;
+                }
+
+                if (index <= stepsPerSide * 2)
+                {
+                    return 2;
+                }
+
+                return 3;
+            }
+
+            return 1;
         }
 
         private string ResolveRoomSceneName(int index, BoardTileDataSO tile)

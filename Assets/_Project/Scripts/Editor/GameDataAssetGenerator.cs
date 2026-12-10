@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using GoblinRevenge.Data;
 using UnityEditor;
@@ -61,10 +62,11 @@ namespace GoblinRevenge.Editor
                     so.DropRate = 0.15f;
                 });
 
-            GenerateEnemies(helmet, armor, gloves);
+            EnemyDataSO[] enemies = GenerateEnemies(helmet, armor, gloves);
             GenerateStones();
             GenerateCards();
             GenerateTiles();
+            GenerateWaveTable(enemies);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -99,18 +101,19 @@ namespace GoblinRevenge.Editor
             });
         }
 
-        private static void GenerateEnemies(
+        private static EnemyDataSO[] GenerateEnemies(
             EquipmentDataSO helmet,
             EquipmentDataSO armor,
             EquipmentDataSO gloves)
         {
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Soldier.asset", so =>
+            EnemyDataSO soldier = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Soldier.asset", so =>
             {
                 so.EnemyId = "enemy_soldier";
                 so.DisplayName = "Soldier";
                 so.Type = EnemyType.Soldier;
                 so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Soldier/soldier_idle.png");
+                so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
                 so.MaxHp = 75;
                 so.Defense = 10;
                 so.SpeedX = 4.0f;
@@ -133,13 +136,14 @@ namespace GoblinRevenge.Editor
                 so.DropChance = 0.15f;
             });
 
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Archer.asset", so =>
+            EnemyDataSO archer = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Archer.asset", so =>
             {
                 so.EnemyId = "enemy_archer";
                 so.DisplayName = "Archer";
                 so.Type = EnemyType.Archer;
                 so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Archer/archer_idle.png");
+                so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Archer.prefab");
                 so.MaxHp = 55;
                 so.Defense = 5;
                 so.SpeedX = 4.2f;
@@ -162,13 +166,14 @@ namespace GoblinRevenge.Editor
                 so.DropChance = 0.15f;
             });
 
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Tank.asset", so =>
+            EnemyDataSO tank = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Tank.asset", so =>
             {
                 so.EnemyId = "enemy_tank";
                 so.DisplayName = "Heavy Armored Soldier";
                 so.Type = EnemyType.Tank;
                 so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/HeavySoldier/heavy_soldier_idle.png");
+                so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_HeavySoldier.prefab");
                 so.MaxHp = 180;
                 so.Defense = 45;
                 so.SpeedX = 3.0f;
@@ -191,13 +196,14 @@ namespace GoblinRevenge.Editor
                 so.DropChance = 0.15f;
             });
 
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Jester.asset", so =>
+            EnemyDataSO jester = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Jester.asset", so =>
             {
                 so.EnemyId = "enemy_jester";
                 so.DisplayName = "Jester";
                 so.Type = EnemyType.Jester;
                 so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Jester/jester_run.png");
+                so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Jester.prefab");
                 so.MaxHp = 35;
                 so.Defense = 0;
                 so.SpeedX = 7.5f;
@@ -220,7 +226,7 @@ namespace GoblinRevenge.Editor
                 so.DropChance = 0f;
             });
 
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_DraconicKnight.asset", so =>
+            EnemyDataSO draconic = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_DraconicKnight.asset", so =>
             {
                 so.EnemyId = "enemy_draconic_knight";
                 so.DisplayName = "Draconic Knight";
@@ -249,7 +255,7 @@ namespace GoblinRevenge.Editor
                 so.DropChance = 0f;
             });
 
-            UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_King.asset", so =>
+            EnemyDataSO king = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_King.asset", so =>
             {
                 so.EnemyId = "enemy_king";
                 so.DisplayName = "King";
@@ -269,6 +275,8 @@ namespace GoblinRevenge.Editor
                 so.DropEquipment = null;
                 so.DropChance = 0f;
             });
+
+            return new[] { soldier, archer, tank, jester, draconic, king };
         }
 
         private static void GenerateStones()
@@ -526,9 +534,80 @@ namespace GoblinRevenge.Editor
             return asset;
         }
 
+        private static void GenerateWaveTable(EnemyDataSO[] enemies)
+        {
+            UpsertAsset<MonsterWaveTableSO>($"{DataRoot}/Waves/SO_MonsterWaveTable.asset", so =>
+            {
+                so.ActiveCap = 8;
+                so.MinStaggerDelay = 0.35f;
+                so.MaxStaggerDelay = 0.5f;
+                so.EnemyCatalog = new List<EnemyDataSO>(enemies);
+                so.FallbackEnemyPrefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
+                so.Encounters = new List<WaveEncounterEntry>
+                {
+                    CreateWaveEntry(1, 1, 1,
+                        new[] { Group(EnemyType.Soldier, 3) },
+                        new[] { Group(EnemyType.Soldier, 1) }),
+                    CreateWaveEntry(1, 2, 1,
+                        new[] { Group(EnemyType.Soldier, 4) },
+                        new[] { Group(EnemyType.Soldier, 2) }),
+                    CreateWaveEntry(1, 3, 2,
+                        new[] { Group(EnemyType.Soldier, 3), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 1) }),
+
+                    CreateWaveEntry(2, 1, 2,
+                        new[] { Group(EnemyType.Soldier, 3), Group(EnemyType.Jester, 2) },
+                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Jester, 2) }),
+                    CreateWaveEntry(2, 2, 2,
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Soldier, 3) },
+                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Jester, 2) }),
+                    CreateWaveEntry(2, 3, 2,
+                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 3) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2), Group(EnemyType.Jester, 2) }),
+
+                    CreateWaveEntry(3, 1, 2,
+                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) }),
+                    CreateWaveEntry(3, 2, 2,
+                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Jester, 2) }),
+                    CreateWaveEntry(3, 3, 2,
+                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.DraconicKnight, 2), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 3) })
+                };
+            });
+        }
+
+        private static WaveEncounterEntry CreateWaveEntry(
+            int row,
+            int visit,
+            int triggerRemaining,
+            EnemySpawnGroup[] wave1,
+            EnemySpawnGroup[] wave2)
+        {
+            return new WaveEncounterEntry
+            {
+                Row = row,
+                VisitNumber = visit,
+                Wave2TriggerRemainingCount = triggerRemaining,
+                Wave1 = new List<EnemySpawnGroup>(wave1),
+                Wave2 = new List<EnemySpawnGroup>(wave2)
+            };
+        }
+
+        private static EnemySpawnGroup Group(EnemyType type, int count)
+        {
+            return new EnemySpawnGroup { Type = type, Count = count };
+        }
+
         private static Sprite LoadSprite(string path)
         {
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        private static GameObject LoadPrefab(string path)
+        {
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
     }
 }
