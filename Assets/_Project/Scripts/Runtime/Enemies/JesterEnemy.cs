@@ -6,12 +6,13 @@ using UnityEngine;
 namespace GoblinRevenge.Enemies
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class JesterEnemy : MonoBehaviour, IDamageable, IHealthReadable
+    public class JesterEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
         // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => currentHP > 0f && state != JesterState.Flee && state != JesterState.FallExplode && state != JesterState.Dead;
+        public float DefenseValue => defense;
 
         private enum JesterState
         {
@@ -50,7 +51,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private bool spriteFacesRight = true;
 
         [Header("Runtime")]
-        [SerializeField] private float currentHP;
+        [SerializeField] private float currentHP = 35f;
 
         private Rigidbody2D rb;
         private Animator anim;
@@ -163,7 +164,7 @@ namespace GoblinRevenge.Enemies
 
         public void ApplyStatusDamage(float damage, bool ignoreDefense)
         {
-            if (state == JesterState.Dead || state == JesterState.FallExplode) return;
+            if (!IsAlive) return;
 
             float actualDamage = ignoreDefense
                 ? Mathf.Max(0f, damage)
@@ -306,9 +307,11 @@ namespace GoblinRevenge.Enemies
 
         private void Die()
         {
+            if (state == JesterState.Dead) return;
+
             state = JesterState.Dead;
             StopActiveStateCoroutine();
-            rb.linearVelocity = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
             Destroy(gameObject);
         }
 

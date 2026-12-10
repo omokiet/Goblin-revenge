@@ -436,33 +436,53 @@ public class PlayerController : MonoBehaviour, IDamageable
             IDamageable target = enemy.GetComponentInParent<IDamageable>();
             if (target != null && hitTargets.Add(target))
             {
-                IStatusTarget statusTarget = enemy.GetComponentInParent<IStatusTarget>();
-                float postDefDamage = statusTarget != null
-                    ? DamageCalculator.ApplyDefense(rawDamage, statusTarget.DefenseValue)
-                    : rawDamage;
-
-                target.TakeDamage(rawDamage, isHeavyAttack);
+                ResolveHitOnTarget(target, rawDamage, isHeavyAttack);
                 hitAny = true;
-
-                Component targetComp = target as Component;
-                if (targetComp != null)
-                {
-                    CombatDamageEvents.RaiseDamage(targetComp.transform.position + Vector3.up * 1.2f, postDefDamage, null);
-
-                    var stones = BoardRunState.Inventory.Stones;
-                    if (stones.Count > 0)
-                    {
-                        EnemyStatusController status = EnemyStatusController.GetOrAdd(targetComp.gameObject);
-                        for (int i = 0; i < stones.Count; i++)
-                        {
-                            status.ApplyStoneHit(stones[i].Data, stones[i].Level, postDefDamage);
-                        }
-                    }
-                }
             }
         }
 
         return hitAny;
+    }
+
+    public static bool ResolveHitOnTarget(IDamageable target, float rawDamage, bool isHeavyAttack)
+    {
+        if (target == null) return false;
+
+        Component targetComp = target as Component;
+        IHealthReadable health = target as IHealthReadable
+            ?? (targetComp != null ? targetComp.GetComponentInParent<IHealthReadable>() : null);
+        float hpBefore = health != null ? health.CurrentHp : 0f;
+
+        IStatusTarget statusTarget = target as IStatusTarget
+            ?? (targetComp != null ? targetComp.GetComponentInParent<IStatusTarget>() : null);
+        float postDefDamage = statusTarget != null
+            ? DamageCalculator.ApplyDefense(rawDamage, statusTarget.DefenseValue)
+            : rawDamage;
+
+        target.TakeDamage(rawDamage, isHeavyAttack);
+
+        // Guarded Light Attacks deal zero HP damage and must not trigger damage numbers or Stone effects through shield.
+        if (health != null && health.CurrentHp >= hpBefore)
+        {
+            return false;
+        }
+
+        if (targetComp != null)
+        {
+            CombatDamageEvents.RaiseDamage(targetComp.transform.position + Vector3.up * 1.2f, postDefDamage, null);
+
+            var stones = BoardRunState.Inventory.Stones;
+            if (stones.Count > 0)
+            {
+                EnemyStatusController status = EnemyStatusController.GetOrAdd(targetComp.gameObject);
+                for (int i = 0; i < stones.Count; i++)
+                {
+                    status.ApplyStoneHit(stones[i].Data, stones[i].Level, postDefDamage);
+                }
+            }
+        }
+
+        return true;
     }
 
     // Jester's Suicide Bomb latches onto the player for 1s before detonating,

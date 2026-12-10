@@ -24,7 +24,7 @@ namespace GoblinRevenge.Rooms
         [SerializeField] private bool showRewardMenu = true;
 
         [Header("Tạm thời: Tự hoàn thành sau N giây để test")]
-        [SerializeField] private bool enableAutoCompleteTimer = false;
+        [SerializeField] private bool enableAutoCompleteTimer = true;
         [SerializeField] private float autoCompleteDelay = 10f;
 
         private readonly List<MonoBehaviour> trackedEnemies = new List<MonoBehaviour>();
@@ -105,19 +105,18 @@ namespace GoblinRevenge.Rooms
                 return;
             }
 
-            if (enableAutoCompleteTimer)
-            {
-                roomTimer += Time.deltaTime;
-                if (roomTimer >= autoCompleteDelay)
-                {
-                    Debug.Log($"[RoomController] Hết {autoCompleteDelay:0.#}s test: tự động hoàn thành phòng và quay về bàn cờ.");
-                    StartCoroutine(HandleRoomVictory(skipReturnDelay: true));
-                    return;
-                }
-            }
-
             if (!hasInitialEnemies)
             {
+                if (enableAutoCompleteTimer)
+                {
+                    roomTimer += Time.deltaTime;
+                    if (roomTimer >= autoCompleteDelay)
+                    {
+                        Debug.Log($"[RoomController] Hết {autoCompleteDelay:0.#}s test: tự động hoàn thành phòng và quay về bàn cờ.");
+                        StartCoroutine(HandleRoomVictory(skipReturnDelay: true));
+                    }
+                }
+
                 return;
             }
 

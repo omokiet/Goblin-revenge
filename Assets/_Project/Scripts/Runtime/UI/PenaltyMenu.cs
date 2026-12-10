@@ -34,6 +34,29 @@ namespace GoblinRevenge.UI
         private float openedAt;
 
         public bool IsOpen { get; private set; }
+        public IReadOnlyList<StoneDataSO> OfferedStones => offeredStones;
+        public IReadOnlyList<CardDataSO> OfferedCards => offeredCards;
+
+        public void ConfirmSelection(int index)
+        {
+            int total = offeredStones.Count + offeredCards.Count;
+            if (!IsOpen || picked >= 0 || index < 0 || index >= total)
+            {
+                return;
+            }
+
+            selected = index;
+            picked = index;
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            selected = -1;
+            picked = -1;
+            offeredStones.Clear();
+            offeredCards.Clear();
+        }
 
         public IEnumerator ShowAndWait(string headline = "CHỌN 1 MÓN ĐỂ BỎ")
         {
