@@ -297,7 +297,7 @@ MonoBehaviour:
   slamRangeX: 1.9
   slamRangeY: 0.75
   slamHitRadius: 1.15
-  slamHitDelay: 0.36
+  slamHitDelay: 0.67
   attackCooldown: 1.7
   spriteFacesRight: 1
   guardDistanceFromArcherX: 1.85

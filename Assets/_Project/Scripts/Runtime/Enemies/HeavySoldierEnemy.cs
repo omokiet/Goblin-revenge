@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
@@ -13,6 +14,9 @@ namespace GoblinRevenge.Enemies
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
 
+        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
+        public event Action<HeavySoldierEnemy> OnDied;
+
         private enum TankState
         {
             MoveOrGuard,
@@ -23,6 +27,9 @@ namespace GoblinRevenge.Enemies
 
         [Header("Data")]
         [SerializeField] private EnemyDataSO enemyData;
+
+        [Header("Loot")]
+        [SerializeField] private GameObject equipmentPickupPrefab;
 
         [Header("Animation Clips")]
         [SerializeField] private AnimationClip idleAnim;
@@ -39,7 +46,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float slamRangeX = 1.9f;
         [SerializeField] private float slamRangeY = 0.75f;
         [SerializeField] private float slamHitRadius = 1.15f;
-        [SerializeField] private float slamHitDelay = 0.36f;
+        [SerializeField] private float slamHitDelay = 0.67f;
         [SerializeField] private float attackCooldown = 1.7f;
         [SerializeField] private bool spriteFacesRight = true;
 
@@ -90,7 +97,7 @@ namespace GoblinRevenge.Enemies
         private float shieldBashDamage = 15f;
         private float chargeDamage = 36f;
         private float chargeCooldown = 15f;
-        private float chargeStunDuration = 3f;
+        private float chargeStunDuration = 1.5f;
         private float shieldBashStunDuration = 1f;
         private bool protectsAllyArcher = true;
         private bool interruptedByHeavy = false;
@@ -291,7 +298,7 @@ namespace GoblinRevenge.Enemies
                 return false;
             }
 
-            if (Random.value >= chargeTriggerChance) return false;
+            if (UnityEngine.Random.value >= chargeTriggerChance) return false;
 
             StartAction(PerformCharge(deltaToPlayer.x >= 0f ? 1f : -1f));
             return true;
@@ -539,12 +546,39 @@ namespace GoblinRevenge.Enemies
 
         private void Die()
         {
+            if (isDead) return;
+
             isDead = true;
             state = TankState.Dead;
             CancelActiveAction();
             desiredMoveVelocity = Vector2.zero;
             rb.linearVelocity = Vector2.zero;
+
+            TryDropEquipment();
+            OnDied?.Invoke(this);
+
             Destroy(gameObject);
+        }
+
+        private void TryDropEquipment()
+        {
+            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
+            {
+                return;
+            }
+
+            if (UnityEngine.Random.value >= enemyData.DropChance)
+            {
+                return;
+            }
+
+            if (equipmentPickupPrefab != null)
+            {
+                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
+            }
+
+            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
+            Debug.Log($"[HeavySoldierEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)
@@ -584,7 +618,7 @@ namespace GoblinRevenge.Enemies
             shieldBashDamage = enemyData.MeleeFallbackDamage > 0 ? enemyData.MeleeFallbackDamage : 15f;
             chargeDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 36f;
             chargeCooldown = enemyData.SpecialCooldown > 0f ? enemyData.SpecialCooldown : 15f;
-            chargeStunDuration = enemyData.SpecialDuration > 0f ? enemyData.SpecialDuration : 3f;
+            chargeStunDuration = enemyData.SpecialDuration > 0f ? enemyData.SpecialDuration : 1.5f;
             shieldBashStunDuration = enemyData.SecondaryDuration > 0f ? enemyData.SecondaryDuration : 1f;
             protectsAllyArcher = enemyData.ProtectsAllyArcher;
             interruptedByHeavy = enemyData.BasicAttackInterruptedByHeavy;

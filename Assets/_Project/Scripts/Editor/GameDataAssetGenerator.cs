@@ -89,6 +89,7 @@ namespace GoblinRevenge.Editor
                 so.HeavyComboDamages = new[] { 34f, 46f };
                 so.ComboResetTime = 2f;
                 so.LightFinisherRecoveryTime = 0.75f;
+                so.HeavyFinisherRecoveryTime = 1.5f;
                 so.FallbackAttackDuration = 0.28f;
                 so.LightHitstopDuration = 0.04f;
                 so.FinisherHitstopDuration = 0.08f;
@@ -178,7 +179,7 @@ namespace GoblinRevenge.Editor
                 so.BasicAttackInterruptedByHeavy = false;
                 so.SpecialDamage = 36;
                 so.SpecialCooldown = 15f;
-                so.SpecialDuration = 3f;
+                so.SpecialDuration = 1.5f;
                 so.SecondaryDuration = 1f;
                 so.SpecialMinCount = 0;
                 so.SpecialMaxCount = 0;
