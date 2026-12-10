@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GoblinRevenge.Core;
 using GoblinRevenge.Data;
@@ -13,6 +14,7 @@ namespace GoblinRevenge.Board
     public static class BoardRunState
     {
         private static readonly List<int> pendingRemovalVisuals = new List<int>();
+        private static readonly int[] monsterRoomVisitsByRow = new int[3];
 
         public static BoardModel Current { get; private set; }
         public static bool HasActiveRun => Current != null;
@@ -28,6 +30,12 @@ namespace GoblinRevenge.Board
 
         /// <summary>Dữ liệu ô phòng vừa bước vào (để scene phòng biết thưởng vàng/loại phòng).</summary>
         public static BoardTileDataSO ActiveRoomTile { get; set; }
+
+        /// <summary>Row (1–3) của ô phòng vừa bước vào.</summary>
+        public static int ActiveRoomRow { get; set; }
+
+        /// <summary>Số lần đã bước vào Phòng quái ở Row hiện tại (1-based).</summary>
+        public static int ActiveMonsterVisitNumber { get; private set; }
 
         public static bool HasPlayerState { get; private set; }
         public static float PlayerCurrentHp { get; private set; }
@@ -83,6 +91,22 @@ namespace GoblinRevenge.Board
             return true;
         }
 
+        public static int RegisterMonsterRoomEntry(int rowNumber)
+        {
+            int clampedRow = Mathf.Clamp(rowNumber, 1, 3);
+            ActiveRoomRow = clampedRow;
+            int idx = clampedRow - 1;
+            monsterRoomVisitsByRow[idx]++;
+            ActiveMonsterVisitNumber = monsterRoomVisitsByRow[idx];
+            return ActiveMonsterVisitNumber;
+        }
+
+        public static int GetMonsterRoomVisits(int rowNumber)
+        {
+            int idx = Mathf.Clamp(rowNumber, 1, 3) - 1;
+            return monsterRoomVisitsByRow[idx];
+        }
+
         public static BoardModel StartNewRun(IEnumerable<BoardTileDataSO> tiles, int seed = 0)
         {
             Current = new BoardModel(tiles);
@@ -91,6 +115,9 @@ namespace GoblinRevenge.Board
             LastRoll = 0;
             IsInRoom = false;
             ActiveRoomTile = null;
+            ActiveRoomRow = 0;
+            ActiveMonsterVisitNumber = 0;
+            Array.Clear(monsterRoomVisitsByRow, 0, monsterRoomVisitsByRow.Length);
             HasPlayerState = false;
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;
@@ -107,6 +134,9 @@ namespace GoblinRevenge.Board
             LastRoll = 0;
             IsInRoom = false;
             ActiveRoomTile = null;
+            ActiveRoomRow = 0;
+            ActiveMonsterVisitNumber = 0;
+            Array.Clear(monsterRoomVisitsByRow, 0, monsterRoomVisitsByRow.Length);
             HasPlayerState = false;
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;

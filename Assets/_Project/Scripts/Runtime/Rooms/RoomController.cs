@@ -29,6 +29,7 @@ namespace GoblinRevenge.Rooms
 
         private readonly List<MonoBehaviour> trackedEnemies = new List<MonoBehaviour>();
         private PlayerController player;
+        private WaveSpawner waveSpawner;
         private bool hasInitialEnemies;
         private bool isFinishing;
         private float roomTimer;
@@ -47,7 +48,7 @@ namespace GoblinRevenge.Rooms
                 return;
             }
 
-            if (FindFirstObjectByType<RoomController>() == null)
+            if (FindAnyObjectByType<RoomController>() == null)
             {
                 var go = new GameObject("RoomController");
                 go.AddComponent<RoomController>();
@@ -56,9 +57,14 @@ namespace GoblinRevenge.Rooms
 
         private void Start()
         {
-            player = FindFirstObjectByType<PlayerController>();
+            player = FindAnyObjectByType<PlayerController>();
+            waveSpawner = FindAnyObjectByType<WaveSpawner>();
+            if (waveSpawner != null && waveSpawner.IsHandlingRoom)
+            {
+                return;
+            }
 
-            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            MonoBehaviour[] behaviours = FindObjectsByType<MonoBehaviour>();
             for (int i = 0; i < behaviours.Length; i++)
             {
                 MonoBehaviour mb = behaviours[i];
@@ -86,6 +92,16 @@ namespace GoblinRevenge.Rooms
             if (player != null && player.currentHP <= 0f)
             {
                 StartCoroutine(HandlePlayerDefeat());
+                return;
+            }
+
+            if (waveSpawner != null && waveSpawner.IsHandlingRoom)
+            {
+                if (waveSpawner.IsEncounterCompleted)
+                {
+                    StartCoroutine(HandleRoomVictory(skipReturnDelay: false));
+                }
+
                 return;
             }
 

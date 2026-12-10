@@ -17,7 +17,7 @@ MonoBehaviour:
   Type: 0
   IsBoss: 0
   Icon: {fileID: -7988350341402718599, guid: 94fb7035619df924db18cb47235a4d19, type: 3}
-  Prefab: {fileID: 0}
+  Prefab: {fileID: 8780281562419258345, guid: a0bffcbad1275324f9d5935b8ca8fad2, type: 3}
   MaxHp: 75
   Defense: 10
   SpeedX: 4

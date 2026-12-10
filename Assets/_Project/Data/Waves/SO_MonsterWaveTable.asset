@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e086a730230fdbc4891048fa0d2709a9, type: 3}
+  m_Name: SO_MonsterWaveTable
+  m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.MonsterWaveTableSO
+  ActiveCap: 8
+  MinStaggerDelay: 0.35
+  MaxStaggerDelay: 0.5
+  EnemyCatalog:
+  - {fileID: 11400000, guid: ee51674cf8a759f4c9fbb03fdfc59a34, type: 2}
+  - {fileID: 11400000, guid: f9462df38fe0e084ab42066b3d94388b, type: 2}
+  - {fileID: 11400000, guid: cbd2c0f06824e3a45802a3b2b68f8dda, type: 2}
+  - {fileID: 11400000, guid: 1bcb58293e4f61e498379e45bbcc350c, type: 2}
+  - {fileID: 11400000, guid: b635f37fc3b43d64c9cbb86665ce5f65, type: 2}
+  - {fileID: 11400000, guid: d082f635d32350f41b2a7f579bfe0ec7, type: 2}
+  FallbackEnemyPrefab: {fileID: 8780281562419258345, guid: a0bffcbad1275324f9d5935b8ca8fad2, type: 3}
+  Encounters:
+  - Row: 1
+    VisitNumber: 1
+    Wave1:
+    - Type: 0
+      Count: 3
+    Wave2TriggerRemainingCount: 1
+    Wave2:
+    - Type: 0
+      Count: 1
+  - Row: 1
+    VisitNumber: 2
+    Wave1:
+    - Type: 0
+      Count: 4
+    Wave2TriggerRemainingCount: 1
+    Wave2:
+    - Type: 0
+      Count: 2
+  - Row: 1
+    VisitNumber: 3
+    Wave1:
+    - Type: 0
+      Count: 3
+    - Type: 1
+      Count: 2
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 0
+      Count: 2
+    - Type: 1
+      Count: 1
+  - Row: 2
+    VisitNumber: 1
+    Wave1:
+    - Type: 0
+      Count: 3
+    - Type: 3
+      Count: 2
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 0
+      Count: 2
+    - Type: 3
+      Count: 2
+  - Row: 2
+    VisitNumber: 2
+    Wave1:
+    - Type: 2
+      Count: 1
+    - Type: 0
+      Count: 3
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 2
+      Count: 2
+    - Type: 3
+      Count: 2
+  - Row: 2
+    VisitNumber: 3
+    Wave1:
+    - Type: 2
+      Count: 2
+    - Type: 1
+      Count: 3
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 2
+      Count: 1
+    - Type: 1
+      Count: 2
+    - Type: 3
+      Count: 2
+  - Row: 3
+    VisitNumber: 1
+    Wave1:
+    - Type: 2
+      Count: 2
+    - Type: 1
+      Count: 2
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 4
+      Count: 1
+    - Type: 1
+      Count: 2
+  - Row: 3
+    VisitNumber: 2
+    Wave1:
+    - Type: 2
+      Count: 2
+    - Type: 4
+      Count: 1
+    - Type: 1
+      Count: 2
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 2
+      Count: 1
+    - Type: 4
+      Count: 1
+    - Type: 3
+      Count: 2
+  - Row: 3
+    VisitNumber: 3
+    Wave1:
+    - Type: 2
+      Count: 2
+    - Type: 4
+      Count: 2
+    - Type: 1
+      Count: 2
+    Wave2TriggerRemainingCount: 2
+    Wave2:
+    - Type: 2
+      Count: 1
+    - Type: 4
+      Count: 1
+    - Type: 1
+      Count: 3
