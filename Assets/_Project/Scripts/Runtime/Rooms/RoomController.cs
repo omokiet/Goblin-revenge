@@ -278,7 +278,7 @@ namespace GoblinRevenge.Rooms
                     player.currentHP = entryPlayerHp;
                 }
 
-                float maxHp = player != null && player.playerData != null ? player.playerData.MaxHp : BoardRunState.PlayerMaxHp;
+                float maxHp = player != null && player.playerData != null ? player.EffectiveMaxHp : BoardRunState.PlayerMaxHp;
                 if (maxHp > 0f)
                 {
                     BoardRunState.SavePlayerHp(entryPlayerHp, maxHp);
@@ -286,7 +286,7 @@ namespace GoblinRevenge.Rooms
             }
             else if (player != null && player.playerData != null)
             {
-                BoardRunState.SavePlayerHp(player.currentHP, player.playerData.MaxHp);
+                BoardRunState.SavePlayerHp(player.currentHP, player.EffectiveMaxHp);
             }
 
             BoardRunState.ActiveRoomTile = null;
@@ -327,10 +327,11 @@ namespace GoblinRevenge.Rooms
             }
 
             ClearPlayerBurn();
+            EquipmentPickup.CollectAllInScene(player);
 
             if (player != null && player.playerData != null)
             {
-                BoardRunState.SavePlayerHp(player.currentHP, player.playerData.MaxHp);
+                BoardRunState.SavePlayerHp(player.currentHP, player.EffectiveMaxHp);
             }
 
             BoardTileDataSO roomTile = BoardRunState.ActiveRoomTile;

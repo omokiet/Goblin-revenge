@@ -58,6 +58,60 @@ namespace GoblinRevenge.Core
         public int EquippedCount => equipment.Count;
         public bool IsEmpty => stones.Count == 0 && cards.Count == 0 && equipment.Count == 0;
 
+        /// <summary>Tổng Max HP cộng thêm từ toàn bộ trang bị đang mặc.</summary>
+        public int TotalBonusMaxHp
+        {
+            get
+            {
+                int total = 0;
+                foreach (EquipmentDataSO item in equipment.Values)
+                {
+                    if (item != null)
+                    {
+                        total += item.BonusMaxHp;
+                    }
+                }
+
+                return total;
+            }
+        }
+
+        /// <summary>Tổng Phòng thủ (DEF) cộng thêm từ toàn bộ trang bị đang mặc.</summary>
+        public int TotalBonusDefense
+        {
+            get
+            {
+                int total = 0;
+                foreach (EquipmentDataSO item in equipment.Values)
+                {
+                    if (item != null)
+                    {
+                        total += item.BonusDefense;
+                    }
+                }
+
+                return total;
+            }
+        }
+
+        /// <summary>Tổng Tấn công (ATK) cộng thêm vào mỗi đòn đánh từ toàn bộ trang bị đang mặc.</summary>
+        public int TotalBonusAttack
+        {
+            get
+            {
+                int total = 0;
+                foreach (EquipmentDataSO item in equipment.Values)
+                {
+                    if (item != null)
+                    {
+                        total += item.BonusAttack;
+                    }
+                }
+
+                return total;
+            }
+        }
+
         // ---------------------------------------------------------------- Stone
 
         /// <summary>Cấp hiện tại của Stone (0 = chưa có).</summary>
@@ -204,6 +258,12 @@ namespace GoblinRevenge.Core
         public EquipmentDataSO GetEquipment(EquipmentSlot slot)
         {
             return equipment.TryGetValue(slot, out EquipmentDataSO item) ? item : null;
+        }
+
+        /// <summary>Kiểm tra người chơi có đang mặc đúng món trang bị này hay không.</summary>
+        public bool HasEquipment(EquipmentDataSO item)
+        {
+            return item != null && GetEquipment(item.Slot) == item;
         }
 
         /// <summary>Mặc trang bị vào đúng ô của nó; ô đã có đồ thì thay thế. Trả về món cũ ở ô đó (nếu có).</summary>

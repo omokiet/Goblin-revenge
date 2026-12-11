@@ -21,12 +21,18 @@ namespace GoblinRevenge.Combat
 
         public static void RaiseStatusText(Vector3 worldPos, string text, StoneType element)
         {
+            RaisePopupText(worldPos, text, GetElementColor(element));
+        }
+
+        /// <summary>Hiển thị chữ nổi tùy chỉnh trên HUD (ví dụ thông báo nhặt trang bị).</summary>
+        public static void RaisePopupText(Vector3 worldPos, string text, Color color)
+        {
             if (string.IsNullOrEmpty(text))
             {
                 return;
             }
 
-            TextPopped?.Invoke(worldPos, text, GetElementColor(element));
+            TextPopped?.Invoke(worldPos, text, color);
         }
 
         public static Color GetElementColor(StoneType? element)
