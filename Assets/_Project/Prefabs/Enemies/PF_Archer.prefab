@@ -205,6 +205,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Enemies.ArcherEnemy
   enemyData: {fileID: 11400000, guid: f9462df38fe0e084ab42066b3d94388b, type: 2}
+  equipmentPickupPrefab: {fileID: 8311670650254651114, guid: 22205296811e2d348bf911571ea9b1b8, type: 3}
   idleAnim: {fileID: 7400000, guid: 2ae2ed4bb3ea0ac4e971927e40a25be5, type: 2}
   walkAnim: {fileID: 7400000, guid: 947b6487c330ed2438e6fb08fdbfeb18, type: 2}
   shootAnim: {fileID: 7400000, guid: 7529601b7681099428771264e0239ead, type: 2}

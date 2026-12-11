@@ -189,7 +189,7 @@ namespace GoblinRevenge.UI
                 return;
             }
 
-            float pct = Percent(player.currentHP, player.playerData.MaxHp);
+            float pct = Percent(player.currentHP, player.EffectiveMaxHp);
             if (playerTrail < 0f)
             {
                 playerTrail = pct;
@@ -349,7 +349,7 @@ namespace GoblinRevenge.UI
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
 
             UiThemeSO theme = GameUi.Instance != null ? GameUi.Instance.Theme : null;
-            HudWidgets.HpBar(playerBarRect, theme, player.currentHP, player.playerData.MaxHp, playerTrail);
+            HudWidgets.HpBar(playerBarRect, theme, player.currentHP, player.EffectiveMaxHp, playerTrail);
 
             GUI.matrix = previous;
         }

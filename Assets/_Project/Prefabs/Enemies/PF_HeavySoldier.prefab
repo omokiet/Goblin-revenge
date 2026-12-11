@@ -283,6 +283,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Enemies.HeavySoldierEnemy
   enemyData: {fileID: 11400000, guid: cbd2c0f06824e3a45802a3b2b68f8dda, type: 2}
+  equipmentPickupPrefab: {fileID: 2732129346111368510, guid: 362dc91a3d1b89043906a51d3e4f7464, type: 3}
   idleAnim: {fileID: 7400000, guid: f735ada1b1edc28459c22a692317c8c3, type: 2}
   walkAnim: {fileID: 7400000, guid: 49691efd6efa9f8459b21e86426f95b2, type: 2}
   slamAnim: {fileID: 7400000, guid: d7f67ef3c01f3d64aacd4e14b906ccf7, type: 2}

@@ -65,6 +65,51 @@ public class PlayerController : MonoBehaviour, IDamageable
     public Vector2 MoveInput => moveInput;
     public Func<float, bool> DamageInterceptor { get; set; }
 
+    /// <summary>Max HP thực tế sau khi cộng thêm chỉ số từ trang bị đang mặc (ví dụ Mũ +50 Max HP).</summary>
+    public float EffectiveMaxHp => playerData != null
+        ? Mathf.Max(1f, playerData.MaxHp + BoardRunState.Inventory.TotalBonusMaxHp)
+        : 0f;
+
+    /// <summary>DEF thực tế sau khi cộng thêm chỉ số từ trang bị đang mặc (ví dụ Giáp +20 DEF).</summary>
+    public float EffectiveDefense => playerData != null
+        ? Mathf.Max(0f, playerData.Defense + BoardRunState.Inventory.TotalBonusDefense)
+        : 0f;
+
+    /// <summary>ATK cộng thêm vào mỗi đòn đánh từ trang bị đang mặc (ví dụ Găng tay +7 ATK).</summary>
+    public float BonusAttack => BoardRunState.Inventory.TotalBonusAttack;
+
+    /// <summary>Tính sát thương đòn đánh sau khi cộng thêm Attack từ trang bị.</summary>
+    public float CalculateAttackDamage(float baseDamage)
+    {
+        return Mathf.Max(0f, baseDamage + BonusAttack);
+    }
+
+    /// <summary>
+    /// Cập nhật máu hiện tại và Max HP ngay lập tức khi vừa nhặt/mặc trang bị mới (tránh hồi máu khi nhặt trùng món cũ).
+    /// </summary>
+    public void ApplyEquipmentPickedUp(EquipmentDataSO equippedItem, EquipmentDataSO previousItem)
+    {
+        if (playerData == null || equippedItem == null)
+        {
+            return;
+        }
+
+        int oldBonusHp = previousItem != null ? previousItem.BonusMaxHp : 0;
+        int deltaMaxHp = equippedItem.BonusMaxHp - oldBonusHp;
+        float maxHp = EffectiveMaxHp;
+
+        if (!isDead && deltaMaxHp > 0)
+        {
+            currentHP = Mathf.Clamp(currentHP + deltaMaxHp, 0f, maxHp);
+        }
+        else
+        {
+            currentHP = Mathf.Clamp(currentHP, 0f, maxHp);
+        }
+
+        BoardRunState.SavePlayerHp(currentHP, maxHp);
+    }
+
     public void GrantInvulnerability(float duration)
     {
         invulnerableEndTime = duration > 0f ? Mathf.Max(invulnerableEndTime, Time.time + duration) : 0f;
@@ -84,7 +129,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (anim != null) anim.speed = 1f;
         if (playerData != null && BoardRunState.HasPlayerState)
         {
-            BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
+            BoardRunState.SavePlayerHp(currentHP, EffectiveMaxHp);
         }
     }
 
@@ -101,14 +146,16 @@ public class PlayerController : MonoBehaviour, IDamageable
             return;
         }
 
+        float maxHp = EffectiveMaxHp;
         if (BoardRunState.HasPlayerState)
         {
-            currentHP = Mathf.Clamp(BoardRunState.PlayerCurrentHp, 0f, playerData.MaxHp);
+            currentHP = Mathf.Clamp(BoardRunState.PlayerCurrentHp, 0f, maxHp);
+            BoardRunState.SavePlayerHp(currentHP, maxHp);
         }
         else
         {
-            BoardRunState.InitializePlayerStateIfNeeded(playerData.MaxHp);
-            currentHP = playerData.MaxHp;
+            BoardRunState.InitializePlayerStateIfNeeded(maxHp);
+            currentHP = maxHp;
         }
 
         currentDashCharges = playerData.MaxDashCharges;
@@ -305,7 +352,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
             lightComboIndex = 0;
             int stepIndex = heavyComboIndex % playerData.HeavyComboDamages.Length;
-            float dmg = playerData.HeavyComboDamages[stepIndex];
+            float dmg = CalculateAttackDamage(playerData.HeavyComboDamages[stepIndex]);
             AnimationClip clip = (heavyComboAnims != null && stepIndex < heavyComboAnims.Length) ? heavyComboAnims[stepIndex] : null;
 
             heavyComboIndex = (stepIndex + 1) % playerData.HeavyComboDamages.Length;
@@ -316,7 +363,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         {
             heavyComboIndex = 0;
             int stepIndex = lightComboIndex % playerData.LightComboDamages.Length;
-            float dmg = playerData.LightComboDamages[stepIndex];
+            float dmg = CalculateAttackDamage(playerData.LightComboDamages[stepIndex]);
             AnimationClip clip = (lightComboAnims != null && stepIndex < lightComboAnims.Length) ? lightComboAnims[stepIndex] : null;
 
             lightComboIndex = (stepIndex + 1) % playerData.LightComboDamages.Length;
@@ -515,12 +562,12 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
         if (isDead || IsInvulnerable || playerData == null || rawDamage <= 0f) return;
-        // Run after IsInvulnerable so valid Dash i-frames do not fail No Damage challenges, and before SavePlayerHp.
+        // Chạy sau IsInvulnerable để i-frame Dash hợp lệ không làm thua thử thách No Damage, và trước SavePlayerHp.
         if (DamageInterceptor != null && DamageInterceptor(rawDamage)) return;
 
-        float actualDamage = DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
+        float actualDamage = DamageCalculator.ApplyDefense(rawDamage, EffectiveDefense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
-        BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
+        BoardRunState.SavePlayerHp(currentHP, EffectiveMaxHp);
 
         if (currentHP <= 0f)
         {
@@ -544,9 +591,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         float actualDamage = ignoreDefense
             ? rawDamage
-            : DamageCalculator.ApplyDefense(rawDamage, playerData.Defense, playerData.DefenseConstantK);
+            : DamageCalculator.ApplyDefense(rawDamage, EffectiveDefense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
-        BoardRunState.SavePlayerHp(currentHP, playerData.MaxHp);
+        BoardRunState.SavePlayerHp(currentHP, EffectiveMaxHp);
 
         if (currentHP <= 0f)
         {
