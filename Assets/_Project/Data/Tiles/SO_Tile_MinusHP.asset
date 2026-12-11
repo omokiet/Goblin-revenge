@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 7
   DisplayName: -HP
-  Description: "Tr\u1EEB 15 HP (gi\u1EEF t\u1ED1i thi\u1EC3u 1 HP, kh\xF4ng g\xE2y ch\u1EBFt)."
+  Description: "Tr\u1EEB 15 HP (c\xF2n 1 HP n\u1EBFu kh\xF4ng \u0111\u1EE7 m\xE1u, kh\xF4ng g\xE2y ch\u1EBFt)."
   TileSprite: {fileID: -7279687176101131552, guid: c47d931fc85d2c644a0b63672a9122ee, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

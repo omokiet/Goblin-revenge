@@ -267,6 +267,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         isAttacking = false;
         currentAttackIsLight = false;
         isDashing = true;
+        GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.Dash, 0.7f);
         currentDashCharges = Mathf.Max(0, currentDashCharges - 1);
         dashRechargeTimer = playerData.DashRechargeDuration;
 
@@ -384,6 +385,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         isAttacking = true;
         currentAttackIsLight = isLightAttack;
         lastCombatActionTime = Time.time;
+        GoblinRevenge.Core.Sfx.Play(isLightAttack ? GoblinRevenge.Core.SfxId.SwingLight : GoblinRevenge.Core.SfxId.SwingHeavy);
 
         if (clip != null) PlayAnimation(clip, forceRestart: true);
 
@@ -483,6 +485,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (attackPoint == null) return false;
 
         bool hitAny = false;
+        bool damagedAny = false;
         var hitTargets = new HashSet<IDamageable>();
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(attackPoint.position, attackRange, enemyLayers);
         foreach (Collider2D enemy in hitEnemies)
@@ -490,9 +493,19 @@ public class PlayerController : MonoBehaviour, IDamageable
             IDamageable target = enemy.GetComponentInParent<IDamageable>();
             if (target != null && hitTargets.Add(target))
             {
-                ResolveHitOnTarget(target, rawDamage, isHeavyAttack);
+                damagedAny |= ResolveHitOnTarget(target, rawDamage, isHeavyAttack);
                 hitAny = true;
             }
+        }
+
+        if (damagedAny)
+        {
+            GoblinRevenge.Core.Sfx.Play(isHeavyAttack ? GoblinRevenge.Core.SfxId.HitHeavy : GoblinRevenge.Core.SfxId.HitLight);
+        }
+        else if (hitAny)
+        {
+            // Trúng nhưng không mất máu: bị khiên / thế thủ chặn.
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.GuardBlock);
         }
 
         return hitAny;
@@ -568,6 +581,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         float actualDamage = DamageCalculator.ApplyDefense(rawDamage, EffectiveDefense, playerData.DefenseConstantK);
         currentHP = Mathf.Max(0f, currentHP - actualDamage);
         BoardRunState.SavePlayerHp(currentHP, EffectiveMaxHp);
+        GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.PlayerHurt);
 
         if (currentHP <= 0f)
         {

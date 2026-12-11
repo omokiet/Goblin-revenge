@@ -241,12 +241,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Rooms.WaveSpawner
   waveTable: {fileID: 11400000, guid: 02ef699d19c2b084b8c5edc5ae4790bd, type: 2}
+  challengeWaveTable: {fileID: 11400000, guid: 5ddd430c786cd8c459b12de4f95a8dd4, type: 2}
   walkableBoundsCollider: {fileID: 1965888664}
   edgeInsetX: 0.7
   edgeInsetY: 0.4
   fallbackBoundsMin: {x: -7.8, y: -4.7}
   fallbackBoundsMax: {x: 7.8, y: -3.4}
-  useDebugOverride: 1
+  useDebugOverride: 0
+  debugRoomKind: 0
   debugRow: 1
   debugVisitNumber: 1
 --- !u!4 &1084134652

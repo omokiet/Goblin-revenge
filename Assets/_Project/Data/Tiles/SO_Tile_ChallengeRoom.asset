@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 5
   DisplayName: "Ph\xF2ng th\u1EED th\xE1ch"
-  Description: "Th\u1EAFng nh\u1EADn 30 v\xE0ng + ch\u1ECDn 1/6. Thua kh\xF4ng nh\u1EADn th\u01B0\u1EDFng."
+  Description: "Tham gia th\u1EED th\xE1ch. Thua kh\xF4ng nh\u1EADn th\u01B0\u1EDFng."
   TileSprite: {fileID: 4137490486669188900, guid: 5619b0a3a9c752f488ede474bcbd692f, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

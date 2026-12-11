@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
+using GoblinRevenge.Enemies;
 using GoblinRevenge.Rooms;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -66,6 +67,9 @@ namespace GoblinRevenge.UI
         private float playerTrail = -1f;
         private float playerLastPct = -1f;
         private float playerTrailHoldUntil;
+        private float bossTrail = -1f;
+        private float bossLastPct = -1f;
+        private float bossTrailHoldUntil;
 
         // ---------------------------------------------------------------- Bootstrap
 
@@ -145,6 +149,7 @@ namespace GoblinRevenge.UI
 
             float dt = Time.unscaledDeltaTime;
             UpdatePlayerTrail(dt);
+            UpdateBossTrail(dt);
             UpdatePopups(dt);
 
             for (int i = enemies.Count - 1; i >= 0; i--)
@@ -199,6 +204,25 @@ namespace GoblinRevenge.UI
             StepTrail(ref playerTrail, ref playerLastPct, ref playerTrailHoldUntil, pct, dt);
         }
 
+        private void UpdateBossTrail(float dt)
+        {
+            KingBoss boss = KingBoss.Active;
+            if (boss == null)
+            {
+                bossTrail = -1f;
+                return;
+            }
+
+            float pct = Percent(boss.CurrentHp, boss.MaxHp);
+            if (bossTrail < 0f)
+            {
+                bossTrail = pct;
+                bossLastPct = pct;
+            }
+
+            StepTrail(ref bossTrail, ref bossLastPct, ref bossTrailHoldUntil, pct, dt);
+        }
+
         /// <summary>Vệt máu vừa mất: đứng yên một nhịp rồi tụt dần về máu hiện tại.</summary>
         private void StepTrail(ref float trail, ref float lastPct, ref float holdUntil, float pct, float dt)
         {
@@ -226,6 +250,13 @@ namespace GoblinRevenge.UI
                 MonoBehaviour mb = behaviours[i];
                 if (mb == null || known.Contains(mb) || !(mb is IHealthReadable health))
                 {
+                    continue;
+                }
+
+                // Boss có thanh máu lớn riêng ở cuối màn hình.
+                if (mb is KingBoss)
+                {
+                    known.Add(mb);
                     continue;
                 }
 
@@ -278,6 +309,38 @@ namespace GoblinRevenge.UI
             DrawDamagePopups();
             DrawPlayerBar();
             DrawChallengeHud();
+            DrawBossBar();
+        }
+
+        /// <summary>Thanh máu Boss King ở cuối màn hình: tên, phase, vệt máu vừa mất, vạch 50% chuyển phase.</summary>
+        private void DrawBossBar()
+        {
+            KingBoss boss = KingBoss.Active;
+            if (boss == null || !boss.IsAlive)
+            {
+                return;
+            }
+
+            Matrix4x4 previous = ImGuiKit.PushCentered();
+            var frame = new Rect(ImGuiKit.RefWidth * 0.5f - 520f, ImGuiKit.RefHeight - 96f, 1040f, 42f);
+            Fill(ImGuiKit.Grow(frame, 4f), new Color(0.08f, 0.04f, 0.06f, 0.9f));
+            Fill(frame, new Color(0.22f, 0.08f, 0.08f, 0.95f));
+
+            float pct = Percent(boss.CurrentHp, boss.MaxHp);
+            float trail = Mathf.Max(pct, bossTrail);
+            Fill(new Rect(frame.x, frame.y, frame.width * trail, frame.height), new Color(1f, 0.85f, 0.55f, 0.9f));
+            Color fillColor = boss.Phase >= 2 ? new Color(0.95f, 0.38f, 0.1f, 1f) : new Color(0.78f, 0.12f, 0.16f, 1f);
+            Fill(new Rect(frame.x, frame.y, frame.width * pct, frame.height), fillColor);
+            Fill(new Rect(frame.x, frame.y, frame.width * pct, frame.height * 0.3f), new Color(1f, 1f, 1f, 0.18f));
+
+            // Vạch 50%: mốc chuyển Phase 2.
+            Fill(new Rect(frame.x + frame.width * 0.5f - 1.5f, frame.y - 4f, 3f, frame.height + 8f), new Color(1f, 0.85f, 0.35f, 0.9f));
+
+            string phaseText = boss.Phase >= 2 ? "PHASE 2" : "PHASE 1";
+            ImGuiKit.OutlinedText(new Rect(frame.x, frame.y - 48f, frame.width, 44f), $"{boss.DisplayName.ToUpper()}  ·  {phaseText}", 30,
+                new Color(1f, 0.85f, 0.4f, 1f), 2.5f);
+            ImGuiKit.Text(frame, $"{Mathf.CeilToInt(boss.CurrentHp)} / {Mathf.CeilToInt(boss.MaxHp)}", 22, Color.white);
+            ImGuiKit.PopMatrix(previous);
         }
 
         public static string FormatCountdown(float remainingSeconds)

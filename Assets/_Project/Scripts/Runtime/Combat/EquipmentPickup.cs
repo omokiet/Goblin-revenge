@@ -101,6 +101,7 @@ namespace GoblinRevenge.Combat
             }
 
             collected = true;
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.EquipPickup);
             EquipmentDataSO previous = BoardRunState.Inventory.Equip(equipmentData);
             if (player != null)
             {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using GoblinRevenge.Core;
 using GoblinRevenge.Data;
 using UnityEngine;
 
@@ -246,6 +247,11 @@ namespace GoblinRevenge.UI
             GUI.enabled = enabled;
             bool clicked = HitArea(rect);
             GUI.enabled = wasEnabled;
+            if (clicked && enabled)
+            {
+                Sfx.Play(SfxId.UiClick, 0.8f);
+            }
+
             return clicked && enabled;
         }
 
@@ -254,7 +260,13 @@ namespace GoblinRevenge.UI
         {
             bool hover = IsHover(rect);
             Tex(hover ? Grow(rect, rect.width * 0.06f) : rect, icon);
-            return HitArea(rect);
+            bool clicked = HitArea(rect);
+            if (clicked)
+            {
+                Sfx.Play(SfxId.UiClick, 0.8f);
+            }
+
+            return clicked;
         }
 
         // ---------------------------------------------------------------- Game items

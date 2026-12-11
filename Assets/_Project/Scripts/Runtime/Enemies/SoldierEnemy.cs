@@ -177,6 +177,7 @@ namespace GoblinRevenge.Enemies
             {
                 if (isHeavyAttack)
                 {
+                    GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.GuardBreak);
                     BreakGuardAndStun();
                     ApplyHpDamage(rawDamage);
                 }

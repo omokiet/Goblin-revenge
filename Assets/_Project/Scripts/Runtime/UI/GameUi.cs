@@ -22,14 +22,25 @@ namespace GoblinRevenge.UI
         public RewardMenu Reward { get; private set; }
         public PenaltyMenu Penalty { get; private set; }
         public ConfirmDialog Confirm { get; private set; }
+        public CardMenu Cards { get; private set; }
+        public TileTypePicker TilePicker { get; private set; }
+        public ShopMenu Shop { get; private set; }
+        public RunResultScreen Result { get; private set; }
 
-        /// <summary>True khi đang mở Túi đồ, Menu thưởng, Menu trừ đồ hoặc hộp thoại xác nhận (bàn cờ không nhận phím/chuột tung xúc xắc).</summary>
+        /// <summary>
+        /// True khi đang mở Túi đồ, Menu thưởng, Menu trừ đồ, hộp thoại xác nhận, menu Card, bảng đổi ô, Shop
+        /// hoặc màn tổng kết (bàn cờ không nhận phím/chuột tung xúc xắc, không pause được).
+        /// </summary>
         public static bool IsModalOpen =>
             Instance != null
             && ((Instance.Inventory != null && Instance.Inventory.IsOpen)
                 || (Instance.Reward != null && Instance.Reward.IsOpen)
                 || (Instance.Penalty != null && Instance.Penalty.IsOpen)
-                || (Instance.Confirm != null && Instance.Confirm.IsOpen));
+                || (Instance.Confirm != null && Instance.Confirm.IsOpen)
+                || (Instance.Cards != null && Instance.Cards.IsOpen)
+                || (Instance.TilePicker != null && Instance.TilePicker.IsOpen)
+                || (Instance.Shop != null && Instance.Shop.IsOpen)
+                || (Instance.Result != null && Instance.Result.IsOpen));
 
         private void Awake()
         {
@@ -41,6 +52,12 @@ namespace GoblinRevenge.UI
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+
+            if (theme != null && theme.SfxLibrary != null)
+            {
+                GoblinRevenge.Core.Sfx.Library = theme.SfxLibrary;
+            }
 
             Inventory = GetComponent<InventoryMenu>();
             if (Inventory == null)
@@ -66,7 +83,18 @@ namespace GoblinRevenge.UI
                 Confirm = gameObject.AddComponent<ConfirmDialog>();
             }
 
+            Cards = GetOrAdd<CardMenu>();
+            TilePicker = GetOrAdd<TileTypePicker>();
+            Shop = GetOrAdd<ShopMenu>();
+            Result = GetOrAdd<RunResultScreen>();
+
             SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private T GetOrAdd<T>() where T : Component
+        {
+            T component = GetComponent<T>();
+            return component != null ? component : gameObject.AddComponent<T>();
         }
 
         private void OnDestroy()

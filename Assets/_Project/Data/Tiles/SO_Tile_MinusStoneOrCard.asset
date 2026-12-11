@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 8
   DisplayName: -Card/Stone
-  Description: "Ch\u1ECDn b\u1ECF 1 m\xF3n trong 4 m\xF3n hi\u1EC7n c\xF3; m\u1EA5t Stone gi\u1EA3m 1 c\u1EA5p."
+  Description: "M\u1EA5t 1 m\xF3n trong 4 m\xF3n hi\u1EC7n c\xF3 ho\u1EB7c gi\u1EA3m c\u1EA5p Stone."
   TileSprite: {fileID: -4367022723002055113, guid: 5f5a68d0b3a89484bb1d221865d19735, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

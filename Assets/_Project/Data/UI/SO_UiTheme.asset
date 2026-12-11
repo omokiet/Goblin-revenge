@@ -49,3 +49,4 @@ MonoBehaviour:
   - {fileID: 2800000, guid: b104b03e47207a148ab8ee8537d18fcf, type: 3}
   - {fileID: 2800000, guid: 6b4a2d97fca51414e853b500ee5ae638, type: 3}
   - {fileID: 2800000, guid: 99dda10ffb190cc4e8f5c6ff6fcc9201, type: 3}
+  SfxLibrary: {fileID: 11400000, guid: f202b9668c3f18145a791ba6dc07a64e, type: 2}

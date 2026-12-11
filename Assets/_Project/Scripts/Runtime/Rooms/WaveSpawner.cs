@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Core;
 using GoblinRevenge.Data;
 using UnityEngine;
 
@@ -38,7 +39,8 @@ namespace GoblinRevenge.Rooms
         {
             MonsterRoom,
             ChallengeNoDamage,
-            ChallengeTimer
+            ChallengeTimer,
+            Boss
         }
 
         [Header("Dữ liệu Wave")]
@@ -68,6 +70,7 @@ namespace GoblinRevenge.Rooms
 
         public bool IsHandlingRoom { get; private set; }
         public bool IsChallengeRoom { get; private set; }
+        public bool IsBossRoom { get; private set; }
         public ChallengeMode ActiveChallengeMode { get; private set; }
         public float ChallengeTimeLimit { get; private set; }
         public WaveEncounterController Encounter => encounter;
@@ -106,6 +109,10 @@ namespace GoblinRevenge.Rooms
                     ChallengeMode mode = Random.value < 0.5f ? ChallengeMode.NoDamage : ChallengeMode.Timer;
                     ConfigureChallengeEncounter(row, mode, startSpawnLoop: true);
                 }
+                else if (BoardRunState.ActiveRoomTile.Type == BoardTileType.Boss)
+                {
+                    StartBossEncounter();
+                }
 
                 return;
             }
@@ -118,6 +125,10 @@ namespace GoblinRevenge.Rooms
             if (debugRoomKind == DebugRoomKind.MonsterRoom)
             {
                 StartMonsterEncounter(debugRow, debugVisitNumber);
+            }
+            else if (debugRoomKind == DebugRoomKind.Boss)
+            {
+                StartBossEncounter();
             }
             else
             {
@@ -175,6 +186,39 @@ namespace GoblinRevenge.Rooms
             }
         }
 
+        /// <summary>Phòng Boss (Ô 31): chỉ 1 Boss King, spawn ở mép phải hành lang.</summary>
+        public bool StartBossEncounter()
+        {
+            if (waveTable == null)
+            {
+                Debug.LogError("[WaveSpawner] Chưa gán MonsterWaveTableSO vào Inspector.", this);
+                return false;
+            }
+
+            var entry = new WaveEncounterEntry
+            {
+                Row = 3,
+                VisitNumber = 1,
+                Wave1 = new List<EnemySpawnGroup> { new EnemySpawnGroup { Type = EnemyType.King, Count = 1 } },
+                Wave2TriggerRemainingCount = 0,
+                Wave2 = new List<EnemySpawnGroup>()
+            };
+
+            IsHandlingRoom = true;
+            IsChallengeRoom = false;
+            IsBossRoom = true;
+            ActiveChallengeMode = ChallengeMode.NoDamage;
+            ChallengeTimeLimit = 0f;
+            encounter = new WaveEncounterController(entry, waveTable.ActiveCap);
+            player = FindAnyObjectByType<PlayerController>();
+            spawnIndex = 1; // Bắt đầu từ mép phải, đối diện người chơi.
+
+            Debug.Log("[WaveSpawner] Bắt đầu trận Boss King.");
+            StopSpawning();
+            spawnCoroutine = StartCoroutine(SpawnLoop());
+            return true;
+        }
+
         private void StartMonsterEncounter(int row, int visit)
         {
             if (waveTable == null)
@@ -224,6 +268,7 @@ namespace GoblinRevenge.Rooms
 
                 activeEnemies.RemoveAt(i);
                 encounter.NotifyEnemyDefeated();
+                Sfx.Play(SfxId.EnemyDie, 0.8f);
             }
         }
 

@@ -223,7 +223,7 @@ MonoBehaviour:
   fleeDuration: 2.5
   latchOffset: {x: 0.25, y: 0.3, z: 0}
   spriteFacesRight: 1
-  currentHP: 0
+  currentHP: 35
 --- !u!1 &5752790134149521915
 GameObject:
   m_ObjectHideFlags: 0

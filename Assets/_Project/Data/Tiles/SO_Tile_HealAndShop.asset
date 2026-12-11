@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 3
   DisplayName: Heal + Shop
-  Description: "H\u1ED3i 20% Max HP v\xE0 m\u1EDF Shop 6 m\xF3n (15 v\xE0ng/m\xF3n)."
+  Description: "H\u1ED3i m\xE1u v\xE0 mua \u0111\u1ED3"
   TileSprite: {fileID: -5840034100705937693, guid: 6d6084d5a7e48004ea754f77b89e0375, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

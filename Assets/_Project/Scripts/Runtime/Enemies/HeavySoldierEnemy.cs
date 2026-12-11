@@ -336,6 +336,7 @@ namespace GoblinRevenge.Enemies
             float delay = Mathf.Min(slamHitDelay, slamAnim != null ? slamAnim.length : slamHitDelay);
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.Slam, 0.8f);
             DealMeleeHit(slamDamage, slamHitRadius, slamRangeX, slamRangeY, isHeavyHit: true);
 
             float total = slamAnim != null ? slamAnim.length : 0.8f;
