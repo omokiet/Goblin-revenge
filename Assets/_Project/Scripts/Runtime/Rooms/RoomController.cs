@@ -4,6 +4,7 @@ using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Core;
 using GoblinRevenge.Data;
+using GoblinRevenge.Enemies;
 using GoblinRevenge.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -382,20 +383,23 @@ namespace GoblinRevenge.Rooms
                 player.enabled = false;
             }
 
+            Debug.Log("[RoomController] Đã hạ Boss King – THẮNG GAME!");
+            ResolveResultScreen().Show(isVictory: true);
+        }
+
+        /// <summary>
+        /// Màn tổng kết của GameUi; chạy thẳng scene phòng (chưa có GameUi, vd. Test phòng Boss) thì tạo tạm 1 cái
+        /// trong scene này để vẫn có màn CHIẾN THẮNG / THẤT BẠI thay vì kẹt lại.
+        /// </summary>
+        private static RunResultScreen ResolveResultScreen()
+        {
             if (GameUi.Instance != null && GameUi.Instance.Result != null)
             {
-                GameUi.Instance.Result.Show(isVictory: true);
-                yield break;
+                return GameUi.Instance.Result;
             }
 
-            // Không có GameUi (chạy thẳng scene phòng để test): kết thúc run, quay về bàn cờ.
-            Debug.Log("[RoomController] Đã hạ Boss King – THẮNG GAME!");
-            string boardScene = BoardRunState.BoardSceneName;
-            BoardRunState.EndRun();
-            if (!string.IsNullOrEmpty(boardScene))
-            {
-                SceneManager.LoadScene(boardScene);
-            }
+            RunResultScreen existing = FindAnyObjectByType<RunResultScreen>();
+            return existing != null ? existing : new GameObject("RunResultScreen").AddComponent<RunResultScreen>();
         }
 
         private IEnumerator CompleteRoomVictoryRoutine(bool skipReturnDelay, bool shouldShowReward)
@@ -480,18 +484,18 @@ namespace GoblinRevenge.Rooms
         {
             yield return new WaitForSeconds(returnDelay);
 
-            if (GameUi.Instance != null && GameUi.Instance.Result != null)
+            // Chết dưới tay Boss King: màn THẤT BẠI với lời dẫn riêng về Nhà vua.
+            RunResultScreen result = ResolveResultScreen();
+            KingBoss boss = KingBoss.Active;
+            BoardTileDataSO tile = BoardRunState.ActiveRoomTile;
+            bool isBossRoom = (tile != null && tile.Type == BoardTileType.Boss) || (waveSpawner != null && waveSpawner.IsBossRoom);
+            if (isBossRoom && boss != null && boss.IsAlive)
             {
-                GameUi.Instance.Result.Show(isVictory: false);
-                yield break;
+                result.ShowBossDefeat();
             }
-
-            string boardScene = BoardRunState.BoardSceneName;
-            BoardRunState.EndRun();
-
-            if (!string.IsNullOrEmpty(boardScene))
+            else
             {
-                SceneManager.LoadScene(boardScene);
+                result.Show(isVictory: false);
             }
         }
     }

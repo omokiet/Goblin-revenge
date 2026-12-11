@@ -76,7 +76,7 @@ namespace GoblinRevenge.Board
         [SerializeField] private float simulatedRoomDuration = 0.6f;
 
         [Header("Debug")]
-        [Tooltip("Phím R: chơi lại run mới.")]
+        [Tooltip("Phím R: chơi lại run mới (chỉ trong Editor, hoặc khi đã tới ô cuối).")]
         [SerializeField] private bool allowRestartKey = true;
 
         private const string IdleHint = "Nhấn SPACE hoặc click xúc xắc để tung · C: dùng Card";
@@ -165,7 +165,9 @@ namespace GoblinRevenge.Board
                     RequestUseCard();
                 }
 
-                if (allowRestartKey && keyboard.rKey.wasPressedThisFrame)
+                // R xóa cả run: chỉ cho dùng trong Editor (test) hoặc khi đã tới ô cuối, tránh bấm nhầm mất run.
+                if (allowRestartKey && (Application.isEditor || state == TurnState.Finished)
+                    && keyboard.rKey.wasPressedThisFrame)
                 {
                     RestartRun();
                 }

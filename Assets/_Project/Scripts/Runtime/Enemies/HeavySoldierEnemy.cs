@@ -15,7 +15,6 @@ namespace GoblinRevenge.Enemies
         public bool IsAlive => !isDead && currentHP > 0f;
         public float DefenseValue => defense;
 
-        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
         public event Action<HeavySoldierEnemy> OnDied;
 
         private enum TankState
@@ -578,31 +577,10 @@ namespace GoblinRevenge.Enemies
             desiredMoveVelocity = Vector2.zero;
             rb.linearVelocity = Vector2.zero;
 
-            TryDropEquipment();
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
             Destroy(gameObject);
-        }
-
-        private void TryDropEquipment()
-        {
-            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
-            {
-                return;
-            }
-
-            if (UnityEngine.Random.value >= enemyData.DropChance)
-            {
-                return;
-            }
-
-            if (equipmentPickupPrefab != null)
-            {
-                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
-            }
-
-            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
-            Debug.Log($"[HeavySoldierEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)

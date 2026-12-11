@@ -24,7 +24,6 @@ namespace GoblinRevenge.Enemies
         public bool UnblockableBasicAttack => unblockableBasicAttack;
         public bool BasicAttackInterruptedByHeavy => interruptedByHeavy;
 
-        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
         public event Action<DraconicKnightEnemy> OnDied;
 
         private const string DefaultIdleState = "DragonicKnight_Idle";
@@ -608,31 +607,10 @@ namespace GoblinRevenge.Enemies
                 rb.linearVelocity = Vector2.zero;
             }
 
-            TryDropEquipment();
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
             Destroy(gameObject);
-        }
-
-        private void TryDropEquipment()
-        {
-            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
-            {
-                return;
-            }
-
-            if (UnityEngine.Random.value >= enemyData.DropChance)
-            {
-                return;
-            }
-
-            if (equipmentPickupPrefab != null)
-            {
-                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
-            }
-
-            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
-            Debug.Log($"[DraconicKnightEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)

@@ -8,13 +8,27 @@ namespace GoblinRevenge.UI
     /// <summary>
     /// Tạm dừng / tiếp tục trong scene đánh nhau (IMGUI).
     /// - ESC hoặc P, hoặc nút tròn góc phải trên: dừng thời gian (Time.timeScale = 0), khoá điều khiển Player, tạm dừng âm thanh.
-    /// - Menu: TIẾP TỤC, VỀ MÀN HÌNH CHÍNH (có hỏi xác nhận vì sẽ mất run).
+    /// - Menu: TIẾP TỤC, MÀN HÌNH CHÍNH (có hỏi xác nhận vì sẽ mất run).
+    /// - Giao diện dùng chung số đo với ConfirmDialog (khung gỗ 680x420, banner đỏ, nút 250x96 đặt cạnh nhau)
+    ///   để đồng nhất với các hộp thoại khác của game.
     /// - Bản build tự dừng khi cửa sổ game mất focus (alt-tab); trong Editor thì không, cho dễ chỉnh Inspector.
     /// Được CombatHud tự gắn khi load scene có PlayerController.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
         private const float RefHeight = 1080f;
+
+        // Cùng số đo với ConfirmDialog.
+        private const float PanelWidth = 680f;
+        private const float PanelHeight = 420f;
+        private const float PanelTop = 330f;
+        private const float ButtonWidth = 250f;
+        private const float ButtonHeight = 96f;
+        private const float ButtonGap = 16f;
+        private const int TitleSize = 40;
+        private const int MessageSize = 26;
+        private const int ButtonFontSize = 32;
+        private const int LongLabelFontSize = 26;
 
         [SerializeField] private string startMenuSceneName = "StartMenu";
         [SerializeField] private bool pauseOnFocusLost = true;
@@ -75,6 +89,13 @@ namespace GoblinRevenge.UI
         {
             // Không chồng lên Menu thưởng / màn tổng kết (lúc đó thời gian đã dừng sẵn).
             if (GameUi.IsModalOpen)
+            {
+                return false;
+            }
+
+            // Màn tổng kết tạm (chạy thẳng scene phòng, chưa có GameUi) cũng là modal.
+            RunResultScreen result = FindFirstObjectByType<RunResultScreen>();
+            if (result != null && result.IsOpen)
             {
                 return false;
             }
@@ -150,7 +171,7 @@ namespace GoblinRevenge.UI
         private void OnGUI()
         {
             GUI.depth = 0;
-            UiThemeSO theme = GameUi.Instance != null ? GameUi.Instance.Theme : null;
+            UiThemeSO theme = ImGuiKit.ResolveTheme();
 
             if (!IsPaused)
             {
@@ -162,7 +183,7 @@ namespace GoblinRevenge.UI
             ImGuiKit.DimScreen(0.6f * t);
 
             Matrix4x4 previous = ImGuiKit.PushCentered();
-            var panel = new Rect(ImGuiKit.RefWidth * 0.5f - 330f, 280f, 660f, 500f);
+            var panel = new Rect(ImGuiKit.RefWidth * 0.5f - PanelWidth * 0.5f, PanelTop, PanelWidth, PanelHeight);
             if (theme != null && theme.PanelWood != null)
             {
                 ImGuiKit.Panel(panel, theme.PanelWood, theme.PanelBorder, 64f);
@@ -172,14 +193,21 @@ namespace GoblinRevenge.UI
                 GUI.Box(panel, GUIContent.none);
             }
 
-            var banner = new Rect(panel.center.x - 270f, panel.y - 64f, 540f, 126f);
-            if (theme != null)
+            var banner = new Rect(panel.center.x - 280f, panel.y - 62f, 560f, 126f);
+            if (theme != null && theme.BannerRed != null)
             {
                 ImGuiKit.Tex(banner, theme.BannerRed);
             }
 
-            ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 6f, banner.width, banner.height * 0.62f), "TẠM DỪNG", 46,
+            string title = confirmQuit ? "BỎ RUN?" : "TẠM DỪNG";
+            ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 6f, banner.width, banner.height * 0.62f), title, TitleSize,
                 ImGuiKit.Cream, 3f);
+
+            string message = confirmQuit
+                ? "Bỏ run hiện tại và về màn hình chính?\nMáu, vàng, Stone, Card của run này sẽ mất."
+                : "Trận đấu đang tạm dừng.\nNhấn ESC hoặc P để tiếp tục.";
+            ImGuiKit.Text(new Rect(panel.x + 70f, panel.y + 90f, panel.width - 140f, 130f), message, MessageSize,
+                ImGuiKit.DarkBrown, TextAnchor.MiddleCenter, true, false, true);
 
             if (confirmQuit)
             {
@@ -220,59 +248,60 @@ namespace GoblinRevenge.UI
             }
         }
 
+        private Rect LeftButton(Rect panel)
+        {
+            return new Rect(panel.center.x - ButtonWidth - ButtonGap, panel.y + 250f, ButtonWidth, ButtonHeight);
+        }
+
+        private Rect RightButton(Rect panel)
+        {
+            return new Rect(panel.center.x + ButtonGap, panel.y + 250f, ButtonWidth, ButtonHeight);
+        }
+
         private void DrawMainButtons(Rect panel, UiThemeSO theme)
         {
-            const float w = 400f;
-            const float h = 108f;
-            float x = panel.center.x - w * 0.5f;
-
-            if (Btn(new Rect(x, panel.y + 110f, w, h), "TIẾP TỤC", theme != null ? theme.ButtonGreen : null,
-                    theme != null ? theme.ButtonGreenPressed : null, Color.white, theme))
+            if (Btn(LeftButton(panel), "TIẾP TỤC", theme != null ? theme.ButtonGreen : null,
+                    theme != null ? theme.ButtonGreenPressed : null, theme, ButtonFontSize))
             {
                 Resume();
             }
 
-            if (CanQuitToMenu && Btn(new Rect(x, panel.y + 245f, w, h - 10f), "VỀ MÀN HÌNH CHÍNH",
-                    theme != null ? theme.ButtonRed : null, theme != null ? theme.ButtonRedPressed : null, Color.white, theme, 28))
+            bool canQuit = CanQuitToMenu;
+            if (Btn(RightButton(panel), "MÀN HÌNH CHÍNH", theme != null ? theme.ButtonRed : null,
+                    theme != null ? theme.ButtonRedPressed : null, theme, LongLabelFontSize, canQuit))
             {
                 confirmQuit = true;
             }
-
-            ImGuiKit.Text(new Rect(panel.x, panel.yMax - 112f, panel.width, 36f), "Nhấn ESC hoặc P để tiếp tục", 24,
-                ImGuiKit.DarkBrown, TextAnchor.MiddleCenter, false, false);
         }
 
         private void DrawConfirmQuit(Rect panel, UiThemeSO theme)
         {
-            ImGuiKit.Text(new Rect(panel.x + 70f, panel.y + 100f, panel.width - 140f, 120f),
-                "Bỏ run hiện tại và về màn hình chính?\nMáu, vàng, Stone, Card của run này sẽ mất.", 26, ImGuiKit.DarkBrown,
-                TextAnchor.MiddleCenter, true, false, true);
-
-            const float w = 250f;
-            const float h = 96f;
-            float y = panel.y + 260f;
-            if (Btn(new Rect(panel.center.x - w - 16f, y, w, h), "BỎ RUN", theme != null ? theme.ButtonRed : null,
-                    theme != null ? theme.ButtonRedPressed : null, Color.white, theme))
+            if (Btn(LeftButton(panel), "BỎ RUN", theme != null ? theme.ButtonRed : null,
+                    theme != null ? theme.ButtonRedPressed : null, theme, ButtonFontSize))
             {
                 QuitToMenu();
             }
 
-            if (Btn(new Rect(panel.center.x + 16f, y, w, h), "HỦY", theme != null ? theme.ButtonBlue : null,
-                    theme != null ? theme.ButtonBluePressed : null, Color.white, theme))
+            Texture2D cancel = theme != null ? (theme.ButtonBlue != null ? theme.ButtonBlue : theme.ButtonGold) : null;
+            if (Btn(RightButton(panel), "HỦY", cancel, theme != null ? theme.ButtonBluePressed : null, theme, ButtonFontSize))
             {
                 confirmQuit = false;
             }
         }
 
-        private static bool Btn(Rect rect, string label, Texture2D normal, Texture2D pressed, Color textColor, UiThemeSO theme,
-            int fontSize = 36)
+        private static bool Btn(Rect rect, string label, Texture2D normal, Texture2D pressed, UiThemeSO theme, int fontSize,
+            bool enabled = true)
         {
             if (theme == null || normal == null)
             {
-                return GUI.Button(rect, label);
+                bool wasEnabled = GUI.enabled;
+                GUI.enabled = enabled;
+                bool clicked = GUI.Button(rect, label);
+                GUI.enabled = wasEnabled;
+                return clicked && enabled;
             }
 
-            return ImGuiKit.Button(rect, label, normal, pressed, fontSize, textColor);
+            return ImGuiKit.Button(rect, label, normal, pressed, fontSize, Color.white, enabled, theme.ButtonDisabled);
         }
     }
 }

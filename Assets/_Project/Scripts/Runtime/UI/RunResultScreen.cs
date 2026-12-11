@@ -8,8 +8,10 @@ namespace GoblinRevenge.UI
 {
     /// <summary>
     /// Màn tổng kết cuối run (IMGUI): CHIẾN THẮNG khi hạ Boss, THẤT BẠI khi hết máu.
-    /// Hiện thống kê run, rồi cho chọn CHƠI LẠI (run mới, map mới) hoặc về MÀN HÌNH CHÍNH.
-    /// Dùng: <c>GameUi.Instance.Result.Show(victory: true);</c>
+    /// Chết trong phòng Boss có bản THẤT BẠI riêng (lời dẫn về Nhà vua).
+    /// Thống kê giống nhau ở mọi màn: Vàng, Stone, Card, Trang bị, Thời gian.
+    /// Rồi cho chọn CHƠI LẠI (run mới, map mới) hoặc về MÀN HÌNH CHÍNH.
+    /// Dùng: <c>GameUi.Instance.Result.Show(isVictory: true);</c> hoặc <c>ShowBossDefeat()</c>.
     /// </summary>
     public class RunResultScreen : MonoBehaviour
     {
@@ -18,31 +20,36 @@ namespace GoblinRevenge.UI
 
         private bool victory;
         private float openedAt;
-        private int tileReached;
-        private int tileCount;
         private int gold;
         private int stones;
         private int cards;
         private int equipment;
-        private int roomsCleared;
         private float elapsed;
         private string boardScene;
+        private bool bossDefeat;
+
+        private static readonly Color StatRowColor = new Color(0.23f, 0.14f, 0.08f, 0.82f);
+        private static readonly Color StatTextColor = Color.white;
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>Chết dưới tay Boss King: màn THẤT BẠI với lời dẫn riêng về Nhà vua.</summary>
+        public void ShowBossDefeat()
+        {
+            Show(isVictory: false);
+            bossDefeat = true;
+        }
 
         public void Show(bool isVictory)
         {
             victory = isVictory;
+            bossDefeat = false;
             openedAt = Time.unscaledTime;
 
-            BoardModel model = BoardRunState.Current;
-            tileReached = model != null ? model.PawnIndex + 1 : 0;
-            tileCount = model != null ? model.TileCount : 0;
             gold = BoardRunState.Gold;
             stones = BoardRunState.Inventory.StoneCount;
             cards = BoardRunState.Inventory.CardCount;
             equipment = BoardRunState.Inventory.EquippedCount;
-            roomsCleared = BoardRunState.RoomsCleared;
             elapsed = BoardRunState.RunElapsedSeconds;
             boardScene = string.IsNullOrEmpty(BoardRunState.BoardSceneName) ? fallbackBoardSceneName : BoardRunState.BoardSceneName;
 
@@ -109,7 +116,7 @@ namespace GoblinRevenge.UI
             }
 
             GUI.depth = -40;
-            UiThemeSO theme = GameUi.Instance != null ? GameUi.Instance.Theme : null;
+            UiThemeSO theme = ImGuiKit.ResolveTheme();
             float t = Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.6f);
             ImGuiKit.DimScreen(0.82f * t);
 
@@ -145,17 +152,19 @@ namespace GoblinRevenge.UI
 
             string subtitle = victory
                 ? "Nhà vua đã gục ngã. Goblin đã trả được mối thù!"
-                : "Hiệp sĩ Goblin đã ngã xuống… Run này kết thúc.";
+                : bossDefeat
+                    ? "Goblin đã gục dưới lưỡi kiếm của Nhà vua…"
+                    : "Hiệp sĩ Goblin đã ngã xuống… Run này kết thúc.";
             ImGuiKit.Text(new Rect(panel.x + 40f, panel.y + 110f, panel.width - 80f, 40f), subtitle, 28, ImGuiKit.DarkBrown,
                 TextAnchor.MiddleCenter, true, false);
 
             float rowY = panel.y + 180f;
-            DrawStat(ref rowY, panel, "Ô đã tới", tileCount > 0 ? $"{tileReached} / {tileCount}" : "-");
-            DrawStat(ref rowY, panel, "Phòng đã thắng", roomsCleared.ToString());
-            DrawStat(ref rowY, panel, "Vàng còn lại", gold.ToString());
-            DrawStat(ref rowY, panel, "Stone · Card · Trang bị", $"{stones} · {cards} · {equipment}");
             int minutes = Mathf.FloorToInt(elapsed / 60f);
             int seconds = Mathf.FloorToInt(elapsed % 60f);
+            DrawStat(ref rowY, panel, "Vàng", gold.ToString());
+            DrawStat(ref rowY, panel, "Stone", stones.ToString());
+            DrawStat(ref rowY, panel, "Card", cards.ToString());
+            DrawStat(ref rowY, panel, "Trang bị", equipment.ToString());
             DrawStat(ref rowY, panel, "Thời gian", $"{minutes:00}:{seconds:00}");
 
             const float bw = 320f;
@@ -191,14 +200,15 @@ namespace GoblinRevenge.UI
             }
         }
 
+        /// <summary>Hàng thông số: dải nâu đậm, chữ trắng có bóng để không chìm vào nền giấy.</summary>
         private static void DrawStat(ref float y, Rect panel, string label, string value)
         {
             var row = new Rect(panel.x + 120f, y, panel.width - 240f, 52f);
-            ImGuiKit.Tint(row, Texture2D.whiteTexture, new Color(0.23f, 0.14f, 0.08f, 0.18f));
-            ImGuiKit.Text(new Rect(row.x + 24f, row.y, row.width * 0.6f, row.height), label, 26, ImGuiKit.DarkBrown,
-                TextAnchor.MiddleLeft, true, false);
+            ImGuiKit.Tint(row, Texture2D.whiteTexture, StatRowColor);
+            ImGuiKit.Text(new Rect(row.x + 24f, row.y, row.width * 0.6f, row.height), label, 26, StatTextColor,
+                TextAnchor.MiddleLeft, true, true);
             ImGuiKit.Text(new Rect(row.x + row.width * 0.5f, row.y, row.width * 0.5f - 24f, row.height), value, 28,
-                new Color(0.55f, 0.2f, 0.08f, 1f), TextAnchor.MiddleRight, true, false);
+                StatTextColor, TextAnchor.MiddleRight, true, true);
             y += 62f;
         }
     }

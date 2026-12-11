@@ -24,6 +24,40 @@ namespace GoblinRevenge.UI
         private static GUIStyle textStyle;
         private static readonly GUIContent tempContent = new GUIContent();
 
+#if UNITY_EDITOR
+        private const string EditorThemePath = "Assets/_Project/Data/UI/SO_UiTheme.asset";
+        private static UiThemeSO editorTheme;
+#endif
+
+        // ---------------------------------------------------------------- Theme
+
+        /// <summary>
+        /// Theme của GameUi. Khi chạy thẳng scene phòng trong Editor (chưa qua StartMenu/Board nên chưa có GameUi)
+        /// thì lấy SO_UiTheme trong project (kèm thư viện SFX) để UI vẫn đúng giao diện game. Bản build không đổi.
+        /// </summary>
+        public static UiThemeSO ResolveTheme()
+        {
+            if (GameUi.Instance != null && GameUi.Instance.Theme != null)
+            {
+                return GameUi.Instance.Theme;
+            }
+
+#if UNITY_EDITOR
+            if (editorTheme == null)
+            {
+                editorTheme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiThemeSO>(EditorThemePath);
+                if (editorTheme != null && Sfx.Library == null && editorTheme.SfxLibrary != null)
+                {
+                    Sfx.Library = editorTheme.SfxLibrary;
+                }
+            }
+
+            return editorTheme;
+#else
+            return null;
+#endif
+        }
+
         // ---------------------------------------------------------------- Reference space
 
         /// <summary>Scale + căn giữa khung 1920x1080 (letterbox). Trả về matrix cũ để PopMatrix.</summary>

@@ -1,3 +1,4 @@
+using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
 using NUnit.Framework;
 using UnityEditor;
@@ -74,17 +75,14 @@ namespace GoblinRevenge.Tests.EditMode
         }
 
         [Test]
-        public void CalculateDamageTaken_UsesDefenseFormulaWithK100()
+        public void ApplyDefense_UsesDefenseFormulaWithK100()
         {
-            PlayerDataSO player = ScriptableObject.CreateInstance<PlayerDataSO>();
-            player.Defense = 25f;
-            player.DefenseConstantK = 100f;
-
+            // Công thức dùng chung cho Player (PlayerController.TakeDamage) và mọi quái.
             // 100 * (100 / (100 + 25)) = 80
-            Assert.AreEqual(80f, player.CalculateDamageTaken(100f), 0.0001f);
-            Assert.AreEqual(0f, player.CalculateDamageTaken(-10f), 0.0001f);
-
-            Object.DestroyImmediate(player);
+            Assert.AreEqual(80f, DamageCalculator.ApplyDefense(100f, 25f), 0.0001f);
+            Assert.AreEqual(80f, DamageCalculator.ApplyDefense(100f, 25f, 100f), 0.0001f);
+            Assert.AreEqual(0f, DamageCalculator.ApplyDefense(-10f, 25f), 0.0001f);
+            Assert.AreEqual(100f, DamageCalculator.ApplyDefense(100f, -5f), 0.0001f);
         }
 
         [Test]

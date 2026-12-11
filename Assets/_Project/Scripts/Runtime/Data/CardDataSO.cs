@@ -18,7 +18,6 @@ namespace GoblinRevenge.Data
         public CardGroup Group;
         public CardEffectType EffectType;
         public bool IsExtendedCard;
-        public bool RollsDiceAfterUse;
         [Min(0)] public int MaxStepRange;
         public BoardTileType[] TargetTileTypes = Array.Empty<BoardTileType>();
 
@@ -72,7 +71,6 @@ namespace GoblinRevenge.Data
         private void OnValidate()
         {
             MaxStepRange = Mathf.Max(0, MaxStepRange);
-            RollsDiceAfterUse = Group == CardGroup.BoardTransform;
         }
     }
 }

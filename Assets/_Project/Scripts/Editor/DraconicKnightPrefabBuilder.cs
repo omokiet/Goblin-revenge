@@ -6,9 +6,7 @@ using GoblinRevenge.Data;
 using GoblinRevenge.Enemies;
 using UnityEditor;
 using UnityEditor.Animations;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace GoblinRevenge.Editor
@@ -58,85 +56,16 @@ namespace GoblinRevenge.Editor
                     }
                 }
 
-                ReplaceScriptlessDraconicInOpenScenes();
                 return;
             }
 
             BuildPrefabsInternal(selectCreated: false);
-            ReplaceScriptlessDraconicInOpenScenes();
         }
 
         [MenuItem("Goblin Revenge/Enemies/Build Draconic Knight Prefabs")]
         public static void BuildPrefabs()
         {
             BuildPrefabsInternal(selectCreated: true);
-            ReplaceScriptlessDraconicInOpenScenes();
-        }
-
-        /// <summary>
-        /// Thay thế object DragonnicKnight / DragonicKnight_FireBall chưa gắn script trong Room01 đang mở
-        /// bằng instance của PF_DraconicKnight đặt gọn bên trong hành lang Wallablezone.
-        /// </summary>
-        private static void ReplaceScriptlessDraconicInOpenScenes()
-        {
-            GameObject knightPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(KnightPrefabPath);
-            if (knightPrefab == null)
-            {
-                return;
-            }
-
-            int sceneCount = SceneManager.sceneCount;
-            for (int s = 0; s < sceneCount; s++)
-            {
-                Scene scene = SceneManager.GetSceneAt(s);
-                if (!scene.isLoaded || scene.name != "Room01")
-                {
-                    continue;
-                }
-
-                bool modified = false;
-                bool spawnedReplacement = false;
-                Vector3 spawnPos = new Vector3(2.77f, -2.0f, 0f);
-                GameObject[] roots = scene.GetRootGameObjects();
-
-                for (int i = 0; i < roots.Length; i++)
-                {
-                    GameObject root = roots[i];
-                    if (root == null)
-                    {
-                        continue;
-                    }
-
-                    if (root.name == "DragonnicKnight" && root.GetComponent<DraconicKnightEnemy>() == null)
-                    {
-                        spawnPos = new Vector3(root.transform.position.x, -2.0f, 0f);
-                        Object.DestroyImmediate(root);
-                        modified = true;
-                        spawnedReplacement = true;
-                    }
-                    else if (root.name == "DragonicKnight_FireBall" && root.GetComponent<DraconicFireballProjectile>() == null)
-                    {
-                        Object.DestroyImmediate(root);
-                        modified = true;
-                    }
-                }
-
-                if (spawnedReplacement)
-                {
-                    var instance = PrefabUtility.InstantiatePrefab(knightPrefab, scene) as GameObject;
-                    if (instance != null)
-                    {
-                        instance.transform.position = spawnPos;
-                    }
-                }
-
-                if (modified)
-                {
-                    EditorSceneManager.MarkSceneDirty(scene);
-                    EditorSceneManager.SaveScene(scene);
-                    Debug.Log("[DraconicKnightPrefabBuilder] Đã thay DragonnicKnight tạm trong Room01 bằng PF_DraconicKnight hoàn chỉnh.");
-                }
-            }
         }
 
         private static void BuildPrefabsInternal(bool selectCreated)

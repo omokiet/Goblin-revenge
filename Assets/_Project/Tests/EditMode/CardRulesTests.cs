@@ -249,7 +249,6 @@ namespace GoblinRevenge.Tests.EditMode
             card.EffectType = effect;
             card.MaxStepRange = range;
             card.TargetTileTypes = targets ?? Array.Empty<BoardTileType>();
-            card.RollsDiceAfterUse = group == CardGroup.BoardTransform;
             card.DisplayName = effect.ToString();
             return card;
         }

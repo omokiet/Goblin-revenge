@@ -48,6 +48,8 @@ namespace GoblinRevenge.Combat
         private PlayerController player;
         private SpriteRenderer spriteRenderer;
         private Vector3 baseScale;
+        private Sprite[] frames;
+        private const float FrameRate = 12f;
 
         public static KingFlameWave Spawn(
             Vector2 footPosition,
@@ -57,13 +59,15 @@ namespace GoblinRevenge.Combat
             float burnDamagePerSecond,
             float burnTime,
             float maxLifetime = 2.6f,
-            string sortingLayer = "Characters")
+            string sortingLayer = "Characters",
+            Sprite[] animationFrames = null)
         {
             var go = new GameObject("KingFlameWave");
             go.transform.position = new Vector3(footPosition.x, footPosition.y, 0f);
 
             SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
-            renderer.sprite = ProceduralSprites.FlameWave;
+            bool hasArt = animationFrames != null && animationFrames.Length > 0 && animationFrames[0] != null;
+            renderer.sprite = hasArt ? animationFrames[0] : ProceduralSprites.FlameWave;
             renderer.sortingLayerName = sortingLayer;
             renderer.sortingOrder = 40;
 
@@ -75,6 +79,12 @@ namespace GoblinRevenge.Combat
             wave.burnDps = Mathf.Max(0f, burnDamagePerSecond);
             wave.burnDuration = Mathf.Max(0f, burnTime);
             wave.lifetime = Mathf.Max(0.2f, maxLifetime);
+            if (hasArt)
+            {
+                // Sprite sóng lửa của King (king_fx_flame_wave) rộng hơn bản vẽ bằng code.
+                wave.frames = animationFrames;
+                wave.hitHalfWidth = 0.9f;
+            }
 
             // Lưỡi lửa hướng về phía trước.
             float flip = wave.direction.x >= 0f ? 1f : -1f;
@@ -95,8 +105,13 @@ namespace GoblinRevenge.Combat
             age += dt;
             transform.position += (Vector3)(direction * (speed * dt));
 
-            // Lửa bập bùng + mờ dần cuối đời.
-            float flicker = 1f + Mathf.Sin(age * 28f) * 0.08f;
+            // Lửa bập bùng (đổi khung nếu có art) + mờ dần cuối đời.
+            if (frames != null && spriteRenderer != null)
+            {
+                spriteRenderer.sprite = frames[(int)(age * FrameRate) % frames.Length];
+            }
+
+            float flicker = frames != null ? 1f : 1f + Mathf.Sin(age * 28f) * 0.08f;
             transform.localScale = new Vector3(baseScale.x, baseScale.y * flicker, 1f);
             if (spriteRenderer != null)
             {

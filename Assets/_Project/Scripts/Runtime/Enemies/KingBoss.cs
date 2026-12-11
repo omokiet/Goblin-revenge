@@ -20,17 +20,34 @@ namespace GoblinRevenge.Enemies
     ///   • Flame Decree → Triple Flame Wave: 3 sóng lửa rẻ quạt (phải Dash xuyên qua).
     ///   • Execution Leap (CD 14s): nhảy lên, vòng cảnh báo bám theo Player 0.5s, khóa 0.4s rồi giáng xuống
     ///     gây sát thương + choáng; né được thì kiếm bị cắm xuống đất 1.5s (cửa sổ trừng phạt).
-    /// Hình ảnh tạm dùng lại sprite/Animator của Draconic Knight (tint giáp đen viền vàng + vương miện vẽ bằng code)
-    /// cho tới khi có art riêng của King – chỉ cần đổi sprite/controller trong prefab PF_BossKing.
+    /// Hình ảnh: art riêng của King (Art/Characters/BossKing). Mỗi phase một bộ clip (King_P1_* / King_P2_*),
+    /// Phase 2 có sẵn lửa trên kiếm/mắt trong sprite. Nhịp khung của clip khớp mốc ra đòn bên dưới
+    /// (BossKingPrefabBuilder tạo clip + Animator + prefab).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class KingBoss : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        private const string DefaultIdleState = "DragonicKnight_Idle";
-        private const string DefaultWalkState = "DragonicKnight_Walk";
-        private const string DefaultDashState = "DragonicKnight_Dash";
-        private const string DefaultSlamState = "DragonicKnight_Slam";
-        private const string DefaultCastState = "DragonicKnight_Cast";
+        /// <summary>Bộ clip của 1 phase. Clip để trống ở Phase 2 sẽ dùng clip Phase 1 (vd. PhaseRoar).</summary>
+        [Serializable]
+        public class KingAnimationSet
+        {
+            public AnimationClip idle;
+            public AnimationClip walk;
+            public AnimationClip cleave;
+            public AnimationClip slam;
+            public AnimationClip thrust;
+            public AnimationClip castFlame;
+            public AnimationClip guardLoop;
+            public AnimationClip guardRiposte;
+            public AnimationClip stunned;
+            public AnimationClip stunnedLoop;
+            public AnimationClip leapUp;
+            public AnimationClip leapFall;
+            public AnimationClip swordStuck;
+            public AnimationClip hurt;
+            public AnimationClip death;
+            public AnimationClip phaseRoar;
+        }
 
         private enum BossState
         {
@@ -42,6 +59,16 @@ namespace GoblinRevenge.Enemies
             PhaseShift,
             Airborne,
             Dead
+        }
+
+        /// <summary>Đòn có thể ép Boss ra khi test (BossTestHarness, F4–F8).</summary>
+        public enum DebugAction
+        {
+            Cleave,
+            Thrust,
+            Guard,
+            FlameDecree,
+            ExecutionLeap
         }
 
         /// <summary>Boss đang có trong scene (CombatHud dùng để vẽ thanh máu Boss).</summary>
@@ -56,6 +83,9 @@ namespace GoblinRevenge.Enemies
         public int Phase => phase;
         public bool IsGuarding => state == BossState.Guarding;
         public bool IsInvulnerable => Time.time < invulnerableUntil || state == BossState.Airborne || state == BossState.PhaseShift;
+        /// <summary>Test: dừng AI (Boss đứng yên, chỉ ra đòn khi bị ép qua DebugForceAction).</summary>
+        public bool DebugAiPaused { get; set; }
+        public string DebugStateLabel => state.ToString();
         public string DisplayName => enemyData != null && !string.IsNullOrEmpty(enemyData.DisplayName) ? enemyData.DisplayName : "King";
 
         [Header("Dữ liệu")]
@@ -67,18 +97,21 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Animator animator;
         [SerializeField] private bool spriteFacesRight = true;
-        [SerializeField] private Color armorTint = new Color(0.62f, 0.58f, 0.55f, 1f);
-        [SerializeField] private Color phase2Tint = new Color(1f, 0.66f, 0.5f, 1f);
-        [SerializeField] private bool showProceduralCrown = true;
-        [Tooltip("Lệch vương miện so với đỉnh sprite (local của Visual). Chỉnh nếu vương miện lệch khỏi đầu.")]
-        [SerializeField] private Vector2 crownOffset = new Vector2(0.05f, -0.45f);
+        [SerializeField] private Color bodyTint = Color.white;
+        [Tooltip("Màu nháy khi trúng đòn (nhân với sprite).")]
+        [SerializeField] private Color hitFlashColor = new Color(1f, 0.55f, 0.55f, 1f);
 
-        [Header("Animation Clips (tạm dùng clip của Draconic Knight)")]
-        [SerializeField] private AnimationClip idleAnim;
-        [SerializeField] private AnimationClip walkAnim;
-        [SerializeField] private AnimationClip dashAnim;
-        [SerializeField] private AnimationClip slamAnim;
-        [SerializeField] private AnimationClip castAnim;
+        [Header("Animation Clips")]
+        [SerializeField] private KingAnimationSet phase1Anims = new KingAnimationSet();
+        [SerializeField] private KingAnimationSet phase2Anims = new KingAnimationSet();
+
+        [Header("FX Sprites (Art/Characters/BossKing/Fx)")]
+        [Tooltip("4 khung sóng lửa (king_fx_flame_wave). Trống → dùng sprite vẽ bằng code.")]
+        [SerializeField] private Sprite[] flameWaveSprites = new Sprite[0];
+        [Tooltip("4 khung vòng cảnh báo (king_fx_leap_warning): 0-1 vàng khi bám theo, 2-3 đỏ khi khóa.")]
+        [SerializeField] private Sprite[] leapWarningSprites = new Sprite[0];
+        [Tooltip("Kích thước hình elip bên trong 1 khung cảnh báo (unit, PPU 100) để scale khớp bán kính vùng nổ.")]
+        [SerializeField] private Vector2 leapWarningEllipseSize = new Vector2(3.05f, 1.01f);
 
         [Header("Chỉ số mặc định (bị ghi đè bởi EnemyDataSO nếu có)")]
         [SerializeField] private float maxHP = 700f;
@@ -93,14 +126,14 @@ namespace GoblinRevenge.Enemies
 
         [Header("Royal Cleave (Normal 1)")]
         [SerializeField] private float cleaveDamage = 36f;
-        [SerializeField] private float cleaveRangeX = 2.8f;
+        [SerializeField] private float cleaveRangeX = 3.6f;
         [SerializeField] private float cleaveRangeY = 0.9f;
         [SerializeField] private float cleaveTelegraph = 0.45f;
         [SerializeField] private float cleaveRecovery = 0.5f;
 
         [Header("Sovereign Combo – đập xuống (Phase 2)")]
         [SerializeField] private float comboSlamDamage = 48f;
-        [SerializeField] private float comboSlamRangeX = 2.1f;
+        [SerializeField] private float comboSlamRangeX = 3.4f;
         [SerializeField] private float comboSlamRangeY = 0.6f;
         [SerializeField] private float comboSlamDelay = 0.3f;
 
@@ -110,15 +143,17 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float thrustSpeed = 13f;
         [SerializeField] private float thrustDuration = 0.55f;
         [SerializeField] private float thrustHitHalfY = 0.55f;
-        [SerializeField] private float thrustMinRangeX = 3f;
-        [SerializeField] private float thrustMaxRangeX = 8.5f;
+        [Tooltip("Tầm mũi kiếm phía trước thân khi lướt đâm.")]
+        [SerializeField] private float thrustReach = 3.2f;
+        [SerializeField] private float thrustMinRangeX = 3.8f;
+        [SerializeField] private float thrustMaxRangeX = 10f;
         [SerializeField] private float thrustAlignY = 0.7f;
         [SerializeField] private float thrustCooldown = 4.5f;
 
         [Header("Royal Guard & Riposte (Special 1)")]
         [SerializeField] private float guardDuration = 1.5f;
         [SerializeField] private float guardCooldown = 10f;
-        [SerializeField] private float guardTriggerRangeX = 3.2f;
+        [SerializeField] private float guardTriggerRangeX = 3.5f;
         [SerializeField] private float riposteDamage = 32f;
         [SerializeField] private float riposteKnockback = 2.4f;
         [SerializeField] private float guardBreakStun = 2.5f;
@@ -128,7 +163,9 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float flameBurnDps = 4f;
         [SerializeField] private float flameBurnDuration = 4f;
         [SerializeField] private float flameCooldown = 8f;
-        [SerializeField] private float flameMinRangeX = 3.5f;
+        [SerializeField] private float flameMinRangeX = 4.5f;
+        [Tooltip("Sóng lửa xuất hiện cách chân Boss bao xa (khớp chỗ lửa bùng trong clip CastFlame).")]
+        [SerializeField] private float flameSpawnOffsetX = 3.6f;
         [SerializeField] private float flameTelegraph = 0.5f;
         [SerializeField] private float flameSpeed = 8f;
         [Tooltip("Độ chếch trục Y của 2 sóng lửa bên ngoài ở Phase 2 (Triple Flame Wave).")]
@@ -138,6 +175,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float leapDamage = 60f;
         [SerializeField] private float leapStun = 1.5f;
         [SerializeField] private float leapCooldown = 14f;
+        [SerializeField] private float leapCrouchTime = 0.18f;
         [SerializeField] private float leapRiseTime = 0.35f;
         [SerializeField] private float leapTrackTime = 0.5f;
         [SerializeField] private float leapLockTime = 0.4f;
@@ -146,6 +184,8 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float leapRadiusX = 1.7f;
         [SerializeField] private float leapRadiusY = 0.85f;
         [SerializeField] private float leapStuckTime = 1.5f;
+        [Tooltip("Mốc khung đập đất trong clip Slam (giây) – dùng khi Boss giáng xuống trúng Player.")]
+        [SerializeField] private float slamImpactTime = 0.3f;
 
         [Header("Chuyển Phase")]
         [SerializeField, Range(0.1f, 0.9f)] private float phaseThreshold = 0.5f;
@@ -161,10 +201,8 @@ namespace GoblinRevenge.Enemies
         private Transform targetPlayer;
         private PlayerController playerController;
         private Collider2D[] ownColliders = new Collider2D[0];
-        private SpriteRenderer crownRenderer;
-        private SpriteRenderer auraRenderer;
-        private SpriteRenderer guardRenderer;
         private string currentAnimState;
+        private float hurtAnimUntil;
 
         private BossState state = BossState.Intro;
         private int phase = 1;
@@ -215,7 +253,6 @@ namespace GoblinRevenge.Enemies
             // Lưu khoảng cách tâm → chân lúc collider còn bật (khi nhảy collider bị tắt).
             footOffsetFromPivot = (Vector2)transform.position - CombatGeometry.GetFootPoint(this);
             ResolvePlayer();
-            CreateEffects();
             ApplyTint();
 
             float now = Time.time;
@@ -226,7 +263,7 @@ namespace GoblinRevenge.Enemies
             nextFlameTime = now + introDuration + 3f;
             nextLeapTime = now + 4f;
             invulnerableUntil = now + introDuration * 0.5f;
-            PlayAnimation(idleAnim, DefaultIdleState);
+            PlayAnimation(Anim(s => s.idle));
             Sfx.Play(SfxId.BossRoar, 1f, 0f);
             CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 3f, DisplayName.ToUpper(), new Color(1f, 0.82f, 0.3f, 1f));
         }
@@ -247,7 +284,6 @@ namespace GoblinRevenge.Enemies
             }
 
             UpdateFlash();
-            UpdateEffects();
 
             if (targetPlayer == null)
             {
@@ -276,10 +312,17 @@ namespace GoblinRevenge.Enemies
                 return;
             }
 
+            if (DebugAiPaused)
+            {
+                desiredVelocity = Vector2.zero;
+                PlayLocomotion(Anim(s => s.idle));
+                return;
+            }
+
             if (playerController != null && playerController.currentHP <= 0f)
             {
                 desiredVelocity = Vector2.zero;
-                PlayAnimation(idleAnim, DefaultIdleState);
+                PlayLocomotion(Anim(s => s.idle));
                 return;
             }
 
@@ -376,13 +419,13 @@ namespace GoblinRevenge.Enemies
             if (holdPosition)
             {
                 desiredVelocity = Vector2.zero;
-                PlayAnimation(idleAnim, DefaultIdleState);
+                PlayLocomotion(Anim(s => s.idle));
                 return;
             }
 
             Vector2 dir = delta.normalized;
             desiredVelocity = new Vector2(dir.x * speedX * slowMultiplier, dir.y * speedY * slowMultiplier);
-            PlayAnimation(walkAnim, DefaultWalkState);
+            PlayLocomotion(Anim(s => s.walk));
         }
 
         private float AttackCooldown => phase >= 2 ? attackCooldownPhase2 : attackCooldownPhase1;
@@ -406,8 +449,8 @@ namespace GoblinRevenge.Enemies
         {
             state = BossState.Acting;
             desiredVelocity = Vector2.zero;
-            PlayAnimation(slamAnim, DefaultSlamState, true);
-            SetFlash(new Color(1f, 0.92f, 0.55f, 1f), cleaveTelegraph);
+            PlayAnimation(Anim(s => s.cleave), true);
+            SetFlash(new Color(1f, 0.92f, 0.7f, 1f), cleaveTelegraph);
             yield return WaitScaled(cleaveTelegraph);
 
             Sfx.Play(SfxId.SwingHeavy, 0.9f);
@@ -420,8 +463,8 @@ namespace GoblinRevenge.Enemies
             {
                 // Sovereign Combo: nối ngay nhát đập xuống, phản chiếu combo Heavy của Knight Goblin.
                 yield return WaitScaled(0.12f);
-                PlayAnimation(slamAnim, DefaultSlamState, true);
-                SetFlash(new Color(1f, 0.6f, 0.3f, 1f), comboSlamDelay);
+                PlayAnimation(Anim(s => s.slam), true);
+                SetFlash(new Color(1f, 0.75f, 0.55f, 1f), comboSlamDelay);
                 yield return WaitScaled(comboSlamDelay);
                 Sfx.Play(SfxId.Slam);
                 ShakeCamera(0.12f, 0.12f);
@@ -445,19 +488,18 @@ namespace GoblinRevenge.Enemies
             UpdateFacing(delta.x);
             float dir = facing;
 
-            // Telegraph: hạ kiếm, mũi kiếm phát sáng + vạch đường lướt.
-            PlayAnimation(idleAnim, DefaultIdleState, true);
+            // Telegraph: hạ kiếm, mũi kiếm phát sáng + vạch đường lướt (clip Thrust: khung 0-1 gồng, 2-3 lướt).
+            PlayAnimation(Anim(s => s.thrust), true);
             SpriteRenderer line = SpawnEffect(ProceduralSprites.Beam, new Color(1f, 0.25f, 0.2f, 0.45f), -5);
             Vector2 foot = OwnFoot();
             float lineLength = thrustSpeed * thrustDuration + 1.5f;
             line.transform.position = new Vector3(foot.x, foot.y + 0.15f, 0f);
             line.transform.localScale = new Vector3(lineLength * dir, 1.2f, 1f);
-            SetFlash(new Color(1f, 0.95f, 0.6f, 1f), thrustTelegraph);
+            SetFlash(new Color(1f, 0.95f, 0.75f, 1f), thrustTelegraph);
             Sfx.Play(SfxId.Warning, 0.6f);
             yield return WaitScaled(thrustTelegraph);
             Destroy(line.gameObject);
 
-            PlayAnimation(dashAnim != null ? dashAnim : walkAnim, DefaultDashState, true);
             Sfx.Play(SfxId.Dash, 1f);
             bool hit = false;
             float elapsed = 0f;
@@ -472,7 +514,8 @@ namespace GoblinRevenge.Enemies
                 if (!hit && targetPlayer != null)
                 {
                     Vector2 d = DeltaToPlayer();
-                    if (Mathf.Abs(d.x) <= 1.3f && Mathf.Abs(d.y) <= thrustHitHalfY)
+                    float ahead = d.x * dir;
+                    if (ahead >= -0.8f && ahead <= thrustReach && Mathf.Abs(d.y) <= thrustHitHalfY)
                     {
                         hit = HitPlayer(thrustDamage);
                     }
@@ -488,8 +531,9 @@ namespace GoblinRevenge.Enemies
             }
 
             rb.linearVelocity = Vector2.zero;
-            PlayAnimation(idleAnim, DefaultIdleState);
-            yield return WaitScaled(0.45f);
+            yield return WaitScaled(0.3f);
+            PlayAnimation(Anim(s => s.idle));
+            yield return WaitScaled(0.15f);
             nextThrustTime = Time.time + thrustCooldown;
             EndAction();
         }
@@ -501,19 +545,16 @@ namespace GoblinRevenge.Enemies
             state = BossState.Guarding;
             desiredVelocity = Vector2.zero;
             nextGuardTime = Time.time + guardCooldown;
-            PlayAnimation(idleAnim, DefaultIdleState, true);
-            SetGuardVisual(true);
+            PlayAnimation(Anim(s => s.guardLoop), true);
             yield return new WaitForSeconds(guardDuration);
-            SetGuardVisual(false);
             EndAction(-0.4f);
         }
 
         private IEnumerator RiposteRoutine()
         {
             state = BossState.Acting;
-            SetGuardVisual(false);
             Sfx.Play(SfxId.GuardBlock);
-            CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 2.6f, "ĐỠ!", new Color(1f, 0.85f, 0.3f, 1f));
+            CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 3f, "ĐỠ!", new Color(1f, 0.85f, 0.3f, 1f));
 
             Vector2 delta = DeltaToPlayer();
             UpdateFacing(delta.x);
@@ -522,7 +563,7 @@ namespace GoblinRevenge.Enemies
                 playerController.ApplyKnockback(new Vector2(Mathf.Sign(delta.x == 0f ? facing : delta.x), 0f), riposteKnockback);
             }
 
-            PlayAnimation(slamAnim, DefaultSlamState, true);
+            PlayAnimation(Anim(s => s.guardRiposte), true);
             yield return WaitScaled(0.12f);
             Sfx.Play(SfxId.SwingHeavy);
             HitPlayer(riposteDamage);
@@ -533,37 +574,31 @@ namespace GoblinRevenge.Enemies
         private IEnumerator GuardBrokenRoutine()
         {
             state = BossState.Stunned;
-            SetGuardVisual(false);
             Sfx.Play(SfxId.GuardBreak);
-            CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 2.6f, "PHÁ THẾ!", new Color(1f, 0.5f, 0.2f, 1f));
+            CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 3f, "PHÁ THẾ!", new Color(1f, 0.5f, 0.2f, 1f));
             yield return StunnedRoutine(guardBreakStun);
             EndAction(-AttackCooldown * 0.5f);
         }
 
-        private IEnumerator StunnedRoutine(float duration)
+        /// <summary>Choáng tại chỗ: Stunned (bật kiếm) → StunnedLoop (khụy gối); swordStuck = kiếm cắm đất sau Execution Leap.</summary>
+        private IEnumerator StunnedRoutine(float duration, bool swordStuck = false)
         {
             desiredVelocity = Vector2.zero;
-            PlayAnimation(idleAnim, DefaultIdleState, true);
+            AnimationClip intro = swordStuck ? Anim(s => s.swordStuck) : Anim(s => s.stunned);
+            PlayAnimation(intro, true);
+            bool looping = swordStuck;
+            float introLength = intro != null ? intro.length : 0f;
             float elapsed = 0f;
             while (elapsed < duration && !isDead)
             {
                 elapsed += Time.deltaTime;
-                if (visualRoot != null)
+                if (!looping && elapsed >= introLength)
                 {
-                    visualRoot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(elapsed * 14f) * 4f);
-                }
-
-                if (bodyRenderer != null && Time.time >= flashUntil)
-                {
-                    bodyRenderer.color = Color.Lerp(CurrentTint, new Color(0.55f, 0.55f, 0.65f, 1f), 0.5f);
+                    looping = true;
+                    PlayAnimation(Anim(s => s.stunnedLoop), true);
                 }
 
                 yield return null;
-            }
-
-            if (visualRoot != null)
-            {
-                visualRoot.localRotation = Quaternion.identity;
             }
 
             ApplyTint();
@@ -576,25 +611,25 @@ namespace GoblinRevenge.Enemies
             state = BossState.Acting;
             desiredVelocity = Vector2.zero;
             UpdateFacing(DeltaToPlayer().x);
-            PlayAnimation(castAnim != null ? castAnim : slamAnim, DefaultCastState, true);
-            SetFlash(new Color(1f, 0.55f, 0.25f, 1f), flameTelegraph);
+            PlayAnimation(Anim(s => s.castFlame), true);
+            SetFlash(new Color(1f, 0.8f, 0.6f, 1f), flameTelegraph);
             yield return WaitScaled(flameTelegraph);
 
             Sfx.Play(SfxId.Slam, 0.8f);
             ShakeCamera(0.1f, 0.1f);
             Vector2 foot = OwnFoot();
-            Vector2 origin = new Vector2(foot.x + facing * 1.2f, foot.y);
+            Vector2 origin = new Vector2(foot.x + facing * flameSpawnOffsetX, foot.y);
             string layer = bodyRenderer != null ? bodyRenderer.sortingLayerName : "Characters";
 
             if (phase >= 2)
             {
-                KingFlameWave.Spawn(origin, new Vector2(facing, tripleFlameSpreadY), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer);
-                KingFlameWave.Spawn(origin, new Vector2(facing, 0f), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer);
-                KingFlameWave.Spawn(origin, new Vector2(facing, -tripleFlameSpreadY), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer);
+                KingFlameWave.Spawn(origin, new Vector2(facing, tripleFlameSpreadY), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer, flameWaveSprites);
+                KingFlameWave.Spawn(origin, new Vector2(facing, 0f), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer, flameWaveSprites);
+                KingFlameWave.Spawn(origin, new Vector2(facing, -tripleFlameSpreadY), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer, flameWaveSprites);
             }
             else
             {
-                KingFlameWave.Spawn(origin, new Vector2(facing, 0f), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer);
+                KingFlameWave.Spawn(origin, new Vector2(facing, 0f), flameSpeed, flameDamage, flameBurnDps, flameBurnDuration, 2.6f, layer, flameWaveSprites);
             }
 
             yield return WaitScaled(0.6f);
@@ -612,8 +647,9 @@ namespace GoblinRevenge.Enemies
             SetCollidersEnabled(false);
             Sfx.Play(SfxId.Leap);
 
-            // Nhảy vọt lên khỏi màn hình.
-            PlayAnimation(dashAnim != null ? dashAnim : idleAnim, DefaultDashState, true);
+            // Khom người lấy đà rồi nhảy vọt lên khỏi màn hình (clip LeapUp: khung 0 khom, khung 1 bật lên).
+            PlayAnimation(Anim(s => s.leapUp), true);
+            yield return WaitScaled(leapCrouchTime);
             for (float t = 0f; t < leapRiseTime; t += Time.deltaTime)
             {
                 SetVisualHeight(Mathf.Lerp(0f, leapHeight, t / leapRiseTime));
@@ -624,23 +660,43 @@ namespace GoblinRevenge.Enemies
             SetVisualAlpha(0f);
 
             // Vòng cảnh báo bám theo Player rồi khóa vị trí.
-            SpriteRenderer warning = SpawnEffect(ProceduralSprites.Ring, new Color(1f, 0.2f, 0.15f, 0.75f), -5);
+            bool hasWarningArt = leapWarningSprites != null && leapWarningSprites.Length >= 4;
+            SpriteRenderer warning = hasWarningArt
+                ? SpawnEffect(leapWarningSprites[0], Color.white, -5)
+                : SpawnEffect(ProceduralSprites.Ring, new Color(1f, 0.2f, 0.15f, 0.75f), -5);
+            Vector3 warningScale = hasWarningArt
+                ? new Vector3(2f * leapRadiusX / Mathf.Max(0.01f, leapWarningEllipseSize.x), 2f * leapRadiusY / Mathf.Max(0.01f, leapWarningEllipseSize.y), 1f)
+                : new Vector3(leapRadiusX / 0.45f, leapRadiusY / 0.45f, 1f);
             Vector2 target = PlayerFoot();
-            warning.transform.localScale = new Vector3(leapRadiusX / 0.45f, leapRadiusY / 0.45f, 1f);
+            warning.transform.localScale = warningScale;
             Sfx.Play(SfxId.Warning);
             for (float t = 0f; t < leapTrackTime; t += Time.deltaTime)
             {
                 target = PlayerFoot();
                 warning.transform.position = target;
+                if (hasWarningArt)
+                {
+                    warning.sprite = leapWarningSprites[(int)(t * 8f) % 2];
+                }
+
                 yield return null;
             }
 
-            warning.color = new Color(1f, 0.05f, 0.05f, 0.95f);
+            if (!hasWarningArt)
+            {
+                warning.color = new Color(1f, 0.05f, 0.05f, 0.95f);
+            }
+
             Sfx.Play(SfxId.Warning, 1f, 0.15f);
             for (float t = 0f; t < leapLockTime; t += Time.deltaTime)
             {
                 float pulse = 1f + Mathf.Sin(t * 40f) * 0.04f;
-                warning.transform.localScale = new Vector3(leapRadiusX / 0.45f * pulse, leapRadiusY / 0.45f * pulse, 1f);
+                warning.transform.localScale = new Vector3(warningScale.x * pulse, warningScale.y * pulse, 1f);
+                if (hasWarningArt)
+                {
+                    warning.sprite = leapWarningSprites[2 + (int)(t * 10f) % 2];
+                }
+
                 yield return null;
             }
 
@@ -650,7 +706,7 @@ namespace GoblinRevenge.Enemies
             transform.position = new Vector3(landPos.x, landPos.y, transform.position.z);
             UpdateFacing(DeltaToPlayer().x);
             SetVisualAlpha(1f);
-            PlayAnimation(slamAnim, DefaultSlamState, true);
+            PlayAnimation(Anim(s => s.leapFall), true);
             for (float t = 0f; t < leapFallTime; t += Time.deltaTime)
             {
                 SetVisualHeight(Mathf.Lerp(leapHeight, 0f, t / leapFallTime));
@@ -675,12 +731,17 @@ namespace GoblinRevenge.Enemies
 
             // Né được: kiếm cắm chặt xuống đất – cửa sổ an toàn để trừng phạt.
             state = BossState.Stunned;
-            if (!hit)
+            if (hit)
             {
-                CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 2.6f, "KIẾM BỊ KẸT!", new Color(0.7f, 0.95f, 1f, 1f));
+                PlayAnimation(Anim(s => s.slam), true, slamImpactTime);
+                yield return WaitScaled(0.6f);
+            }
+            else
+            {
+                CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 3f, "KIẾM BỊ KẸT!", new Color(0.7f, 0.95f, 1f, 1f));
+                yield return StunnedRoutine(leapStuckTime, swordStuck: true);
             }
 
-            yield return StunnedRoutine(hit ? 0.6f : leapStuckTime);
             EndAction();
         }
 
@@ -691,13 +752,14 @@ namespace GoblinRevenge.Enemies
             state = BossState.PhaseShift;
             desiredVelocity = Vector2.zero;
             invulnerableUntil = Time.time + phaseShiftDuration;
-            SetGuardVisual(false);
             if (visualRoot != null)
             {
                 visualRoot.localRotation = Quaternion.identity;
             }
 
-            PlayAnimation(castAnim != null ? castAnim : idleAnim, DefaultCastState, true);
+            // Gầm chuyển phase (clip Phase 1: giơ kiếm lên trời, áo choàng bốc cháy); xong thì các clip chuyển sang bộ Phase 2.
+            ApplyAnimatorSpeed(1f);
+            PlayAnimation(Anim(s => s.phaseRoar), true);
             Sfx.Play(SfxId.BossRoar, 1f, 0f);
             ShakeCamera(0.4f, 0.18f);
             SpawnShockwave(OwnFoot(), roarRadius, new Color(1f, 0.8f, 0.35f, 0.85f));
@@ -714,10 +776,69 @@ namespace GoblinRevenge.Enemies
             }
 
             ApplyTint();
-            ApplyAnimatorSpeed();
             yield return new WaitForSeconds(phaseShiftDuration);
+            ApplyAnimatorSpeed();
+            PlayAnimation(Anim(s => s.idle), true);
             nextLeapTime = Mathf.Min(nextLeapTime, Time.time + 3f);
             EndAction(-AttackCooldown * 0.5f);
+        }
+
+        // ---------------------------------------------------------------- Lệnh test (BossTestHarness)
+
+        /// <summary>Test: hạ HP về mốc chuyển phase và chạy hoạt cảnh gầm sang Phase 2.</summary>
+        public void DebugEnterPhase2()
+        {
+            if (isDead || phase >= 2)
+            {
+                return;
+            }
+
+            currentHP = Mathf.Min(currentHP, maxHP * phaseThreshold);
+            phase = 2;
+            StartAction(PhaseShiftRoutine());
+        }
+
+        /// <summary>Test: ép Boss ra 1 đòn ngay (bỏ qua hồi chiêu). Trả về false nếu Boss đang chuyển phase / đang nhảy.</summary>
+        public bool DebugForceAction(DebugAction action)
+        {
+            if (isDead || targetPlayer == null || state == BossState.PhaseShift || state == BossState.Airborne)
+            {
+                return false;
+            }
+
+            UpdateFacing(DeltaToPlayer().x);
+            switch (action)
+            {
+                case DebugAction.Cleave:
+                    StartAction(CleaveRoutine());
+                    break;
+                case DebugAction.Thrust:
+                    StartAction(ThrustRoutine());
+                    break;
+                case DebugAction.Guard:
+                    StartAction(GuardRoutine());
+                    break;
+                case DebugAction.FlameDecree:
+                    StartAction(FlameDecreeRoutine());
+                    break;
+                case DebugAction.ExecutionLeap:
+                    StartAction(ExecutionLeapRoutine());
+                    break;
+            }
+
+            return true;
+        }
+
+        /// <summary>Test: hạ Boss ngay (chạy hoạt cảnh chết + màn chiến thắng như bình thường).</summary>
+        public void DebugKill()
+        {
+            if (isDead)
+            {
+                return;
+            }
+
+            currentHP = 0f;
+            Die();
         }
 
         // ---------------------------------------------------------------- Nhận sát thương
@@ -766,7 +887,15 @@ namespace GoblinRevenge.Enemies
             currentHP = Mathf.Max(0f, currentHP - actualDamage);
             if (flash)
             {
-                SetFlash(Color.white, 0.08f);
+                SetFlash(hitFlashColor, 0.08f);
+
+                // Không bị khựng: chỉ giật nhẹ clip Hurt khi đang đi/đứng, AI vẫn chạy tiếp.
+                AnimationClip hurt = Anim(s => s.hurt);
+                if (state == BossState.Chase && hurt != null && currentHP > 0f)
+                {
+                    PlayAnimation(hurt, true);
+                    hurtAnimUntil = Time.time + hurt.length;
+                }
             }
 
             if (currentHP <= 0f)
@@ -803,8 +932,8 @@ namespace GoblinRevenge.Enemies
                 rb.linearVelocity = Vector2.zero;
             }
 
-            SetGuardVisual(false);
             SetCollidersEnabled(false);
+            CleanupFx();
             Sfx.Play(SfxId.BossRoar, 0.8f, 0f);
             OnDied?.Invoke(this);
             StartCoroutine(DeathRoutine());
@@ -812,75 +941,35 @@ namespace GoblinRevenge.Enemies
 
         private IEnumerator DeathRoutine()
         {
-            // Quỳ xuống rồi đổ gục, vương miện rơi lăn ra.
-            if (crownRenderer != null)
+            // Clip Death: quỳ chống kiếm → đổ gục → vương miện rơi lăn ra. Giữ khung cuối rồi mờ dần.
+            SetVisualHeight(0f);
+            if (visualRoot != null)
             {
-                crownRenderer.transform.SetParent(null, true);
-                StartCoroutine(CrownRollRoutine(crownRenderer.transform));
+                visualRoot.localRotation = Quaternion.identity;
             }
 
-            if (auraRenderer != null)
+            if (bodyRenderer != null)
             {
-                auraRenderer.enabled = false;
+                bodyRenderer.color = bodyTint;
             }
 
-            PlayAnimation(idleAnim, DefaultIdleState, true);
             if (animator != null)
             {
-                animator.speed = 0.3f;
+                animator.speed = 1f;
             }
 
-            const float duration = 1.6f;
-            for (float t = 0f; t < duration; t += Time.deltaTime)
+            AnimationClip death = Anim(s => s.death);
+            PlayAnimation(death, true);
+            yield return new WaitForSeconds((death != null ? death.length : 1f) + 0.5f);
+
+            const float fade = 0.6f;
+            for (float t = 0f; t < fade; t += Time.deltaTime)
             {
-                float k = t / duration;
-                if (visualRoot != null)
-                {
-                    visualRoot.localRotation = Quaternion.Euler(0f, 0f, -facing * Mathf.Lerp(0f, 80f, k * k));
-                }
-
-                if (bodyRenderer != null)
-                {
-                    Color c = Color.Lerp(CurrentTint, new Color(0.25f, 0.2f, 0.2f, 1f), k);
-                    c.a = 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
-                    bodyRenderer.color = c;
-                }
-
+                SetVisualAlpha(1f - t / fade);
                 yield return null;
             }
 
             Destroy(gameObject);
-        }
-
-        private static IEnumerator CrownRollRoutine(Transform crown)
-        {
-            if (crown == null)
-            {
-                yield break;
-            }
-
-            Vector3 start = crown.position;
-            float dir = UnityEngine.Random.value < 0.5f ? -1f : 1f;
-            const float duration = 0.9f;
-            for (float t = 0f; t < duration; t += Time.deltaTime)
-            {
-                if (crown == null)
-                {
-                    yield break;
-                }
-
-                float k = t / duration;
-                float arc = Mathf.Sin(k * Mathf.PI) * 0.8f;
-                crown.position = start + new Vector3(dir * 2.2f * k, -2.6f * k + arc, 0f);
-                crown.rotation = Quaternion.Euler(0f, 0f, -dir * 360f * k);
-                yield return null;
-            }
-
-            yield return new WaitForSeconds(4f);
-            if (crown != null)
-            {
-                Destroy(crown.gameObject);
-            }
         }
 
         // ---------------------------------------------------------------- Đánh trúng Player
@@ -940,26 +1029,25 @@ namespace GoblinRevenge.Enemies
 
         // ---------------------------------------------------------------- Hiển thị
 
-        private Color CurrentTint => phase >= 2 ? phase2Tint : armorTint;
+        private Color CurrentTint => bodyTint;
 
         private void ApplyTint()
         {
             if (bodyRenderer != null && !isDead)
             {
-                bodyRenderer.color = CurrentTint;
-            }
-
-            if (auraRenderer != null)
-            {
-                auraRenderer.enabled = phase >= 2 && !isDead;
+                Color c = CurrentTint;
+                c.a = bodyRenderer.color.a;
+                bodyRenderer.color = c;
             }
         }
 
-        private void ApplyAnimatorSpeed()
+        private void ApplyAnimatorSpeed(float overrideSpeed = -1f)
         {
             if (animator != null && !isDead)
             {
-                animator.speed = slowMultiplier * (phase >= 2 ? phase2AnimSpeed : 1f);
+                animator.speed = overrideSpeed > 0f
+                    ? overrideSpeed
+                    : slowMultiplier * (phase >= 2 ? phase2AnimSpeed : 1f);
             }
         }
 
@@ -970,6 +1058,7 @@ namespace GoblinRevenge.Enemies
                 return;
             }
 
+            color.a = bodyRenderer.color.a;
             bodyRenderer.color = color;
             flashUntil = Time.time + duration;
         }
@@ -979,85 +1068,6 @@ namespace GoblinRevenge.Enemies
             if (bodyRenderer != null && flashUntil > 0f && Time.time >= flashUntil && state != BossState.Airborne)
             {
                 flashUntil = 0f;
-                if (state != BossState.Stunned)
-                {
-                    bodyRenderer.color = CurrentTint;
-                }
-            }
-        }
-
-        private void CreateEffects()
-        {
-            Transform parent = visualRoot != null ? visualRoot : transform;
-            string layer = bodyRenderer != null ? bodyRenderer.sortingLayerName : "Characters";
-            int order = bodyRenderer != null ? bodyRenderer.sortingOrder : 0;
-
-            // Hào quang lửa Phase 2 (sau lưng).
-            var auraGo = new GameObject("Phase2Aura");
-            auraGo.transform.SetParent(parent, false);
-            auraRenderer = auraGo.AddComponent<SpriteRenderer>();
-            auraRenderer.sprite = ProceduralSprites.SoftCircle;
-            auraRenderer.color = new Color(1f, 0.45f, 0.1f, 0.55f);
-            auraRenderer.sortingLayerName = layer;
-            auraRenderer.sortingOrder = order - 1;
-            auraGo.transform.localScale = new Vector3(3.2f, 4.2f, 1f);
-            auraRenderer.enabled = false;
-
-            // Hào quang vàng khi thủ (trước mặt).
-            var guardGo = new GameObject("GuardAura");
-            guardGo.transform.SetParent(parent, false);
-            guardRenderer = guardGo.AddComponent<SpriteRenderer>();
-            guardRenderer.sprite = ProceduralSprites.SoftCircle;
-            guardRenderer.color = new Color(1f, 0.85f, 0.3f, 0.6f);
-            guardRenderer.sortingLayerName = layer;
-            guardRenderer.sortingOrder = order + 1;
-            guardGo.transform.localPosition = new Vector3(0.5f, 0.1f, 0f);
-            guardGo.transform.localScale = new Vector3(1.6f, 3f, 1f);
-            guardRenderer.enabled = false;
-
-            if (showProceduralCrown && bodyRenderer != null && bodyRenderer.sprite != null)
-            {
-                var crownGo = new GameObject("Crown");
-                crownGo.transform.SetParent(parent, false);
-                crownRenderer = crownGo.AddComponent<SpriteRenderer>();
-                crownRenderer.sprite = ProceduralSprites.Crown;
-                crownRenderer.sortingLayerName = layer;
-                crownRenderer.sortingOrder = order + 2;
-                // Đặt trên đỉnh đầu theo khung sprite (local space của Visual).
-                float top = bodyRenderer.sprite.bounds.max.y;
-                crownGo.transform.localPosition = new Vector3(crownOffset.x, top + crownOffset.y, 0f);
-            }
-        }
-
-        private void UpdateEffects()
-        {
-            if (auraRenderer != null && auraRenderer.enabled)
-            {
-                float pulse = 1f + Mathf.Sin(Time.time * 6f) * 0.06f;
-                auraRenderer.transform.localScale = new Vector3(3.2f * pulse, 4.2f * pulse, 1f);
-            }
-
-            if (guardRenderer != null && guardRenderer.enabled)
-            {
-                Color c = guardRenderer.color;
-                c.a = 0.45f + Mathf.Sin(Time.time * 18f) * 0.15f;
-                guardRenderer.color = c;
-            }
-        }
-
-        private void SetGuardVisual(bool on)
-        {
-            if (guardRenderer != null)
-            {
-                guardRenderer.enabled = on;
-            }
-
-            if (on && bodyRenderer != null)
-            {
-                bodyRenderer.color = Color.Lerp(CurrentTint, new Color(1f, 0.9f, 0.5f, 1f), 0.5f);
-            }
-            else if (!on)
-            {
                 ApplyTint();
             }
         }
@@ -1073,11 +1083,6 @@ namespace GoblinRevenge.Enemies
         private void SetVisualAlpha(float alpha)
         {
             SetRendererAlpha(bodyRenderer, alpha);
-            SetRendererAlpha(crownRenderer, alpha);
-            if (auraRenderer != null && phase >= 2)
-            {
-                auraRenderer.enabled = alpha > 0.5f;
-            }
         }
 
         private static void SetRendererAlpha(SpriteRenderer renderer, float alpha)
@@ -1238,20 +1243,62 @@ namespace GoblinRevenge.Enemies
             transform.localScale = scale;
         }
 
-        private void PlayAnimation(AnimationClip clip, string fallbackStateName, bool forceRestart = false)
+        /// <summary>Clip của phase hiện tại; Phase 2 thiếu clip thì dùng của Phase 1, cuối cùng là Idle.</summary>
+        private AnimationClip Anim(Func<KingAnimationSet, AnimationClip> pick)
         {
-            if (animator == null || animator.runtimeAnimatorController == null)
+            KingAnimationSet current = phase >= 2 ? phase2Anims : phase1Anims;
+            AnimationClip clip = current != null ? pick(current) : null;
+            if (clip == null && phase1Anims != null)
+            {
+                clip = pick(phase1Anims);
+            }
+
+            if (clip == null)
+            {
+                clip = current != null && current.idle != null ? current.idle : phase1Anims?.idle;
+            }
+
+            return clip;
+        }
+
+        /// <summary>Đi/đứng: không đè lên clip Hurt đang giật.</summary>
+        private void PlayLocomotion(AnimationClip clip)
+        {
+            if (Time.time < hurtAnimUntil)
             {
                 return;
             }
 
-            string stateName = clip != null ? clip.name : fallbackStateName;
-            if (string.IsNullOrEmpty(stateName) || (!forceRestart && currentAnimState == stateName))
+            PlayAnimation(clip);
+        }
+
+        private void PlayAnimation(AnimationClip clip, bool forceRestart = false, float startTime = 0f)
+        {
+            if (clip == null || animator == null || animator.runtimeAnimatorController == null)
             {
                 return;
             }
 
-            animator.Play(stateName, 0, 0f);
+            string stateName = clip.name;
+            if (!forceRestart && currentAnimState == stateName)
+            {
+                return;
+            }
+
+            int hash = Animator.StringToHash(stateName);
+            if (!animator.HasState(0, hash))
+            {
+                Debug.LogWarning($"[KingBoss] Animator thiếu state '{stateName}'. Chạy lại Goblin Revenge/Enemies/Build Boss King Prefab.", this);
+                return;
+            }
+
+            if (forceRestart)
+            {
+                hurtAnimUntil = 0f;
+            }
+
+            float normalized = clip.length > 0f ? Mathf.Clamp01(startTime / clip.length) : 0f;
+            animator.Play(hash, 0, normalized);
             currentAnimState = stateName;
         }
 

@@ -148,6 +148,7 @@ Assets/
 ### 6. Kiểm thử & Chất lượng code
 
 - Logic độc lập cảnh (công thức sát thương DEF `K = 100`, tung xúc xắc `d4`, sinh map 31 ô, `Shuffle`, tính Max HP, điều kiện Wave) cần có Unit Test trong `Tests/EditMode/`.
+- Test nhanh trận Boss: menu **`Goblin Revenge/Test/Test phòng Boss`** (hoặc nút trong `Goblin Tools`, không nằm trong Run All) mở `Room01` và vào thẳng trận Boss King. Bảng test trong game: `F1` bất tử, `F2` dừng AI, `F3` sang Phase 2, `F4–F8` ép đòn, `F9` hồi máu, `F10` hạ Boss, `F11` đánh lại, `F12` ẩn bảng. Không sửa scene; thoát Play sẽ mở lại scene đang làm.
 - Luồng chuyển cảnh Bàn cờ ↔ Phòng phải bảo toàn trạng thái run (HP, Max HP, vàng, Stone, Card, trang bị, danh sách ô đã xóa).
 - Giữ code đơn giản đúng phạm vi tính năng, không cài thêm package/plugin ngoài khi chưa cần thiết.
 - Sau khi hoàn thành mỗi công việc của mình, đánh X vào checklist cho dễ theo dõi tiến trình

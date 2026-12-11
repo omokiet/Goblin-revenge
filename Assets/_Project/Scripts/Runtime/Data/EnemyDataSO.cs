@@ -9,7 +9,6 @@ namespace GoblinRevenge.Data
         public string EnemyId;
         public string DisplayName;
         public EnemyType Type;
-        public bool IsBoss;
         public Sprite Icon;
         public GameObject Prefab;
 
@@ -36,9 +35,6 @@ namespace GoblinRevenge.Data
         public bool ProtectsAllyArcher;
         public bool SelfDestructOnEvade;
 
-        [Header("Boss")]
-        [Range(1, 2)] public int PhaseCount = 1;
-
         [Header("Loot")]
         public EquipmentDataSO DropEquipment;
         [Range(0f, 1f)] public float DropChance;
@@ -58,7 +54,6 @@ namespace GoblinRevenge.Data
             SpecialMinCount = Mathf.Max(0, SpecialMinCount);
             SpecialMaxCount = Mathf.Max(SpecialMinCount, SpecialMaxCount);
             TickDamagePerSecond = Mathf.Max(0, TickDamagePerSecond);
-            PhaseCount = Mathf.Clamp(PhaseCount, 1, 2);
             DropChance = Mathf.Clamp01(DropChance);
         }
     }
