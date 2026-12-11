@@ -416,3 +416,5 @@ MonoBehaviour:
   highlightMinAlpha: 0.45
   removeDuration: 0.35
   removedTint: {r: 1, g: 1, b: 1, a: 0.85}
+  targetColor: {r: 0.35, g: 0.95, b: 1, a: 1}
+  targetHoverColor: {r: 1, g: 1, b: 0.45, a: 1}

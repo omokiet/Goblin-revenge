@@ -15,6 +15,7 @@ namespace GoblinRevenge.Board
     {
         private static readonly List<int> pendingRemovalVisuals = new List<int>();
         private static readonly int[] monsterRoomVisitsByRow = new int[3];
+        private static readonly HashSet<string> usedEvents = new HashSet<string>();
 
         public static BoardModel Current { get; private set; }
         public static bool HasActiveRun => Current != null;
@@ -41,6 +42,15 @@ namespace GoblinRevenge.Board
         public static float PlayerCurrentHp { get; private set; }
         public static float PlayerMaxHp { get; private set; }
         public static int Gold { get; private set; }
+
+        /// <summary>Số phòng (quái / thử thách) đã thắng trong run, dùng cho màn tổng kết.</summary>
+        public static int RoomsCleared { get; private set; }
+
+        /// <summary>Thời điểm (realtime) bắt đầu run, dùng để tính thời gian chơi.</summary>
+        public static float RunStartRealtime { get; private set; }
+
+        /// <summary>Số giây đã chơi trong run hiện tại.</summary>
+        public static float RunElapsedSeconds => HasActiveRun ? Mathf.Max(0f, Time.realtimeSinceStartup - RunStartRealtime) : 0f;
 
         /// <summary>Kho đồ của run hiện tại (Stone, Card, Trang bị). Xóa trắng khi bắt đầu/kết thúc run.</summary>
         public static RunInventory Inventory { get; } = new RunInventory();
@@ -75,6 +85,19 @@ namespace GoblinRevenge.Board
             Gold += amount;
         }
 
+        /// <summary>Hồi máu (không vượt Max HP). Trả về lượng máu thực tế được hồi.</summary>
+        public static float Heal(float amount)
+        {
+            if (!HasPlayerState || amount <= 0f)
+            {
+                return 0f;
+            }
+
+            float before = PlayerCurrentHp;
+            SavePlayerHp(PlayerCurrentHp + amount, PlayerMaxHp);
+            return PlayerCurrentHp - before;
+        }
+
         public static bool SpendGold(int amount)
         {
             if (amount <= 0)
@@ -101,6 +124,25 @@ namespace GoblinRevenge.Board
             return ActiveMonsterVisitNumber;
         }
 
+        public static void RegisterRoomCleared()
+        {
+            RoomsCleared++;
+        }
+
+        /// <summary>Sự kiện của Phòng sự kiện đã xuất hiện trong run (mỗi sự kiện chỉ xuất hiện 1 lần / run).</summary>
+        public static bool IsEventUsed(string eventId)
+        {
+            return !string.IsNullOrEmpty(eventId) && usedEvents.Contains(eventId);
+        }
+
+        public static void MarkEventUsed(string eventId)
+        {
+            if (!string.IsNullOrEmpty(eventId))
+            {
+                usedEvents.Add(eventId);
+            }
+        }
+
         public static int GetMonsterRoomVisits(int rowNumber)
         {
             int idx = Mathf.Clamp(rowNumber, 1, 3) - 1;
@@ -122,6 +164,9 @@ namespace GoblinRevenge.Board
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;
             Gold = 0;
+            RoomsCleared = 0;
+            RunStartRealtime = Time.realtimeSinceStartup;
+            usedEvents.Clear();
             Inventory.Clear();
             pendingRemovalVisuals.Clear();
             return Current;
@@ -141,6 +186,8 @@ namespace GoblinRevenge.Board
             PlayerCurrentHp = 0f;
             PlayerMaxHp = 0f;
             Gold = 0;
+            RoomsCleared = 0;
+            usedEvents.Clear();
             Inventory.Clear();
             pendingRemovalVisuals.Clear();
         }

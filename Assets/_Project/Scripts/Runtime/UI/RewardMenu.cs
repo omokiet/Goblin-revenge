@@ -26,6 +26,7 @@ namespace GoblinRevenge.UI
 
         private RewardOffer offer;
         private string title;
+        private string subtitle;
         private int selected = -1;
         private int picked = -1;
         private float openedAt;
@@ -38,9 +39,19 @@ namespace GoblinRevenge.UI
         /// <summary>Mở menu, chờ người chơi chọn 1 món, thêm vào kho rồi đóng. Bể thưởng rỗng thì bỏ qua.</summary>
         public IEnumerator ShowAndWait(string headline = "CHỌN PHẦN THƯỞNG")
         {
+            return ShowAndWait(headline, null, -1, -1);
+        }
+
+        /// <summary>
+        /// Mở menu với số lựa chọn tuỳ chỉnh (âm = theo RewardPoolSO). Ví dụ sự kiện đổi máu: 2 Stone + 2 Card.
+        /// </summary>
+        public IEnumerator ShowAndWait(string headline, string subtitleText, int stoneChoices, int cardChoices)
+        {
             GameUi ui = GameUi.Instance;
             RewardPoolSO pool = ui != null ? ui.RewardPool : null;
-            offer = RewardRoller.Roll(pool, BoardRunState.Inventory, Rng);
+            int stones = stoneChoices >= 0 ? stoneChoices : (pool != null ? pool.StoneChoices : 3);
+            int cards = cardChoices >= 0 ? cardChoices : (pool != null ? pool.CardChoices : 3);
+            offer = RewardRoller.Roll(pool, BoardRunState.Inventory, Rng, Mathf.Min(3, stones), Mathf.Min(3, cards));
             if (offer.IsEmpty)
             {
                 Debug.LogWarning("[RewardMenu] Bể thưởng trống (chưa gán RewardPoolSO?) → bỏ qua Menu thưởng.");
@@ -48,6 +59,10 @@ namespace GoblinRevenge.UI
             }
 
             title = string.IsNullOrEmpty(headline) ? "CHỌN PHẦN THƯỞNG" : headline;
+            subtitle = string.IsNullOrEmpty(subtitleText)
+                ? $"Chọn <b>1 trong {offer.Count}</b> phần thưởng – vật phẩm sẽ được thêm vào Túi đồ"
+                : subtitleText;
+            Sfx.Play(SfxId.UiOpen, 0.7f);
             selected = -1;
             picked = -1;
             openedAt = Time.unscaledTime;
@@ -63,6 +78,7 @@ namespace GoblinRevenge.UI
             }
 
             ScriptableObject reward = Claim(picked);
+            Sfx.Play(SfxId.RewardPick);
             Debug.Log($"[RewardMenu] Nhận: {DescribeReward(reward)}");
 
             // Giữ khung sáng một nhịp cho người chơi thấy món vừa chọn.
@@ -215,8 +231,7 @@ namespace GoblinRevenge.UI
 
             ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 10f, banner.width, banner.height * 0.6f), title, 50,
                 ImGuiKit.Cream, 3f);
-            ImGuiKit.Text(new Rect(0f, banner.yMax - 6f, ImGuiKit.RefWidth, 40f),
-                "Chọn <b>1 trong 6</b> phần thưởng – vật phẩm sẽ được thêm vào Túi đồ", 26, ImGuiKit.Cream);
+            ImGuiKit.Text(new Rect(0f, banner.yMax - 6f, ImGuiKit.RefWidth, 40f), subtitle, 26, ImGuiKit.Cream);
         }
 
         private static void DrawGroupLabel(Rect rect, Texture2D banner, string label)
@@ -322,7 +337,7 @@ namespace GoblinRevenge.UI
 
             if (index < 0)
             {
-                ImGuiKit.Text(box, "Rê chuột để xem chi tiết · Click để chọn · Phím 1–6 rồi ENTER", 24,
+                ImGuiKit.Text(box, "Rê chuột để xem chi tiết · Click để chọn · Phím số rồi ENTER", 24,
                     new Color(1f, 1f, 1f, 0.65f), TextAnchor.MiddleCenter, false, false);
                 return;
             }

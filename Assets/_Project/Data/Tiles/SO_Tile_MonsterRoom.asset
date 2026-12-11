@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 4
   DisplayName: "Ph\xF2ng qu\xE1i"
-  Description: "\u0110\xE1nh theo wave. Th\u1EAFng nh\u1EADn 10 v\xE0ng + ch\u1ECDn 1/6."
+  Description: "\u0110\xE1nh b\u1EA1i k\u1EBB \u0111\u1ECBch \u0111\u1EC3 nh\u1EADn th\u01B0\u1EDFng"
   TileSprite: {fileID: -830102497745046990, guid: 668e1d782f96f9b44a8fb75ed648fb72, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

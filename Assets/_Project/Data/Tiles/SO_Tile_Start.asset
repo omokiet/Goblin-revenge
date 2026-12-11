@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 0
   DisplayName: Start
-  Description: "\xD4 xu\u1EA5t ph\xE1t (\xD4 1)."
+  Description: "B\u1EAFt \u0111\u1EA7u."
   TileSprite: {fileID: 2355474146840993195, guid: 5e982fc55faca544dad3671491d3663a, type: 3}
   FixedByDefault: 1
   TriggersOnPassThrough: 0

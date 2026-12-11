@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 2
   DisplayName: +Stone/Card
-  Description: "M\u1EDF Menu th\u01B0\u1EDFng 6 m\xF3n (3 Stone + 3 Card), ch\u1ECDn 1."
+  Description: "Ch\u1ECDn 1 ph\u1EA7n th\u01B0\u1EDFng (1 Stone ho\u1EB7c 1 Card ng\u1EABu nhi\xEAn)."
   TileSprite: {fileID: -7257309046071247364, guid: 9b0b6a37bd4850441a8648f2cf8b983c, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

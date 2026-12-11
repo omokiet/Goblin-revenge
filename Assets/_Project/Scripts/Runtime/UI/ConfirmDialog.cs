@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using GoblinRevenge.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,6 +21,7 @@ namespace GoblinRevenge.UI
         private Action onCancel;
         private float openedAt;
         private int openedFrame;
+        private bool singleButton;
 
         public bool IsOpen { get; private set; }
 
@@ -33,12 +36,55 @@ namespace GoblinRevenge.UI
             onCancel = cancel;
             openedAt = Time.unscaledTime;
             openedFrame = Time.frameCount;
+            singleButton = false;
             IsOpen = true;
+            Sfx.Play(SfxId.UiOpen, 0.6f);
+        }
+
+        /// <summary>Hộp thông báo 1 nút (ENTER / ESC đều đóng).</summary>
+        public void ShowInfo(string dialogTitle, string dialogMessage, string okText = "OK", Action closed = null)
+        {
+            Show(dialogTitle, dialogMessage, okText, closed, okText, closed);
+            singleButton = true;
+        }
+
+        /// <summary>
+        /// Hỏi Có/Không rồi chờ người chơi trả lời (dùng trong coroutine).
+        /// <c>yield return ui.Confirm.AskAndWait("Tiêu đề", "Nội dung", "CÓ", "KHÔNG", yes => ...);</c>
+        /// Hộp thoại bị đóng ngang (đổi scene) được tính là "Không".
+        /// </summary>
+        public IEnumerator AskAndWait(string dialogTitle, string dialogMessage, string yesText, string noText, Action<bool> answered)
+        {
+            bool? answer = null;
+            Show(dialogTitle, dialogMessage, yesText, () => answer = true, noText, () => answer = false);
+            while (answer == null)
+            {
+                if (!IsOpen)
+                {
+                    answer = false;
+                    break;
+                }
+
+                yield return null;
+            }
+
+            answered?.Invoke(answer.Value);
+        }
+
+        /// <summary>Hiện thông báo 1 nút rồi chờ đóng (dùng trong coroutine).</summary>
+        public IEnumerator InfoAndWait(string dialogTitle, string dialogMessage, string okText = "OK")
+        {
+            ShowInfo(dialogTitle, dialogMessage, okText);
+            while (IsOpen)
+            {
+                yield return null;
+            }
         }
 
         public void Close()
         {
             IsOpen = false;
+            singleButton = false;
             onConfirm = null;
             onCancel = null;
         }
@@ -120,7 +166,15 @@ namespace GoblinRevenge.UI
             float y = panel.y + 250f;
             bool confirmClicked;
             bool cancelClicked;
-            if (theme != null && theme.ButtonRed != null)
+            if (singleButton)
+            {
+                var okRect = new Rect(panel.center.x - w * 0.5f, y, w, h);
+                confirmClicked = theme != null && theme.ButtonGreen != null
+                    ? ImGuiKit.Button(okRect, confirmLabel, theme.ButtonGreen, theme.ButtonGreenPressed, 32, Color.white)
+                    : GUI.Button(okRect, confirmLabel);
+                cancelClicked = false;
+            }
+            else if (theme != null && theme.ButtonRed != null)
             {
                 confirmClicked = ImGuiKit.Button(new Rect(panel.center.x - w - 16f, y, w, h), confirmLabel, theme.ButtonRed,
                     theme.ButtonRedPressed, 32, Color.white);

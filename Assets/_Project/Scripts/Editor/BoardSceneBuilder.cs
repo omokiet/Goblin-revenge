@@ -109,6 +109,7 @@ namespace GoblinRevenge.Editor
                 BoardController controller = systems.AddComponent<BoardController>();
                 SetRefs(controller,
                     ("layout", layout),
+                    ("playerData", AssetDatabase.LoadAssetAtPath<PlayerDataSO>("Assets/_Project/Data/Player/SO_Player_Default.asset")),
                     ("boardView", boardView),
                     ("pawn", pawn),
                     ("dice", dice),

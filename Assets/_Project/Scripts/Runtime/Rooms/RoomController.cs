@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Core;
 using GoblinRevenge.Data;
 using GoblinRevenge.UI;
 using UnityEngine;
@@ -13,7 +14,8 @@ namespace GoblinRevenge.Rooms
     /// Theo dõi quái và Player trong scene phòng chiến đấu:
     /// - Khi toàn bộ quái bị hạ: lưu HP hiện tại, cộng vàng thưởng từ ô phòng, mở Menu thưởng (chọn 1/6: 3 Stone + 3 Card),
     ///   rồi xóa ô vừa vào và quay về bàn cờ. Phòng Boss không mở Menu thưởng.
-    /// - Khi Player chết: kết thúc run và quay về bàn cờ để chơi lại.
+    /// - Phòng Boss: hạ Boss King → màn CHIẾN THẮNG (chơi lại / về màn hình chính).
+    /// - Khi Player chết: màn THẤT BẠI rồi bắt đầu run mới (hoặc về màn hình chính).
     /// </summary>
     public class RoomController : MonoBehaviour
     {
@@ -23,8 +25,12 @@ namespace GoblinRevenge.Rooms
         [Tooltip("Mở Menu thưởng 1/6 sau khi dọn sạch phòng (trừ phòng Boss).")]
         [SerializeField] private bool showRewardMenu = true;
 
-        [Header("Tạm thời: Tự hoàn thành sau N giây để test")]
-        [SerializeField] private bool enableAutoCompleteTimer = true;
+        [Header("Phòng Boss")]
+        [Tooltip("Chờ hoạt cảnh Boss gục ngã trước khi hiện màn chiến thắng.")]
+        [SerializeField] private float bossVictoryDelay = 2.2f;
+
+        [Header("Tạm thời: Tự hoàn thành sau N giây để test (chỉ khi phòng không có quái nào)")]
+        [SerializeField] private bool enableAutoCompleteTimer;
         [SerializeField] private float autoCompleteDelay = 10f;
 
         [Header("Phòng Thử thách")]
@@ -340,12 +346,55 @@ namespace GoblinRevenge.Rooms
             BoardRunState.ActiveRoomTile = null;
             BoardRunState.MarkCurrentTileCompleted();
 
-            bool isBossRoom = roomTile != null && roomTile.Type == BoardTileType.Boss;
-            bool shouldShowReward = showRewardMenu && !isBossRoom && GameUi.Instance != null;
+            bool isBossRoom = (roomTile != null && roomTile.Type == BoardTileType.Boss)
+                              || (waveSpawner != null && waveSpawner.IsBossRoom);
+            if (isBossRoom)
+            {
+                if (Application.isPlaying && isActiveAndEnabled)
+                {
+                    StartCoroutine(BossVictoryRoutine());
+                }
+
+                return;
+            }
+
+            BoardRunState.RegisterRoomCleared();
+            bool shouldShowReward = showRewardMenu && GameUi.Instance != null;
 
             if (Application.isPlaying && isActiveAndEnabled)
             {
                 StartCoroutine(CompleteRoomVictoryRoutine(skipReturnDelay, shouldShowReward));
+            }
+        }
+
+        /// <summary>Hạ Boss King: chờ hoạt cảnh gục ngã rồi hiện màn CHIẾN THẮNG (thắng cả run).</summary>
+        private IEnumerator BossVictoryRoutine()
+        {
+            if (player != null)
+            {
+                player.GrantInvulnerability(bossVictoryDelay + 1f);
+            }
+
+            yield return new WaitForSeconds(bossVictoryDelay);
+
+            if (player != null)
+            {
+                player.enabled = false;
+            }
+
+            if (GameUi.Instance != null && GameUi.Instance.Result != null)
+            {
+                GameUi.Instance.Result.Show(isVictory: true);
+                yield break;
+            }
+
+            // Không có GameUi (chạy thẳng scene phòng để test): kết thúc run, quay về bàn cờ.
+            Debug.Log("[RoomController] Đã hạ Boss King – THẮNG GAME!");
+            string boardScene = BoardRunState.BoardSceneName;
+            BoardRunState.EndRun();
+            if (!string.IsNullOrEmpty(boardScene))
+            {
+                SceneManager.LoadScene(boardScene);
             }
         }
 
@@ -430,6 +479,12 @@ namespace GoblinRevenge.Rooms
         private IEnumerator HandlePlayerDefeat()
         {
             yield return new WaitForSeconds(returnDelay);
+
+            if (GameUi.Instance != null && GameUi.Instance.Result != null)
+            {
+                GameUi.Instance.Result.Show(isVictory: false);
+                yield break;
+            }
 
             string boardScene = BoardRunState.BoardSceneName;
             BoardRunState.EndRun();

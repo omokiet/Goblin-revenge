@@ -263,15 +263,19 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.King;
                 so.IsBoss = true;
                 so.Icon = null;
-                // Chỉ số tạm thời cho đến khi chốt thông số Boss (King) trong GDD Phần VII.
-                so.MaxHp = 500;
-                so.Defense = 35;
-                so.SpeedX = 4.0f;
-                so.SpeedY = 2.5f;
-                so.BaseDamage = 40;
+                // Theo GDD mục 3.6 Boss (King): BaseDamage = Royal Cleave, Special = Flame Decree (+ Bỏng 4 HP/s trong 4s).
+                so.MaxHp = 700;
+                so.Defense = 40;
+                so.SpeedX = 4.2f;
+                so.SpeedY = 2.7f;
+                so.BaseDamage = 36;
                 so.MeleeFallbackDamage = 0;
                 so.UnblockableBasicAttack = true;
                 so.BasicAttackInterruptedByHeavy = false;
+                so.SpecialDamage = 30;
+                so.SpecialCooldown = 8f;
+                so.SpecialDuration = 4f;
+                so.TickDamagePerSecond = 4;
                 so.PhaseCount = 2;
                 so.DropEquipment = null;
                 so.DropChance = 0f;
@@ -431,40 +435,40 @@ namespace GoblinRevenge.Editor
         private static void GenerateTiles()
         {
             CreateTile("SO_Tile_Start", BoardTileType.Start, "Start",
-                "Ô xuất phát (Ô 1).", "tile_start",
+                "Bắt đầu.", "tile_start",
                 fixedByDefault: true, passThrough: false, persist: true);
 
             CreateTile("SO_Tile_AddGold", BoardTileType.AddGold, "+Vàng",
-                "Cộng ngay 5 vàng.", "tile_gold",
+                "Nhận ngay 5 vàng.", "tile_gold",
                 goldReward: 5);
 
             CreateTile("SO_Tile_AddStoneOrCard", BoardTileType.AddStoneOrCard, "+Stone/Card",
-                "Mở Menu thưởng 6 món (3 Stone + 3 Card), chọn 1.", "tile_stone_card");
+                "Chọn 1 phần thưởng (1 Stone hoặc 1 Card ngẫu nhiên).", "tile_stone_card");
 
             CreateTile("SO_Tile_HealAndShop", BoardTileType.HealAndShop, "Heal + Shop",
-                "Hồi 20% Max HP và mở Shop 6 món (15 vàng/món).", "tile_heal_shop",
+                "Hồi máu và mua đồ", "tile_heal_shop",
                 healPercent: 0.20f, shopCount: 6, shopPrice: 15, firstRerollFree: true, rerollCost: 2);
 
             CreateTile("SO_Tile_MonsterRoom", BoardTileType.MonsterRoom, "Phòng quái",
-                "Đánh theo wave. Thắng nhận 10 vàng + chọn 1/6.", "tile_monster",
+                "Đánh bại kẻ địch để nhận thưởng", "tile_monster",
                 goldReward: 10);
 
             CreateTile("SO_Tile_ChallengeRoom", BoardTileType.ChallengeRoom, "Phòng thử thách",
-                "Thắng nhận 30 vàng + chọn 1/6. Thua không nhận thưởng.", "tile_challenge",
+                "Tham gia thử thách. Thua không nhận thưởng.", "tile_challenge",
                 goldReward: 30);
 
             CreateTile("SO_Tile_EventRoom", BoardTileType.EventRoom, "Phòng sự kiện",
-                "Sự kiện non-combat, có quyền tham gia hoặc từ chối.", "tile_event");
+                "Sự kiện non-combat, có thể bỏ qua nếu muốn.", "tile_event");
 
             CreateTile("SO_Tile_MinusHP", BoardTileType.MinusHP, "-HP",
-                "Trừ 15 HP (giữ tối thiểu 1 HP, không gây chết).", "tile_minus_hp",
+                "Trừ 15 HP (còn 1 HP nếu không đủ máu, không gây chết).", "tile_minus_hp",
                 hpPenalty: 15, minHp: 1);
 
             CreateTile("SO_Tile_MinusStoneOrCard", BoardTileType.MinusStoneOrCard, "-Card/Stone",
-                "Chọn bỏ 1 món trong 4 món hiện có; mất Stone giảm 1 cấp.", "tile_minus_stone_card");
+                "Mất 1 món trong 4 món hiện có hoặc giảm cấp Stone.", "tile_minus_stone_card");
 
             CreateTile("SO_Tile_Boss", BoardTileType.Boss, "Boss",
-                "Ô 31. Đánh Boss King: Thắng = Thắng game, Chết = Thua run.", "tile_boss",
+                "Boss - Thử thách cuối cùng.", "tile_boss",
                 fixedByDefault: true, passThrough: false, persist: true);
         }
 

@@ -29,11 +29,16 @@ namespace GoblinRevenge.UI
         private readonly List<CardDataSO> offeredCards = new List<CardDataSO>(2);
 
         private string title;
+        private string subtitle;
         private int selected = -1;
         private int picked = -1;
         private float openedAt;
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>Lần mở gần nhất người chơi đã thực sự bỏ 1 món hay chưa (kho trống thì false).</summary>
+        public bool LastPenaltyApplied { get; private set; }
+
         public IReadOnlyList<StoneDataSO> OfferedStones => offeredStones;
         public IReadOnlyList<CardDataSO> OfferedCards => offeredCards;
 
@@ -60,6 +65,15 @@ namespace GoblinRevenge.UI
 
         public IEnumerator ShowAndWait(string headline = "CHỌN 1 MÓN ĐỂ BỎ")
         {
+            return ShowAndWait(headline, null);
+        }
+
+        public IEnumerator ShowAndWait(string headline, string subtitleText)
+        {
+            LastPenaltyApplied = false;
+            subtitle = string.IsNullOrEmpty(subtitleText)
+                ? "Chọn <b>1 món</b> để bỏ – Stone giảm 1 cấp (Lv1 sẽ mất), Card mất 1 lá"
+                : subtitleText;
             BuildOffers();
             if (offeredStones.Count == 0 && offeredCards.Count == 0)
             {
@@ -85,6 +99,8 @@ namespace GoblinRevenge.UI
             }
 
             ApplyPenalty(picked);
+            LastPenaltyApplied = true;
+            Sfx.Play(SfxId.Penalty);
 
             float holdUntil = Time.unscaledTime + PickedHoldDuration;
             while (Time.unscaledTime < holdUntil)
@@ -248,8 +264,7 @@ namespace GoblinRevenge.UI
 
             ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 10f, banner.width, banner.height * 0.6f), title, 48,
                 ImGuiKit.Cream, 3f);
-            ImGuiKit.Text(new Rect(0f, banner.yMax - 6f, ImGuiKit.RefWidth, 40f),
-                "Chọn <b>1 món</b> để bỏ – Stone giảm 1 cấp (Lv1 sẽ mất), Card mất 1 lá", 25, ImGuiKit.Cream);
+            ImGuiKit.Text(new Rect(0f, banner.yMax - 6f, ImGuiKit.RefWidth, 40f), subtitle, 25, ImGuiKit.Cream);
         }
 
         private bool DrawStoneSlot(Rect rect, int index, StoneDataSO stone, UiThemeSO theme, int hotkey)

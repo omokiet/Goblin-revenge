@@ -163,8 +163,27 @@ namespace GoblinRevenge.Board
 
         public BoardMove Move(int steps)
         {
-            int from = PawnIndex;
             int landing = GetLandingIndex(steps);
+            return MoveTo(landing, steps);
+        }
+
+        /// <summary>
+        /// Đi thẳng tới ô <paramref name="targetIndex"/> (dùng cho Card đáp vào ô, không tung xúc xắc).
+        /// Các ô góc 11/21 nằm giữa đường vẫn được đưa vào danh sách dừng trung gian.
+        /// </summary>
+        public BoardMove MoveTo(int targetIndex)
+        {
+            if (targetIndex <= PawnIndex || targetIndex > LastIndex)
+            {
+                throw new ArgumentOutOfRangeException(nameof(targetIndex), "Ô đích phải nằm phía trước quân cờ.");
+            }
+
+            return MoveTo(targetIndex, targetIndex - PawnIndex);
+        }
+
+        private BoardMove MoveTo(int landing, int steps)
+        {
+            int from = PawnIndex;
             var path = new int[landing - from];
             List<int> intermediateStops = null;
             for (int i = 0; i < path.Length; i++)
@@ -173,7 +192,7 @@ namespace GoblinRevenge.Board
                 path[i] = tileIndex;
 
                 // Chỉ đưa vào danh sách dừng trung gian nếu nằm trước ô đáp (đáp đúng ô 11/21 sẽ kích hoạt ở pha đáp).
-                if (tileIndex < landing && IsStopTile(tileIndex))
+                if (tileIndex < landing && IsStopTile(tileIndex) && !removed.Contains(tileIndex))
                 {
                     if (intermediateStops == null)
                     {
@@ -192,6 +211,117 @@ namespace GoblinRevenge.Board
                 landing,
                 path,
                 intermediateStops != null ? intermediateStops.ToArray() : Array.Empty<int>());
+        }
+
+        // ---------------------------------------------------------------- Card: biến đổi bàn cờ
+
+        /// <summary>Ô cố định vị trí: Ô 1 (Start), ô góc 11/21 và ô cuối (Boss). Card biến đổi không được động vào.</summary>
+        public bool IsFixedIndex(int index)
+        {
+            return index == 0 || index == LastIndex || stopIndices.Contains(index);
+        }
+
+        /// <summary>Số bước từ quân cờ tới ô (âm hoặc 0 nếu ô nằm phía sau / đang đứng).</summary>
+        public int StepsAhead(int index)
+        {
+            return index - PawnIndex;
+        }
+
+        /// <summary>Ô phía trước, chưa bị xóa, không cố định: được phép xáo / đổi loại / hoán đổi.</summary>
+        public bool IsMutableAhead(int index)
+        {
+            return index > PawnIndex && index < LastIndex && !IsFixedIndex(index) && !removed.Contains(index);
+        }
+
+        /// <summary>Đổi loại ô (Card "Đổi hình dạng").</summary>
+        public bool SetTile(int index, BoardTileDataSO data)
+        {
+            if (data == null || !IsMutableAhead(index))
+            {
+                return false;
+            }
+
+            tiles[index] = data;
+            return true;
+        }
+
+        /// <summary>Hoán đổi 2 ô phía trước (Card "Hoán đổi").</summary>
+        public bool SwapTiles(int a, int b)
+        {
+            if (a == b || !IsMutableAhead(a) || !IsMutableAhead(b))
+            {
+                return false;
+            }
+
+            (tiles[a], tiles[b]) = (tiles[b], tiles[a]);
+            return true;
+        }
+
+        /// <summary>Danh sách ô được phép xáo (phía trước quân cờ, bỏ qua ô cố định và ô đã xóa).</summary>
+        public List<int> GetShufflableIndices()
+        {
+            var result = new List<int>();
+            for (int i = PawnIndex + 1; i < LastIndex; i++)
+            {
+                if (IsMutableAhead(i))
+                {
+                    result.Add(i);
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Xáo trộn toàn bộ ô phía trước (Card "Xáo trộn"): giữ nguyên Start, ô góc 11/21, Boss và ô đã xóa.
+        /// Tổng số lượng từng loại ô không đổi. Trả về các index có loại ô bị thay đổi.
+        /// </summary>
+        public List<int> ShuffleAhead(Random rng)
+        {
+            rng ??= new Random();
+            List<int> slots = GetShufflableIndices();
+            var changed = new List<int>();
+            if (slots.Count < 2)
+            {
+                return changed;
+            }
+
+            var before = new List<BoardTileDataSO>(slots.Count);
+            for (int i = 0; i < slots.Count; i++)
+            {
+                before.Add(tiles[slots[i]]);
+            }
+
+            var shuffled = new List<BoardTileDataSO>(before);
+            for (int i = shuffled.Count - 1; i > 0; i--)
+            {
+                int j = rng.Next(i + 1);
+                (shuffled[i], shuffled[j]) = (shuffled[j], shuffled[i]);
+            }
+
+            for (int i = 0; i < slots.Count; i++)
+            {
+                tiles[slots[i]] = shuffled[i];
+                if (shuffled[i] != before[i])
+                {
+                    changed.Add(slots[i]);
+                }
+            }
+
+            return changed;
+        }
+
+        /// <summary>
+        /// Dọn 1 ô phía trước (Card "Dọn đường"): ô bị đánh dấu đã xóa, đáp vào sẽ không kích hoạt gì.
+        /// </summary>
+        public bool ClearTileAhead(int index)
+        {
+            if (!IsMutableAhead(index))
+            {
+                return false;
+            }
+
+            return removed.Add(index);
         }
 
         public void CompleteLandedTile()

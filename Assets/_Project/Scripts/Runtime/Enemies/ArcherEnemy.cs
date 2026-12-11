@@ -307,6 +307,7 @@ namespace GoblinRevenge.Enemies
                 : transform.position + new Vector3(facingDirection * 0.6f, 0.2f, 0f);
 
             EnemyBoltProjectile bolt = Instantiate(boltPrefab, spawnPos, Quaternion.identity);
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.ArrowShoot, 0.7f);
             bolt.Initialize(dmg, facingDirection, playerLayers, boltSpeed);
         }
 

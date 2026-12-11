@@ -19,6 +19,14 @@ namespace GoblinRevenge.Core
     {
         public static RewardOffer Roll(RewardPoolSO pool, RunInventory inventory, Random rng)
         {
+            return pool == null
+                ? new RewardOffer()
+                : Roll(pool, inventory, rng, pool.StoneChoices, pool.CardChoices);
+        }
+
+        /// <summary>Bốc với số lựa chọn tuỳ chỉnh (ví dụ sự kiện đổi máu: 2 Stone + 2 Card).</summary>
+        public static RewardOffer Roll(RewardPoolSO pool, RunInventory inventory, Random rng, int stoneChoices, int cardChoices)
+        {
             var offer = new RewardOffer();
             if (pool == null)
             {
@@ -65,8 +73,8 @@ namespace GoblinRevenge.Core
                 }
             }
 
-            offer.Stones.AddRange(PickDistinct(stoneCandidates, pool.StoneChoices, rng));
-            offer.Cards.AddRange(PickDistinct(cardCandidates, pool.CardChoices, rng));
+            offer.Stones.AddRange(PickDistinct(stoneCandidates, stoneChoices, rng));
+            offer.Cards.AddRange(PickDistinct(cardCandidates, cardChoices, rng));
             return offer;
         }
 

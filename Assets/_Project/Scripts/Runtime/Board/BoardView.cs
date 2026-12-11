@@ -72,6 +72,65 @@ namespace GoblinRevenge.Board
             }
         }
 
+        /// <summary>Cập nhật hình các ô vừa đổi loại (Card Đổi hình dạng / Xáo trộn / Hoán đổi).</summary>
+        public void RefreshTiles(BoardModel model, IEnumerable<int> indices, bool animate = true)
+        {
+            if (model == null || indices == null)
+            {
+                return;
+            }
+
+            foreach (int index in indices)
+            {
+                BoardTileView view = GetTileView(index);
+                if (view != null && index >= 0 && index < model.TileCount)
+                {
+                    view.ChangeData(model.GetTile(index), animate);
+                }
+            }
+        }
+
+        /// <summary>Bật viền chọn mục tiêu cho các ô hợp lệ; <paramref name="hoveredIndex"/> sáng vàng.</summary>
+        public void SetTargetables(ICollection<int> validIndices, int hoveredIndex)
+        {
+            for (int i = 0; i < tileViews.Count; i++)
+            {
+                bool valid = validIndices != null && validIndices.Contains(i);
+                tileViews[i].SetTargetable(valid, valid && i == hoveredIndex);
+            }
+        }
+
+        public void ClearTargetables()
+        {
+            for (int i = 0; i < tileViews.Count; i++)
+            {
+                tileViews[i].SetTargetable(false);
+            }
+        }
+
+        /// <summary>Tìm ô gần điểm world nhất (trong nửa cạnh ô). Trả về -1 nếu không trúng ô nào.</summary>
+        public int GetTileIndexAt(Vector3 worldPoint)
+        {
+            Transform parent = tileRoot != null ? tileRoot : transform;
+            float radius = tileSize * 0.55f * Mathf.Max(0.0001f, Mathf.Abs(parent.lossyScale.x));
+            float bestSqr = radius * radius;
+            int best = -1;
+            for (int i = 0; i < tileViews.Count; i++)
+            {
+                Vector3 p = tileViews[i].transform.position;
+                float dx = p.x - worldPoint.x;
+                float dy = p.y - worldPoint.y;
+                float sqr = dx * dx + dy * dy;
+                if (sqr <= bestSqr)
+                {
+                    bestSqr = sqr;
+                    best = i;
+                }
+            }
+
+            return best;
+        }
+
         public void PlayRemoval(IEnumerable<int> indices, bool animate = true)
         {
             foreach (int index in indices)

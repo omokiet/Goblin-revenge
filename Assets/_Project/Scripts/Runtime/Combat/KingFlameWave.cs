@@ -1,0 +1,152 @@
+using GoblinRevenge.Core;
+using UnityEngine;
+
+namespace GoblinRevenge.Combat
+{
+    /// <summary>Hàm tiện ích vị trí chân nhân vật (đáy collider rắn) để so làn đi giữa các nhân vật khác kích thước.</summary>
+    public static class CombatGeometry
+    {
+        /// <summary>Điểm giữa đáy collider rắn (không trigger) trên chính object; không có thì lấy transform.position.</summary>
+        public static Vector2 GetFootPoint(Component owner)
+        {
+            if (owner == null)
+            {
+                return Vector2.zero;
+            }
+
+            Collider2D[] colliders = owner.GetComponents<Collider2D>();
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider2D c = colliders[i];
+                if (c != null && c.enabled && !c.isTrigger)
+                {
+                    Bounds b = c.bounds;
+                    return new Vector2(b.center.x, b.min.y);
+                }
+            }
+
+            return owner.transform.position;
+        }
+    }
+
+    /// <summary>
+    /// Sóng lửa của Boss King (Flame Decree): lướt trên mặt đất theo hướng cho trước, chạm Player gây sát thương + Bỏng.
+    /// Dash (i-frame) lướt xuyên qua được. Tự tạo bằng code, không cần prefab.
+    /// </summary>
+    public class KingFlameWave : MonoBehaviour
+    {
+        private Vector2 direction;
+        private float speed;
+        private float damage;
+        private float burnDps;
+        private float burnDuration;
+        private float lifetime;
+        private float age;
+        private float hitHalfWidth = 0.7f;
+        private float hitHalfHeight = 0.45f;
+        private bool hasHit;
+        private PlayerController player;
+        private SpriteRenderer spriteRenderer;
+        private Vector3 baseScale;
+
+        public static KingFlameWave Spawn(
+            Vector2 footPosition,
+            Vector2 moveDirection,
+            float moveSpeed,
+            float hitDamage,
+            float burnDamagePerSecond,
+            float burnTime,
+            float maxLifetime = 2.6f,
+            string sortingLayer = "Characters")
+        {
+            var go = new GameObject("KingFlameWave");
+            go.transform.position = new Vector3(footPosition.x, footPosition.y, 0f);
+
+            SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = ProceduralSprites.FlameWave;
+            renderer.sortingLayerName = sortingLayer;
+            renderer.sortingOrder = 40;
+
+            KingFlameWave wave = go.AddComponent<KingFlameWave>();
+            wave.spriteRenderer = renderer;
+            wave.direction = moveDirection.sqrMagnitude > 0.0001f ? moveDirection.normalized : Vector2.right;
+            wave.speed = Mathf.Max(0.5f, moveSpeed);
+            wave.damage = Mathf.Max(0f, hitDamage);
+            wave.burnDps = Mathf.Max(0f, burnDamagePerSecond);
+            wave.burnDuration = Mathf.Max(0f, burnTime);
+            wave.lifetime = Mathf.Max(0.2f, maxLifetime);
+
+            // Lưỡi lửa hướng về phía trước.
+            float flip = wave.direction.x >= 0f ? 1f : -1f;
+            wave.baseScale = new Vector3(flip, 1f, 1f);
+            go.transform.localScale = wave.baseScale;
+            return wave;
+        }
+
+        private void Start()
+        {
+            player = FindAnyObjectByType<PlayerController>();
+            Sfx.Play(SfxId.FlameWave, 0.8f);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            age += dt;
+            transform.position += (Vector3)(direction * (speed * dt));
+
+            // Lửa bập bùng + mờ dần cuối đời.
+            float flicker = 1f + Mathf.Sin(age * 28f) * 0.08f;
+            transform.localScale = new Vector3(baseScale.x, baseScale.y * flicker, 1f);
+            if (spriteRenderer != null)
+            {
+                float fade = Mathf.Clamp01((lifetime - age) / 0.35f);
+                Color c = spriteRenderer.color;
+                c.a = fade;
+                spriteRenderer.color = c;
+            }
+
+            if (!hasHit)
+            {
+                TryHitPlayer();
+            }
+
+            if (age >= lifetime)
+            {
+                Destroy(gameObject);
+            }
+        }
+
+        private void TryHitPlayer()
+        {
+            if (player == null || player.currentHP <= 0f)
+            {
+                return;
+            }
+
+            Vector2 foot = CombatGeometry.GetFootPoint(player);
+            Vector2 pos = transform.position;
+            if (Mathf.Abs(foot.x - pos.x) > hitHalfWidth || Mathf.Abs(foot.y - pos.y) > hitHalfHeight)
+            {
+                return;
+            }
+
+            if (player.IsInvulnerable)
+            {
+                // Dash i-frame: lửa lướt qua không gây sát thương.
+                return;
+            }
+
+            hasHit = true;
+            player.TakeDamage(damage, isHeavyAttack: false);
+            if (burnDps > 0f && burnDuration > 0f)
+            {
+                PlayerBurnStatus burn = PlayerBurnStatus.GetOrAdd(player.gameObject);
+                if (burn != null)
+                {
+                    burn.ApplyBurn(burnDps, burnDuration);
+                }
+            }
+        }
+    }
+}

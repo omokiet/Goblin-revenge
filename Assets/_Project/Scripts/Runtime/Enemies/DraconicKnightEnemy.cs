@@ -360,6 +360,7 @@ namespace GoblinRevenge.Enemies
                 yield return new WaitForSeconds(hitDelay);
             }
 
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.Slam, 0.7f);
             DealAxeSlamHit();
 
             float totalTime = clipLength / speedScale;
@@ -487,6 +488,7 @@ namespace GoblinRevenge.Enemies
 
             Vector2 dir = ComputeFireballDirection(facingDirection);
             DraconicFireballProjectile projectile = Instantiate(fireballPrefab, spawnPos, Quaternion.identity);
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.Fireball);
             projectile.Initialize(
                 fireballDamage,
                 burnDamagePerSecond,

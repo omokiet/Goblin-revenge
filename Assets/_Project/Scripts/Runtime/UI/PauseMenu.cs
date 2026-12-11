@@ -73,8 +73,8 @@ namespace GoblinRevenge.UI
 
         private bool CanPause()
         {
-            // Không chồng lên Menu thưởng (lúc đó thời gian đã dừng sẵn).
-            if (GameUi.Instance != null && GameUi.Instance.Reward != null && GameUi.Instance.Reward.IsOpen)
+            // Không chồng lên Menu thưởng / màn tổng kết (lúc đó thời gian đã dừng sẵn).
+            if (GameUi.IsModalOpen)
             {
                 return false;
             }

@@ -52,6 +52,10 @@ namespace GoblinRevenge.UI
         [Tooltip("Bóng mờ cho ô trang bị trống, theo thứ tự Mũ / Giáp / Găng.")]
         public Texture2D[] EquipSlotIcons = new Texture2D[3];
 
+        [Header("Âm thanh")]
+        [Tooltip("Thư viện SFX (tự tạo bằng menu Goblin Revenge/Audio/Refresh SFX Library).")]
+        public GoblinRevenge.Data.SfxLibrarySO SfxLibrary;
+
         public Texture2D GetEquipSlotIcon(int index)
         {
             return EquipSlotIcons != null && index >= 0 && index < EquipSlotIcons.Length ? EquipSlotIcons[index] : null;

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 6
   DisplayName: "Ph\xF2ng s\u1EF1 ki\u1EC7n"
-  Description: "S\u1EF1 ki\u1EC7n non-combat, c\xF3 quy\u1EC1n tham gia ho\u1EB7c t\u1EEB ch\u1ED1i."
+  Description: "S\u1EF1 ki\u1EC7n non-combat, c\xF3 th\u1EC3 b\u1ECF qua n\u1EBFu mu\u1ED1n."
   TileSprite: {fileID: -8657753157673307235, guid: feece706745e2034381ce797c642fcaf, type: 3}
   FixedByDefault: 0
   TriggersOnPassThrough: 0

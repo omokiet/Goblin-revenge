@@ -304,6 +304,7 @@ MonoBehaviour:
   dashCooldown: 5
   initialDashDelay: 2
   dashScreenEdgeMargin: 0.04
+  chainSlamAfterDash: 1
   currentHP: 0
 --- !u!1 &2709694040208529357
 GameObject:

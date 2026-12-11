@@ -1,5 +1,6 @@
 using System.Collections;
 using GoblinRevenge.Board;
+using GoblinRevenge.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -20,6 +21,7 @@ namespace GoblinRevenge.UI
 
         private float fade = 1f;
         private bool starting;
+        private bool quitting;
         private float startTime;
 
         private UiThemeSO Theme => theme != null ? theme : GameUi.Instance != null ? GameUi.Instance.Theme : null;
@@ -27,6 +29,14 @@ namespace GoblinRevenge.UI
         private IEnumerator Start()
         {
             Time.timeScale = 1f;
+
+            // Scene StartMenu có thể chưa có GameUI: tự gán thư viện SFX từ theme để nút bấm có tiếng.
+            UiThemeSO uiTheme = Theme;
+            if (Sfx.Library == null && uiTheme != null && uiTheme.SfxLibrary != null)
+            {
+                Sfx.Library = uiTheme.SfxLibrary;
+            }
+
             startTime = Time.unscaledTime;
             // Fade-in từ đen.
             for (float t = 0f; t < fadeDuration; t += Time.unscaledDeltaTime)
@@ -58,6 +68,7 @@ namespace GoblinRevenge.UI
             }
             else if (keyboard.escapeKey.wasPressedThisFrame)
             {
+                Sfx.Play(SfxId.UiClick);
                 QuitGame();
             }
         }
@@ -70,6 +81,7 @@ namespace GoblinRevenge.UI
             }
 
             starting = true;
+            Sfx.Play(SfxId.GameStart, 1f, 0f);
             StartCoroutine(StartGameRoutine());
         }
 
@@ -100,6 +112,19 @@ namespace GoblinRevenge.UI
 
         public void QuitGame()
         {
+            if (quitting)
+            {
+                return;
+            }
+
+            StartCoroutine(QuitRoutine());
+        }
+
+        /// <summary>Chờ tiếng click kêu xong một nhịp rồi mới thoát (không thì tiếng bị cắt ngay).</summary>
+        private IEnumerator QuitRoutine()
+        {
+            quitting = true;
+            yield return new WaitForSecondsRealtime(0.15f);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -158,7 +183,7 @@ namespace GoblinRevenge.UI
             {
                 StartGame();
             }
-            else if (quitClicked && !starting)
+            else if (quitClicked && !starting && !quitting)
             {
                 QuitGame();
             }

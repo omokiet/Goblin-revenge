@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: GoblinRevenge.Runtime::GoblinRevenge.Data.BoardTileDataSO
   Type: 9
   DisplayName: Boss
-  Description: "\xD4 31. \u0110\xE1nh Boss King: Th\u1EAFng = Th\u1EAFng game, Ch\u1EBFt = Thua run."
+  Description: "Boss - Th\u1EED th\xE1ch cu\u1ED1i c\xF9ng."
   TileSprite: {fileID: 6151909209729060172, guid: fc2365bf30274d84d8d1eaa9cd11d701, type: 3}
   FixedByDefault: 1
   TriggersOnPassThrough: 0

@@ -298,6 +298,7 @@ namespace GoblinRevenge.Enemies
             state = JesterState.Dead;
             rb.linearVelocity = Vector2.zero;
             PlayAnimation(explosionAnim, forceRestart: true);
+            GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.Explosion);
 
             float explodeTime = explosionAnim != null ? explosionAnim.length : 0.4f;
             if (explodeTime > 0f) yield return new WaitForSeconds(explodeTime);

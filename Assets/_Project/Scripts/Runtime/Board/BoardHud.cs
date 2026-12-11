@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using GoblinRevenge.Data;
 using GoblinRevenge.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,6 +36,27 @@ namespace GoblinRevenge.Board
         private GUIStyle statusStyle;
         private GUIStyle hintStyle;
 
+        [Header("Thông tin ô khi rê chuột")]
+        [SerializeField] private float tooltipWidth = 360f;
+        [SerializeField] private float tooltipIconSize = 56f;
+        [SerializeField] private Vector2 tooltipCursorOffset = new Vector2(26f, 26f);
+
+        private BoardTileDataSO tooltipTile;
+        private string tooltipTitle;
+        private string tooltipBody;
+        private GUIStyle tooltipTitleStyle;
+        private GUIStyle tooltipBodyStyle;
+        private readonly GUIContent tooltipContent = new GUIContent();
+
+        /// <summary>Nút "DÙNG CARD" trên panel có bấm được không (BoardController gán).</summary>
+        public Func<bool> CardButtonEnabled { get; set; }
+
+        /// <summary>Gọi khi bấm nút "DÙNG CARD".</summary>
+        public Action CardButtonClicked { get; set; }
+
+        /// <summary>Ghi chú nhỏ dưới nút Card (ví dụ "Đã dùng Card lượt này").</summary>
+        public string CardButtonNote { get; set; }
+
         private UiThemeSO Theme => theme != null ? theme : GameUi.Instance != null ? GameUi.Instance.Theme : null;
 
         public void SetStatus(string value)
@@ -46,6 +69,21 @@ namespace GoblinRevenge.Board
             hint = value ?? string.Empty;
         }
 
+        /// <summary>Hiện khung thông tin ô ngay cạnh con trỏ chuột (BoardController gọi khi rê lên ô).</summary>
+        public void SetTileTooltip(BoardTileDataSO tile, string title, string body)
+        {
+            tooltipTile = tile;
+            tooltipTitle = title;
+            tooltipBody = body ?? string.Empty;
+        }
+
+        public void ClearTileTooltip()
+        {
+            tooltipTile = null;
+            tooltipTitle = null;
+            tooltipBody = null;
+        }
+
         public void SetFadeImmediate(float alpha)
         {
             fadeAlpha = Mathf.Clamp01(alpha);
@@ -53,8 +91,13 @@ namespace GoblinRevenge.Board
 
         private void Update()
         {
-            if (!allowInventoryHotkey || GameUi.Instance == null || GameUi.Instance.Reward.IsOpen
-                || (GameUi.Instance.Confirm != null && GameUi.Instance.Confirm.IsOpen) || fadeAlpha > 0.01f)
+            if (!allowInventoryHotkey || GameUi.Instance == null || fadeAlpha > 0.01f)
+            {
+                return;
+            }
+
+            // Đang mở menu khác (thưởng, shop, card...) thì không bật Túi đồ chồng lên.
+            if (GameUi.IsModalOpen && !GameUi.Instance.Inventory.IsOpen)
             {
                 return;
             }
@@ -110,6 +153,8 @@ namespace GoblinRevenge.Board
                 }
             }
 
+            DrawTileTooltip(scale, referenceWidth);
+
             GUI.matrix = previous;
 
             if (fadeAlpha > 0.001f)
@@ -152,6 +197,103 @@ namespace GoblinRevenge.Board
             // Thanh máu + vàng.
             HudWidgets.HpBar(new Rect(r.x + 20f, r.y + 152f, 400f, 64f), t);
             HudWidgets.GoldPlate(new Rect(r.x + 20f, r.y + 222f, 186f, 60f), t);
+
+            DrawCardButton(new Rect(r.x + 222f, r.y + 220f, 306f, 64f), t);
+        }
+
+        private void DrawCardButton(Rect rect, UiThemeSO t)
+        {
+            if (CardButtonClicked == null)
+            {
+                return;
+            }
+
+            int count = BoardRunState.Inventory.CardCount;
+            bool enabled = fadeAlpha < 0.01f && !GameUi.IsModalOpen && (CardButtonEnabled == null || CardButtonEnabled());
+            string label = $"DÙNG CARD ({count})";
+            bool clicked = t != null && t.ButtonGold != null
+                ? ImGuiKit.Button(rect, label, t.ButtonGold, t.ButtonGoldPressed, 22, Color.white, enabled, t.ButtonDisabled)
+                : GUI.Button(rect, label) && enabled;
+
+            string note = !string.IsNullOrEmpty(CardButtonNote) ? CardButtonNote : "Phím C";
+            ImGuiKit.Text(new Rect(rect.x, rect.yMax - 2f, rect.width, 24f), note, 17, new Color(1f, 0.93f, 0.75f, 0.75f));
+
+            if (clicked)
+            {
+                CardButtonClicked.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Khung thông tin ô (cùng kiểu panel trạng thái góc phải) đặt ngay cạnh con trỏ,
+        /// tự lật sang trái / lên trên khi sát mép màn hình.
+        /// </summary>
+        private void DrawTileTooltip(float scale, float referenceWidth)
+        {
+            if (string.IsNullOrEmpty(tooltipTitle) || fadeAlpha > 0.01f || GameUi.IsModalOpen || scale <= 0f)
+            {
+                return;
+            }
+
+            Mouse mouse = Mouse.current;
+            if (mouse == null)
+            {
+                return;
+            }
+
+            // Toạ độ chuột (gốc dưới-trái, pixel) → toạ độ GUI tham chiếu cao 1080 (gốc trên-trái).
+            Vector2 screen = mouse.position.ReadValue();
+            var cursor = new Vector2(screen.x / scale, (Screen.height - screen.y) / scale);
+
+            const float pad = 20f;
+            const float gap = 14f;
+            float width = tooltipWidth;
+            float titleWidth = width - pad * 2f - tooltipIconSize - gap;
+
+            tooltipContent.text = tooltipTitle;
+            float titleHeight = Mathf.Max(tooltipIconSize, tooltipTitleStyle.CalcHeight(tooltipContent, titleWidth));
+            tooltipContent.text = tooltipBody;
+            float bodyHeight = string.IsNullOrEmpty(tooltipBody) ? 0f : tooltipBodyStyle.CalcHeight(tooltipContent, width - pad * 2f);
+            float height = pad + titleHeight + (bodyHeight > 0f ? 10f + bodyHeight : 0f) + pad;
+
+            float x = cursor.x + tooltipCursorOffset.x;
+            float y = cursor.y + tooltipCursorOffset.y;
+            if (x + width > referenceWidth - 8f)
+            {
+                x = cursor.x - tooltipCursorOffset.x - width;
+            }
+
+            if (y + height > ReferenceHeight - 8f)
+            {
+                y = cursor.y - tooltipCursorOffset.y - height;
+            }
+
+            x = Mathf.Max(8f, x);
+            y = Mathf.Max(8f, y);
+            var rect = new Rect(x, y, width, height);
+
+            UiThemeSO t = Theme;
+            if (t != null && t.PanelDark != null)
+            {
+                ImGuiKit.Panel(rect, t.PanelDark, t.PanelBorder, 22f);
+            }
+            else
+            {
+                GUI.Box(rect, GUIContent.none, panelStyle);
+            }
+
+            var iconRect = new Rect(rect.x + pad, rect.y + pad, tooltipIconSize, tooltipIconSize);
+            if (tooltipTile != null && tooltipTile.TileSprite != null)
+            {
+                ImGuiKit.DrawSprite(iconRect, tooltipTile.TileSprite);
+            }
+
+            GUI.Label(new Rect(iconRect.xMax + gap, rect.y + pad, titleWidth, titleHeight), tooltipTitle, tooltipTitleStyle);
+            if (bodyHeight > 0f)
+            {
+                GUI.Label(new Rect(rect.x + pad, rect.y + pad + titleHeight + 10f, width - pad * 2f, bodyHeight), tooltipBody,
+                    tooltipBodyStyle);
+            }
         }
 
         /// <summary>Nút về màn hình bắt đầu ở góc trên bên trái (hỏi xác nhận vì sẽ bỏ run hiện tại).</summary>
@@ -236,6 +378,24 @@ namespace GoblinRevenge.Board
                 richText = true
             };
             hintStyle.normal.textColor = new Color(1f, 0.93f, 0.75f);
+
+            tooltipTitleStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = fontSize - 1,
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = true,
+                richText = true
+            };
+            tooltipTitleStyle.normal.textColor = new Color(1f, 0.83f, 0.35f);
+
+            tooltipBodyStyle = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = fontSize - 5,
+                alignment = TextAnchor.UpperLeft,
+                wordWrap = true,
+                richText = true
+            };
+            tooltipBodyStyle.normal.textColor = Color.white;
         }
     }
 }
