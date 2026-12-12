@@ -30,12 +30,19 @@ namespace GoblinRevenge.UI
         {
             Time.timeScale = 1f;
 
-            // Scene StartMenu có thể chưa có GameUI: tự gán thư viện SFX từ theme để nút bấm có tiếng.
+            // Scene StartMenu có thể chưa có GameUI: tự gán thư viện SFX/Music từ theme để nút bấm có tiếng.
             UiThemeSO uiTheme = Theme;
-            if (Sfx.Library == null && uiTheme != null && uiTheme.SfxLibrary != null)
+            if (uiTheme != null)
             {
-                Sfx.Library = uiTheme.SfxLibrary;
+                if (Sfx.Library == null && uiTheme.SfxLibrary != null)
+                {
+                    Sfx.Library = uiTheme.SfxLibrary;
+                }
+
+                Music.SetLibrary(uiTheme.BoardMusic, uiTheme.CombatMusic, uiTheme.MainMenuMusic);
             }
+
+            Music.PlayMainMenu();
 
             startTime = Time.unscaledTime;
             // Fade-in từ đen.

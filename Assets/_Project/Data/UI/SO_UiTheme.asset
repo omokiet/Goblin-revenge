@@ -50,3 +50,6 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 6b4a2d97fca51414e853b500ee5ae638, type: 3}
   - {fileID: 2800000, guid: 99dda10ffb190cc4e8f5c6ff6fcc9201, type: 3}
   SfxLibrary: {fileID: 11400000, guid: f202b9668c3f18145a791ba6dc07a64e, type: 2}
+  MainMenuMusic: {fileID: 8300000, guid: 6702259761b5b2e4f90b133c6685215f, type: 3}
+  BoardMusic: {fileID: 8300000, guid: e597e212971d5234293182c6af7e1c56, type: 3}
+  CombatMusic: {fileID: 8300000, guid: 2fa1ec80820607846b4cc9d20e942766, type: 3}

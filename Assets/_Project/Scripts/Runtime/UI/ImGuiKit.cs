@@ -39,16 +39,27 @@ namespace GoblinRevenge.UI
         {
             if (GameUi.Instance != null && GameUi.Instance.Theme != null)
             {
-                return GameUi.Instance.Theme;
+                UiThemeSO runtimeTheme = GameUi.Instance.Theme;
+                Music.SetLibrary(runtimeTheme.BoardMusic, runtimeTheme.CombatMusic, runtimeTheme.MainMenuMusic);
+                return runtimeTheme;
             }
 
 #if UNITY_EDITOR
             if (editorTheme == null)
             {
                 editorTheme = UnityEditor.AssetDatabase.LoadAssetAtPath<UiThemeSO>(EditorThemePath);
-                if (editorTheme != null && Sfx.Library == null && editorTheme.SfxLibrary != null)
+            }
+
+            if (editorTheme != null)
+            {
+                if (Sfx.Library == null && editorTheme.SfxLibrary != null)
                 {
                     Sfx.Library = editorTheme.SfxLibrary;
+                }
+
+                if (Music.BoardClip == null && Music.CombatClip == null && Music.MainMenuClip == null)
+                {
+                    Music.SetLibrary(editorTheme.BoardMusic, editorTheme.CombatMusic, editorTheme.MainMenuMusic);
                 }
             }
 

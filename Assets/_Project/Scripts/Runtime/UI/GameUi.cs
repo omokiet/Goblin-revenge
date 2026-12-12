@@ -54,9 +54,14 @@ namespace GoblinRevenge.UI
             DontDestroyOnLoad(gameObject);
 
 
-            if (theme != null && theme.SfxLibrary != null)
+            if (theme != null)
             {
-                GoblinRevenge.Core.Sfx.Library = theme.SfxLibrary;
+                if (theme.SfxLibrary != null)
+                {
+                    GoblinRevenge.Core.Sfx.Library = theme.SfxLibrary;
+                }
+
+                GoblinRevenge.Core.Music.SetLibrary(theme.BoardMusic, theme.CombatMusic, theme.MainMenuMusic);
             }
 
             Inventory = GetComponent<InventoryMenu>();

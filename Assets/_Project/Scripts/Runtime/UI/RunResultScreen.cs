@@ -60,6 +60,7 @@ namespace GoblinRevenge.UI
 
             IsOpen = true;
             Time.timeScale = 0f;
+            Music.Stop(0.35f);
             Sfx.Play(victory ? SfxId.Victory : SfxId.Defeat, 1f, 0f);
         }
 

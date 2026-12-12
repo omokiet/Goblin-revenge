@@ -104,6 +104,8 @@ namespace GoblinRevenge.Board
         private void Start()
         {
             BoardRunState.BoardSceneName = gameObject.scene.name;
+            ImGuiKit.ResolveTheme();
+            Music.PlayBoard(randomStart: BoardRunState.IsInRoom);
             if (worldCamera == null)
             {
                 worldCamera = Camera.main;
