@@ -25,8 +25,8 @@ namespace GoblinRevenge.Data
         public float[] LightComboDamages = { 14f, 16f, 18f, 24f };
         public float[] HeavyComboDamages = { 34f, 46f };
         [Min(0f)] public float ComboResetTime = 2f;
-        [Min(0f)] public float LightFinisherRecoveryTime = 0.75f;
-        [Min(0f)] public float HeavyFinisherRecoveryTime = 1.5f;
+        [Min(0f)] public float LightFinisherRecoveryTime = 0.2f;
+        [Min(0f)] public float HeavyFinisherRecoveryTime = 0.5f;
         [Min(0.01f)] public float FallbackAttackDuration = 0.28f;
 
         [Header("Hitstop & Lunge")]

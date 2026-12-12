@@ -433,9 +433,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             }
             else if (!isLightAttack && playerData.HeavyFinisherRecoveryTime > 0f)
             {
-                float heavyCooldownEnd = Time.time + playerData.HeavyFinisherRecoveryTime;
-                nextHeavyAttackAllowedTime = heavyCooldownEnd;
-                nextLightAttackAllowedTime = Mathf.Max(nextLightAttackAllowedTime, heavyCooldownEnd);
+                nextHeavyAttackAllowedTime = Time.time + playerData.HeavyFinisherRecoveryTime;
             }
         }
     }
