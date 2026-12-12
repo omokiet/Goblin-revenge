@@ -10,10 +10,7 @@ namespace GoblinRevenge.Combat
     /// </summary>
     public class EnemyStatusController : MonoBehaviour
     {
-        /// <summary>Tầm nảy tối đa của Stone Điện (world unit) – chỉ nảy sang quái ở gần.</summary>
-        public const float LightningChainRange = 4f;
-
-        private static readonly Collider2D[] ChainHits = new Collider2D[32];
+        private const float DotTickEpsilon = 0.0001f;
 
         private class PoisonStack
         {
@@ -204,18 +201,21 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
-            // Chỉ tìm quanh quái vừa trúng đòn (collider đang bật trong tầm), không quét cả scene.
+            // Tìm tất cả quái còn sống trong phòng (không giới hạn tầm bán kính để sét nảy được sang Archer đứng xa).
             var candidates = new List<(MonoBehaviour mb, IStatusTarget target, float sqrDist)>();
             var seen = new HashSet<MonoBehaviour>();
             Vector3 origin = transform.position;
-            int hitCount = Physics2D.OverlapCircle(origin, LightningChainRange, ContactFilter2D.noFilter, ChainHits);
+            MonoBehaviour[] allBehaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
 
-            for (int i = 0; i < hitCount; i++)
+            for (int i = 0; i < allBehaviours.Length; i++)
             {
-                Collider2D col = ChainHits[i];
-                ChainHits[i] = null;
-                IStatusTarget otherTarget = col != null ? col.GetComponentInParent<IStatusTarget>() : null;
-                if (!(otherTarget is MonoBehaviour mb) || mb.gameObject == gameObject || !seen.Add(mb))
+                MonoBehaviour mb = allBehaviours[i];
+                if (mb == null || !mb.gameObject.activeInHierarchy || mb.gameObject == gameObject)
+                {
+                    continue;
+                }
+
+                if (!(mb is IStatusTarget otherTarget) || !seen.Add(mb))
                 {
                     continue;
                 }
@@ -226,11 +226,6 @@ namespace GoblinRevenge.Combat
                 }
 
                 float sqrDist = (mb.transform.position - origin).sqrMagnitude;
-                if (sqrDist > LightningChainRange * LightningChainRange)
-                {
-                    continue;
-                }
-
                 candidates.Add((mb, otherTarget, sqrDist));
             }
 
@@ -275,6 +270,10 @@ namespace GoblinRevenge.Combat
 
             burnTimer -= dt;
             burnTickTimer -= dt;
+            if (burnTimer <= 0f && burnTickTimer <= DotTickEpsilon)
+            {
+                burnTickTimer = 0f;
+            }
 
             if (burnTickTimer <= 0f)
             {
@@ -316,6 +315,10 @@ namespace GoblinRevenge.Combat
                 PoisonStack stack = poisonStacks[i];
                 stack.RemainingDuration -= dt;
                 stack.TickTimer -= dt;
+                if (stack.RemainingDuration <= 0f && stack.TickTimer <= DotTickEpsilon)
+                {
+                    stack.TickTimer = 0f;
+                }
 
                 bool killedTarget = false;
                 if (stack.TickTimer <= 0f)

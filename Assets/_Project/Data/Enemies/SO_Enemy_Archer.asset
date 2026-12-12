@@ -27,7 +27,7 @@ MonoBehaviour:
   UnblockableBasicAttack: 0
   BasicAttackInterruptedByHeavy: 1
   SpecialDamage: 11
-  SpecialCooldown: 0
+  SpecialCooldown: 5.5
   SpecialDuration: 0
   SecondaryDuration: 0
   SpecialMinCount: 4

@@ -150,7 +150,7 @@ namespace GoblinRevenge.Editor
                 so.UnblockableBasicAttack = false;
                 so.BasicAttackInterruptedByHeavy = true;
                 so.SpecialDamage = 11;
-                so.SpecialCooldown = 0f;
+                so.SpecialCooldown = 5.5f;
                 so.SpecialDuration = 0f;
                 so.SecondaryDuration = 0f;
                 so.SpecialMinCount = 4;
@@ -373,9 +373,9 @@ namespace GoblinRevenge.Editor
 
             CreateCard(
                 "SO_Card_DoiHinhDang", "card_doi_hinh_dang", "Đổi hình dạng",
-                "Đổi loại của 1 ô phía trước (trừ ô cố định và ô Boss).",
+                "Đổi loại của 1 ô phía trước trong phạm vi 8 bước (trừ ô cố định và ô Boss).",
                 "card_doi_hinh_dang", "card_doi_hinh_dang_art",
-                CardGroup.BoardTransform, CardEffectType.ChangeTileType, false, 0);
+                CardGroup.BoardTransform, CardEffectType.ChangeTileType, false, 8);
 
             CreateCard(
                 "SO_Card_DonDuong", "card_don_duong", "Dọn đường",

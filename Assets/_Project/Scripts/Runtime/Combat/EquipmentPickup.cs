@@ -138,6 +138,11 @@ namespace GoblinRevenge.Combat
                 return null;
             }
 
+            if (BoardRunState.Inventory.HasEquipment(enemyData.DropEquipment))
+            {
+                return null;
+            }
+
             if (Random.value >= enemyData.DropChance)
             {
                 return null;

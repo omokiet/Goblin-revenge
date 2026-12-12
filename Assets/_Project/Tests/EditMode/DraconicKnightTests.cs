@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
 using GoblinRevenge.Enemies;
@@ -14,28 +15,6 @@ namespace GoblinRevenge.Tests.EditMode
     {
         private const string DraconicDataPath = "Assets/_Project/Data/Enemies/SO_Enemy_DraconicKnight.asset";
 
-        private class DummyBurnTarget : MonoBehaviour, IStatusTarget, IHealthReadable
-        {
-            public float CurrentHp { get; set; } = 100f;
-            public float MaxHp { get; set; } = 100f;
-            public bool IsAlive => CurrentHp > 0f;
-            public float DefenseValue { get; set; } = 0f;
-
-            public void ApplyStatusDamage(float damage, bool ignoreDefense)
-            {
-                if (!IsAlive) return;
-
-                float actual = ignoreDefense
-                    ? Mathf.Max(0f, damage)
-                    : DamageCalculator.ApplyDefense(damage, DefenseValue);
-                CurrentHp = Mathf.Max(0f, CurrentHp - actual);
-            }
-
-            public void SetSlowMultiplier(float multiplier)
-            {
-            }
-        }
-
         private readonly List<Object> createdObjects = new List<Object>();
         private Action<Vector3, float, StoneType?> damageHandler;
 
@@ -47,6 +26,8 @@ namespace GoblinRevenge.Tests.EditMode
                 CombatDamageEvents.DamagePopped -= damageHandler;
                 damageHandler = null;
             }
+
+            BoardRunState.EndRun();
 
             for (int i = createdObjects.Count - 1; i >= 0; i--)
             {
@@ -172,19 +153,53 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(0f, zeroFallback.y, 0.001f);
         }
 
+        private PlayerController CreateTestPlayer(float maxHp = 100f, float defense = 0f)
+        {
+            PlayerDataSO playerData = ScriptableObject.CreateInstance<PlayerDataSO>();
+            playerData.MaxHp = maxHp;
+            playerData.Defense = defense;
+            playerData.DefenseConstantK = 100f;
+            createdObjects.Add(playerData);
+
+            var go = new GameObject("Player_StatusTest");
+            createdObjects.Add(go);
+            PlayerController player = go.AddComponent<PlayerController>();
+            player.playerData = playerData;
+            player.currentHP = maxHp;
+            BoardRunState.SavePlayerHp(maxHp, maxHp);
+            return player;
+        }
+
+        [Test]
+        public void PlayerController_ApplyStatusDamage_AppliesDefenseIgnoresDashIframeAndStopsAtZero()
+        {
+            // DEF 25 (K = 100): 10 * (100 / 125) = 8 sát thương mỗi tick.
+            PlayerController player = CreateTestPlayer(maxHp: 20f, defense: 25f);
+
+            // I-frame từ Dash không chặn sát thương trạng thái (Burn).
+            player.GrantInvulnerability(5f);
+            Assert.IsTrue(player.IsInvulnerable);
+
+            float firstTick = player.ApplyStatusDamage(10f, ignoreDefense: false);
+            Assert.AreEqual(8f, firstTick, 0.001f);
+            Assert.AreEqual(12f, player.currentHP, 0.001f);
+            Assert.AreEqual(12f, BoardRunState.PlayerCurrentHp, 0.001f);
+
+            // Sát thương tiếp theo kết liễu Player về 0 HP; sau khi chết không trừ thêm.
+            float secondTick = player.ApplyStatusDamage(20f, ignoreDefense: false);
+            Assert.AreEqual(16f, secondTick, 0.001f);
+            Assert.AreEqual(0f, player.currentHP, 0.001f);
+            Assert.AreEqual(0f, player.ApplyStatusDamage(10f, ignoreDefense: false), 0.001f);
+        }
+
         [Test]
         public void PlayerBurnStatus_TicksFiveSeconds_RefreshesWithoutStacking_AndStopsOnDeath()
         {
             Assert.IsNull(PlayerBurnStatus.GetOrAdd(null));
 
-            var go = new GameObject("BurnTarget");
-            createdObjects.Add(go);
-            DummyBurnTarget target = go.AddComponent<DummyBurnTarget>();
-            target.MaxHp = 100f;
-            target.CurrentHp = 100f;
-            target.DefenseValue = 0f;
+            PlayerController target = CreateTestPlayer(maxHp: 100f, defense: 0f);
 
-            PlayerBurnStatus burn = PlayerBurnStatus.GetOrAdd(go);
+            PlayerBurnStatus burn = PlayerBurnStatus.GetOrAdd(target.gameObject);
             Assert.IsNotNull(burn);
 
             // Tham số không hợp lệ bị bỏ qua.
@@ -209,7 +224,7 @@ namespace GoblinRevenge.Tests.EditMode
 
             // Gọi lại ApplyBurn ở giây thứ 1 làm mới thời gian nhưng không nhân đôi DPS.
             burn.Tick(1f);
-            Assert.AreEqual(96f, target.CurrentHp, 0.001f);
+            Assert.AreEqual(96f, target.currentHP, 0.001f);
             burn.ApplyBurn(4f, 5f);
             Assert.AreEqual(4f, burn.DamagePerSecond, 0.001f);
 
@@ -218,15 +233,26 @@ namespace GoblinRevenge.Tests.EditMode
                 burn.Tick(1f);
             }
 
-            Assert.AreEqual(76f, target.CurrentHp, 0.001f);
+            Assert.AreEqual(76f, target.currentHP, 0.001f);
             Assert.AreEqual(6, firePopupCount);
             Assert.IsFalse(burn.IsBurning);
 
+            // Sai số float khi cộng dồn frame nhỏ không làm hụt tick thứ 5 ở mốc 5 giây.
+            target.currentHP = 100f;
+            burn.ApplyBurn(4f, 5f);
+            for (int frame = 0; frame < 300; frame++)
+            {
+                burn.Tick(1f / 60f);
+            }
+
+            Assert.AreEqual(80f, target.currentHP, 0.001f);
+            Assert.IsFalse(burn.IsBurning);
+
             // Mục tiêu chết giữa chừng thì Burn tự hủy ngay.
-            target.CurrentHp = 3f;
+            target.currentHP = 3f;
             burn.ApplyBurn(4f, 5f);
             burn.Tick(1f);
-            Assert.AreEqual(0f, target.CurrentHp, 0.001f);
+            Assert.AreEqual(0f, target.currentHP, 0.001f);
             Assert.IsFalse(burn.IsBurning);
         }
     }

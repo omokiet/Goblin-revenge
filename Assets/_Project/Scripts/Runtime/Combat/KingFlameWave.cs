@@ -27,6 +27,31 @@ namespace GoblinRevenge.Combat
 
             return owner.transform.position;
         }
+
+        /// <summary>Kiểm tra mục tiêu có đang ở phía trước hướng mặt hiện tại (chừa một khoảng lệch nhỏ cho vùng cận chiến).</summary>
+        public static bool IsTargetInFront(Vector2 deltaToTarget, float facingDirection, float backTolerance = 0.4f)
+        {
+            float dir = facingDirection >= 0f ? 1f : -1f;
+            return deltaToTarget.x * dir >= -Mathf.Max(0f, backTolerance);
+        }
+
+        /// <summary>Hủy object an toàn trong cả PlayMode (Destroy) lẫn EditMode test (SetActive(false)).</summary>
+        public static void Despawn(GameObject target)
+        {
+            if (target == null)
+            {
+                return;
+            }
+
+            if (Application.isPlaying)
+            {
+                Object.Destroy(target);
+            }
+            else
+            {
+                target.SetActive(false);
+            }
+        }
     }
 
     /// <summary>

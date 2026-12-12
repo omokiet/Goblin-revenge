@@ -523,7 +523,9 @@ namespace GoblinRevenge.Enemies
             }
 
             Vector2 delta = targetPlayer.position - transform.position;
-            if (IsInRange(delta, slamRangeX, slamRangeY) && playerDamageable != null)
+            if (CombatGeometry.IsTargetInFront(delta, facingDirection)
+                && IsInRange(delta, slamRangeX, slamRangeY)
+                && playerDamageable != null)
             {
                 playerDamageable.TakeDamage(slamDamage, isHeavyAttack: false);
             }
@@ -610,7 +612,7 @@ namespace GoblinRevenge.Enemies
             EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)

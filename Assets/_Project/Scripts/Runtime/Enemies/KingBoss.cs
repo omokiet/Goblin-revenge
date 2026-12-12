@@ -220,6 +220,10 @@ namespace GoblinRevenge.Enemies
         private Vector3 visualBaseLocalPos;
         private Vector2 footOffsetFromPivot;
         private Coroutine actionCoroutine;
+        private Coroutine shakeCoroutine;
+        private Transform shakenCamera;
+        private Vector3 shakenCameraOrigin;
+        private bool hasShakenCameraOrigin;
 
         // ---------------------------------------------------------------- Unity
 
@@ -270,6 +274,7 @@ namespace GoblinRevenge.Enemies
 
         private void OnDestroy()
         {
+            ResetCameraShake();
             if (Active == this)
             {
                 Active = null;
@@ -934,6 +939,7 @@ namespace GoblinRevenge.Enemies
 
             SetCollidersEnabled(false);
             CleanupFx();
+            ResetCameraShake();
             Sfx.Play(SfxId.BossRoar, 0.8f, 0f);
             OnDied?.Invoke(this);
             StartCoroutine(DeathRoutine());
@@ -969,7 +975,7 @@ namespace GoblinRevenge.Enemies
                 yield return null;
             }
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         // ---------------------------------------------------------------- Đánh trúng Player
@@ -1156,31 +1162,76 @@ namespace GoblinRevenge.Enemies
         private void ShakeCamera(float duration, float magnitude)
         {
             Camera cam = Camera.main;
-            if (cam != null)
+            if (cam == null)
             {
-                StartCoroutine(ShakeRoutine(cam.transform, duration, magnitude));
+                return;
             }
+
+            if (shakenCamera != cam.transform)
+            {
+                ResetCameraShake();
+                shakenCamera = cam.transform;
+                shakenCameraOrigin = shakenCamera.localPosition;
+                hasShakenCameraOrigin = true;
+            }
+            else if (shakeCoroutine != null)
+            {
+                StopCoroutine(shakeCoroutine);
+                shakeCoroutine = null;
+                if (hasShakenCameraOrigin)
+                {
+                    shakenCamera.localPosition = shakenCameraOrigin;
+                }
+            }
+            else if (!hasShakenCameraOrigin)
+            {
+                shakenCameraOrigin = shakenCamera.localPosition;
+                hasShakenCameraOrigin = true;
+            }
+
+            shakeCoroutine = StartCoroutine(ShakeRoutine(shakenCamera, duration, magnitude));
         }
 
-        private static IEnumerator ShakeRoutine(Transform cam, float duration, float magnitude)
+        private void ResetCameraShake()
         {
-            Vector3 origin = cam.localPosition;
+            if (shakeCoroutine != null)
+            {
+                StopCoroutine(shakeCoroutine);
+                shakeCoroutine = null;
+            }
+
+            if (shakenCamera != null && hasShakenCameraOrigin)
+            {
+                shakenCamera.localPosition = shakenCameraOrigin;
+            }
+
+            shakenCamera = null;
+            hasShakenCameraOrigin = false;
+        }
+
+        private IEnumerator ShakeRoutine(Transform cam, float duration, float magnitude)
+        {
             for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
             {
                 if (cam == null)
                 {
+                    shakeCoroutine = null;
+                    hasShakenCameraOrigin = false;
                     yield break;
                 }
 
                 float falloff = 1f - t / duration;
-                cam.localPosition = origin + (Vector3)(UnityEngine.Random.insideUnitCircle * magnitude * falloff);
+                cam.localPosition = shakenCameraOrigin + (Vector3)(UnityEngine.Random.insideUnitCircle * magnitude * falloff);
                 yield return null;
             }
 
-            if (cam != null)
+            if (cam != null && hasShakenCameraOrigin)
             {
-                cam.localPosition = origin;
+                cam.localPosition = shakenCameraOrigin;
             }
+
+            shakeCoroutine = null;
+            hasShakenCameraOrigin = false;
         }
 
         // ---------------------------------------------------------------- Tiện ích

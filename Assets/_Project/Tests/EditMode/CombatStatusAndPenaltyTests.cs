@@ -249,14 +249,14 @@ namespace GoblinRevenge.Tests.EditMode
         }
 
         [Test]
-        public void EnemyStatusController_Lightning_ChainsNearestLivingWithoutDoubleDefense()
+        public void EnemyStatusController_Lightning_ChainsNearestLivingAcrossRoomWithoutDoubleDefense()
         {
             DummyStatusEnemy primary = CreateDummyEnemy("Primary", 100f, 0f, Vector3.zero);
             DummyStatusEnemy dead = CreateDummyEnemy("Dead", 0f, 100f, new Vector3(1f, 0f, 0f));
             DummyStatusEnemy near = CreateDummyEnemy("Near", 100f, 100f, new Vector3(2f, 0f, 0f));
-            DummyStatusEnemy far = CreateDummyEnemy("Far", 100f, 100f, new Vector3(5f, 0f, 0f));
+            DummyStatusEnemy far = CreateDummyEnemy("Far", 100f, 100f, new Vector3(18f, 0f, 0f));
 
-            StoneDataSO lightning = CreateStone("lightning", StoneType.Lightning, false, new StoneLevelStats
+            StoneDataSO lightningSingle = CreateStone("lightning_single", StoneType.Lightning, false, new StoneLevelStats
             {
                 TriggerChance = 1.1f,
                 ChainTargets = 1,
@@ -264,7 +264,7 @@ namespace GoblinRevenge.Tests.EditMode
             });
 
             EnemyStatusController status = EnemyStatusController.GetOrAdd(primary.gameObject);
-            status.ApplyStoneHit(lightning, 1, 20f);
+            status.ApplyStoneHit(lightningSingle, 1, 20f);
 
             Assert.AreEqual(0f, dead.CurrentHp, 0.0001f);
             Assert.AreEqual(90f, near.CurrentHp, 0.0001f);
@@ -273,6 +273,17 @@ namespace GoblinRevenge.Tests.EditMode
             EnemyStatusController nearStatus = near.GetComponent<EnemyStatusController>();
             Assert.IsNotNull(nearStatus);
             Assert.IsTrue(nearStatus.IsShocked);
+
+            // Sét nảy toàn phòng (không giới hạn 4 unit) khi tăng số mục tiêu nảy.
+            StoneDataSO lightningMulti = CreateStone("lightning_multi", StoneType.Lightning, false, new StoneLevelStats
+            {
+                TriggerChance = 1.1f,
+                ChainTargets = 2,
+                ChainDamageMultiplier = 0.50f
+            });
+            status.ApplyStoneHit(lightningMulti, 1, 20f);
+            Assert.AreEqual(80f, near.CurrentHp, 0.0001f);
+            Assert.AreEqual(90f, far.CurrentHp, 0.0001f);
         }
 
         [Test]

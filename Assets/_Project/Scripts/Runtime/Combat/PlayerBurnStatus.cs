@@ -10,10 +10,9 @@ namespace GoblinRevenge.Combat
     public class PlayerBurnStatus : MonoBehaviour
     {
         private const string BurnVisualObjectName = "BurnEffectVisual";
+        private const float DotTickEpsilon = 0.0001f;
 
         private PlayerController player;
-        private IStatusTarget fallbackStatusTarget;
-        private IHealthReadable fallbackHealth;
         private SpriteRenderer burnVisualRenderer;
 
         private float remainingDuration;
@@ -94,6 +93,10 @@ namespace GoblinRevenge.Combat
 
             remainingDuration -= dt;
             tickTimer -= dt;
+            if (remainingDuration <= 0f && tickTimer <= DotTickEpsilon)
+            {
+                tickTimer = 0f;
+            }
 
             while (tickTimer <= 0f && IsTargetAlive())
             {
@@ -127,34 +130,14 @@ namespace GoblinRevenge.Combat
 
         private float DealBurnTickDamage()
         {
-            if (player != null)
-            {
-                return player.ApplyStatusDamage(damagePerSecond, ignoreDefense: false);
-            }
-
-            if (fallbackStatusTarget != null)
-            {
-                float actual = DamageCalculator.ApplyDefense(damagePerSecond, fallbackStatusTarget.DefenseValue);
-                fallbackStatusTarget.ApplyStatusDamage(damagePerSecond, ignoreDefense: false);
-                return actual;
-            }
-
-            return 0f;
+            return player != null
+                ? player.ApplyStatusDamage(damagePerSecond, ignoreDefense: false)
+                : 0f;
         }
 
         private bool IsTargetAlive()
         {
-            if (player != null)
-            {
-                return player.currentHP > 0f;
-            }
-
-            if (fallbackHealth != null)
-            {
-                return fallbackHealth.IsAlive;
-            }
-
-            return fallbackStatusTarget != null;
+            return player != null && player.currentHP > 0f;
         }
 
         private void ResolveTargets()
@@ -162,12 +145,6 @@ namespace GoblinRevenge.Combat
             if (player == null)
             {
                 player = GetComponent<PlayerController>();
-            }
-
-            if (player == null && fallbackStatusTarget == null)
-            {
-                fallbackStatusTarget = GetComponent<IStatusTarget>();
-                fallbackHealth = GetComponent<IHealthReadable>();
             }
         }
 

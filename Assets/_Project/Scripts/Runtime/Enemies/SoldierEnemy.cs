@@ -328,7 +328,7 @@ namespace GoblinRevenge.Enemies
 
             // Fallback nếu chưa cấu hình Player LayerMask
             Vector2 delta = targetPlayer.position - transform.position;
-            if (IsInAttackRange(delta))
+            if (CombatGeometry.IsTargetInFront(delta, facingDirection) && IsInAttackRange(delta))
             {
                 playerDamageable.TakeDamage(baseDamage, false);
             }
@@ -356,7 +356,7 @@ namespace GoblinRevenge.Enemies
             EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private void CancelCurrentAction()

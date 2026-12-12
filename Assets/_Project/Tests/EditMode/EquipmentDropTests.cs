@@ -234,6 +234,31 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(2, popupMessages.Count);
         }
 
+        [Test]
+        public void EquipmentPickup_TryDrop_SkipsAlreadyOwnedEquipmentInSameRun()
+        {
+            EquipmentDataSO helmet = CreateEquipment(EquipmentSlot.Helmet, "Mũ", "+50 Max HP", maxHp: 50);
+            EnemyDataSO soldierData = ScriptableObject.CreateInstance<EnemyDataSO>();
+            soldierData.DisplayName = "Soldier";
+            soldierData.DropEquipment = helmet;
+            soldierData.DropChance = 1.1f;
+            createdObjects.Add(soldierData);
+
+            var pickupTemplate = new GameObject("PickupTemplate");
+            pickupTemplate.AddComponent<CircleCollider2D>().isTrigger = true;
+            pickupTemplate.AddComponent<EquipmentPickup>();
+            createdObjects.Add(pickupTemplate);
+
+            EquipmentPickup firstDrop = EquipmentPickup.TryDrop(soldierData, pickupTemplate, Vector3.zero);
+            Assert.IsNotNull(firstDrop);
+            createdObjects.Add(firstDrop.gameObject);
+            Assert.AreEqual(helmet, firstDrop.EquipmentData);
+
+            BoardRunState.Inventory.Equip(helmet);
+            EquipmentPickup duplicateDrop = EquipmentPickup.TryDrop(soldierData, pickupTemplate, Vector3.zero);
+            Assert.IsNull(duplicateDrop, "Món trang bị đã mặc trong run không được phép rơi lại");
+        }
+
         private EquipmentDataSO CreateEquipment(
             EquipmentSlot slot,
             string displayName,

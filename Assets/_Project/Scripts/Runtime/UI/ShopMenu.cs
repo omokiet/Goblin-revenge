@@ -38,19 +38,18 @@ namespace GoblinRevenge.UI
         private float flashUntil;
 
         public bool IsOpen { get; private set; }
+        public RewardOffer CurrentOffer => offer;
+        public int CurrentRerollCost => nextRerollFree ? 0 : rerollCost;
+        public int ItemPrice => price;
+
+        public bool IsSlotSold(int index)
+        {
+            return index >= 0 && index < sold.Length && sold[index];
+        }
 
         public IEnumerator ShowAndWait(BoardTileDataSO tile, string headerNote = null)
         {
-            int itemCount = tile != null && tile.ShopItemCount > 0 ? tile.ShopItemCount : 6;
-            stoneSlots = Mathf.Clamp(itemCount / 2, 0, 3);
-            cardSlots = Mathf.Clamp(itemCount - stoneSlots, 0, 3);
-            price = tile != null && tile.ShopItemPrice > 0 ? tile.ShopItemPrice : 15;
-            rerollCost = tile != null ? tile.RerollCost : 2;
-            nextRerollFree = tile == null || tile.FirstRerollFree;
-            note = headerNote;
-            flash = null;
-
-            RollStock();
+            ConfigureStock(tile, headerNote);
             if (offer == null || offer.IsEmpty)
             {
                 Debug.LogWarning("[ShopMenu] Bể hàng trống (chưa gán RewardPoolSO?) → bỏ qua Shop.");
@@ -77,22 +76,36 @@ namespace GoblinRevenge.UI
             offer = null;
         }
 
+        /// <summary>Khởi tạo cấu hình Shop và quay bể hàng ban đầu theo ô bàn cờ (dùng chung cho runtime và Unit Test).</summary>
+        public void ConfigureStock(BoardTileDataSO tile, string headerNote = null, RewardPoolSO poolOverride = null)
+        {
+            int itemCount = tile != null && tile.ShopItemCount > 0 ? tile.ShopItemCount : 6;
+            stoneSlots = Mathf.Clamp(itemCount / 2, 0, 3);
+            cardSlots = Mathf.Clamp(itemCount - stoneSlots, 0, 3);
+            price = tile != null && tile.ShopItemPrice > 0 ? tile.ShopItemPrice : 15;
+            rerollCost = tile != null ? tile.RerollCost : 2;
+            nextRerollFree = tile == null || tile.FirstRerollFree;
+            note = headerNote;
+            flash = null;
+            RollStock(poolOverride);
+        }
+
         public void Close()
         {
             done = true;
         }
 
-        private void RollStock()
+        private void RollStock(RewardPoolSO poolOverride = null)
         {
-            RewardPoolSO pool = GameUi.Instance != null ? GameUi.Instance.RewardPool : null;
+            RewardPoolSO pool = poolOverride != null
+                ? poolOverride
+                : (GameUi.Instance != null ? GameUi.Instance.RewardPool : null);
             offer = RewardRoller.Roll(pool, BoardRunState.Inventory, Rng, stoneSlots, cardSlots);
             sold = new bool[offer.Count];
             selected = -1;
         }
 
-        private int CurrentRerollCost => nextRerollFree ? 0 : rerollCost;
-
-        private bool CanBuy(int index, out string reason)
+        public bool CanBuy(int index, out string reason)
         {
             reason = null;
             if (offer == null || index < 0 || index >= offer.Count)
@@ -124,51 +137,63 @@ namespace GoblinRevenge.UI
 
         private void Buy()
         {
-            if (!CanBuy(selected, out string reason))
+            TryBuy(selected);
+        }
+
+        public bool TryBuy(int index)
+        {
+            if (!CanBuy(index, out string reason))
             {
                 ShowFlash(reason);
                 Sfx.Play(SfxId.UiDeny);
-                return;
+                return false;
             }
 
             if (!BoardRunState.SpendGold(price))
             {
-                return;
+                return false;
             }
 
             RunInventory inventory = BoardRunState.Inventory;
-            if (selected < offer.Stones.Count)
+            if (index < offer.Stones.Count)
             {
-                StoneDataSO stone = offer.Stones[selected];
+                StoneDataSO stone = offer.Stones[index];
                 int level = inventory.AddStone(stone);
                 ShowFlash($"Đã mua {stone.DisplayName} (Lv{level})");
             }
             else
             {
-                CardDataSO card = offer.Cards[selected - offer.Stones.Count];
+                CardDataSO card = offer.Cards[index - offer.Stones.Count];
                 inventory.AddCard(card);
                 ShowFlash($"Đã mua Card {card.DisplayName}");
             }
 
-            sold[selected] = true;
+            sold[index] = true;
             Sfx.Play(SfxId.ShopBuy);
             selected = -1;
+            return true;
         }
 
         private void Reroll()
+        {
+            TryReroll();
+        }
+
+        public bool TryReroll(RewardPoolSO poolOverride = null)
         {
             int cost = CurrentRerollCost;
             if (cost > 0 && !BoardRunState.SpendGold(cost))
             {
                 ShowFlash($"Không đủ vàng để đổi hàng (cần {cost})");
                 Sfx.Play(SfxId.UiDeny);
-                return;
+                return false;
             }
 
             nextRerollFree = false;
-            RollStock();
+            RollStock(poolOverride);
             Sfx.Play(SfxId.ShopReroll);
             ShowFlash(cost > 0 ? $"Đã đổi hàng (-{cost} vàng)" : "Đã đổi hàng (miễn phí)");
+            return true;
         }
 
         private void ShowFlash(string message)

@@ -330,7 +330,7 @@ namespace GoblinRevenge.Enemies
             }
 
             Vector2 delta = targetPlayer.position - transform.position;
-            if (IsInMeleeRange(delta))
+            if (CombatGeometry.IsTargetInFront(delta, facingDirection) && IsInMeleeRange(delta))
             {
                 playerDamageable?.TakeDamage(meleeDamage, isHeavyAttack: false);
             }
@@ -347,7 +347,7 @@ namespace GoblinRevenge.Enemies
             EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private void CancelCurrentAction()
@@ -405,6 +405,7 @@ namespace GoblinRevenge.Enemies
             meleeDamage = enemyData.MeleeFallbackDamage > 0 ? enemyData.MeleeFallbackDamage : enemyData.BaseDamage;
             interruptedByHeavy = enemyData.BasicAttackInterruptedByHeavy;
             rapidFireBoltDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 11f;
+            rapidFireCooldown = enemyData.SpecialCooldown > 0f ? enemyData.SpecialCooldown : 5.5f;
             rapidFireMinShots = enemyData.SpecialMinCount > 0 ? enemyData.SpecialMinCount : 4;
             rapidFireMaxShots = enemyData.SpecialMaxCount >= rapidFireMinShots ? enemyData.SpecialMaxCount : 5;
         }

@@ -81,6 +81,17 @@ namespace GoblinRevenge.Enemies
             return Mathf.Abs(currentPlayerY - leapStartY) >= Mathf.Max(0f, thresholdY);
         }
 
+        /// <summary>Kiểm tra Jester có tự nổ sau khi hết nhảy (khi bị né bằng Dash I-frame hoặc né theo trục Y).</summary>
+        public static bool ShouldSelfDestructAfterLeap(
+            bool selfDestructOnEvade,
+            bool evadedByDash,
+            float leapStartY,
+            float currentPlayerY,
+            float thresholdY)
+        {
+            return selfDestructOnEvade && (evadedByDash || DidPlayerEvadeOnY(leapStartY, currentPlayerY, thresholdY));
+        }
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -199,6 +210,7 @@ namespace GoblinRevenge.Enemies
 
             float elapsed = 0f;
             float leapSpeed = speedX * leapSpeedMultiplier;
+            bool evadedByDash = false;
 
             while (elapsed < leapDuration)
             {
@@ -209,17 +221,22 @@ namespace GoblinRevenge.Enemies
 
                 Vector2 delta = targetPlayer.position - transform.position;
                 bool playerDashing = playerController != null && playerController.IsInvulnerable;
-                if (!playerDashing && Mathf.Abs(delta.x) <= latchRangeX && Mathf.Abs(delta.y) <= latchRangeY)
+                if (Mathf.Abs(delta.x) <= latchRangeX && Mathf.Abs(delta.y) <= latchRangeY)
                 {
-                    stateCoroutine = StartCoroutine(PerformLatch());
-                    yield break;
+                    if (!playerDashing)
+                    {
+                        stateCoroutine = StartCoroutine(PerformLatch());
+                        yield break;
+                    }
+
+                    evadedByDash = true;
                 }
 
                 yield return new WaitForFixedUpdate();
             }
 
-            if (selfDestructOnEvade && targetPlayer != null &&
-                DidPlayerEvadeOnY(leapStartY, targetPlayer.position.y, evadeThresholdY))
+            if (targetPlayer != null &&
+                ShouldSelfDestructAfterLeap(selfDestructOnEvade, evadedByDash, leapStartY, targetPlayer.position.y, evadeThresholdY))
             {
                 stateCoroutine = StartCoroutine(PerformFallAndExplode());
                 yield break;
@@ -278,7 +295,7 @@ namespace GoblinRevenge.Enemies
 
             yield return new WaitForSeconds(fleeDuration);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private IEnumerator PerformFallAndExplode()
@@ -303,7 +320,7 @@ namespace GoblinRevenge.Enemies
             float explodeTime = explosionAnim != null ? explosionAnim.length : 0.4f;
             if (explodeTime > 0f) yield return new WaitForSeconds(explodeTime);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private void Die()
@@ -313,7 +330,7 @@ namespace GoblinRevenge.Enemies
             state = JesterState.Dead;
             StopActiveStateCoroutine();
             if (rb != null) rb.linearVelocity = Vector2.zero;
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private void StopActiveStateCoroutine()

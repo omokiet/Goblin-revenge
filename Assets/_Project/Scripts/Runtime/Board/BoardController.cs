@@ -504,9 +504,9 @@ namespace GoblinRevenge.Board
 
         // ---------------------------------------------------------------- Phòng sự kiện
 
-        private IEnumerator RunEventRoom(Action<string> report)
+        /// <summary>Danh sách sự kiện chưa xuất hiện trong run hiện tại.</summary>
+        public static List<string> GetAvailableEventIds()
         {
-            GameUi ui = GameUi.Instance;
             var available = new List<string>();
             for (int i = 0; i < EventIds.Length; i++)
             {
@@ -515,6 +515,14 @@ namespace GoblinRevenge.Board
                     available.Add(EventIds[i]);
                 }
             }
+
+            return available;
+        }
+
+        private IEnumerator RunEventRoom(Action<string> report)
+        {
+            GameUi ui = GameUi.Instance;
+            List<string> available = GetAvailableEventIds();
 
             if (available.Count == 0 || ui == null || ui.Confirm == null)
             {
