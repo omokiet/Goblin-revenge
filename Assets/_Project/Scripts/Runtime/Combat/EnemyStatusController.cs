@@ -10,6 +10,11 @@ namespace GoblinRevenge.Combat
     /// </summary>
     public class EnemyStatusController : MonoBehaviour
     {
+        /// <summary>Tầm nảy tối đa của Stone Điện (world unit) – chỉ nảy sang quái ở gần.</summary>
+        public const float LightningChainRange = 4f;
+
+        private static readonly Collider2D[] ChainHits = new Collider2D[32];
+
         private class PoisonStack
         {
             public float RemainingDuration;
@@ -199,19 +204,18 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
-            MonoBehaviour[] allBehaviours = FindObjectsByType<MonoBehaviour>();
+            // Chỉ tìm quanh quái vừa trúng đòn (collider đang bật trong tầm), không quét cả scene.
             var candidates = new List<(MonoBehaviour mb, IStatusTarget target, float sqrDist)>();
+            var seen = new HashSet<MonoBehaviour>();
             Vector3 origin = transform.position;
+            int hitCount = Physics2D.OverlapCircle(origin, LightningChainRange, ContactFilter2D.noFilter, ChainHits);
 
-            for (int i = 0; i < allBehaviours.Length; i++)
+            for (int i = 0; i < hitCount; i++)
             {
-                MonoBehaviour mb = allBehaviours[i];
-                if (mb == null || mb.gameObject == gameObject)
-                {
-                    continue;
-                }
-
-                if (!(mb is IStatusTarget otherTarget))
+                Collider2D col = ChainHits[i];
+                ChainHits[i] = null;
+                IStatusTarget otherTarget = col != null ? col.GetComponentInParent<IStatusTarget>() : null;
+                if (!(otherTarget is MonoBehaviour mb) || mb.gameObject == gameObject || !seen.Add(mb))
                 {
                     continue;
                 }
@@ -222,6 +226,11 @@ namespace GoblinRevenge.Combat
                 }
 
                 float sqrDist = (mb.transform.position - origin).sqrMagnitude;
+                if (sqrDist > LightningChainRange * LightningChainRange)
+                {
+                    continue;
+                }
+
                 candidates.Add((mb, otherTarget, sqrDist));
             }
 

@@ -36,18 +36,6 @@ namespace GoblinRevenge.Data
         [Min(0f)] public float HeavyLungeDistance = 0.28f;
         [Min(0f)] public float AttackLungeDuration = 0.08f;
 
-        public float CalculateDamageTaken(float rawDamage)
-        {
-            if (rawDamage <= 0f)
-            {
-                return 0f;
-            }
-
-            float k = Mathf.Max(0.01f, DefenseConstantK);
-            float def = Mathf.Max(0f, Defense);
-            return rawDamage * (k / (k + def));
-        }
-
         private void OnValidate()
         {
             MaxHp = Mathf.Max(1f, MaxHp);

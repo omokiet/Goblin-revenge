@@ -127,6 +127,33 @@ namespace GoblinRevenge.Combat
         }
 
         /// <summary>Tự động thu thập mọi trang bị còn rơi trên sàn trước khi rời phòng chiến đấu.</summary>
+        /// <summary>
+        /// Quái chết: tung tỉ lệ rơi theo EnemyDataSO rồi tạo pickup. Món rơi luôn là enemyData.DropEquipment
+        /// (ghi đè dữ liệu gắn sẵn trong prefab) để chỉ có 1 nguồn quyết định món đồ.
+        /// </summary>
+        public static EquipmentPickup TryDrop(EnemyDataSO enemyData, GameObject pickupPrefab, Vector3 position)
+        {
+            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f || pickupPrefab == null)
+            {
+                return null;
+            }
+
+            if (Random.value >= enemyData.DropChance)
+            {
+                return null;
+            }
+
+            GameObject instance = Instantiate(pickupPrefab, position, Quaternion.identity);
+            EquipmentPickup pickup = instance.GetComponent<EquipmentPickup>();
+            if (pickup != null)
+            {
+                pickup.Configure(enemyData.DropEquipment);
+            }
+
+            Debug.Log($"[EquipmentPickup] {enemyData.DisplayName} rơi trang bị: {enemyData.DropEquipment.DisplayName}");
+            return pickup;
+        }
+
         public static int CollectAllInScene(PlayerController player)
         {
             EquipmentPickup[] pickups = FindObjectsByType<EquipmentPickup>();

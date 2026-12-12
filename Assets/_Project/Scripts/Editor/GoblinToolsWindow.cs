@@ -49,7 +49,7 @@ namespace GoblinRevenge.Editor
                 new Tool("Draconic Knight", MenuRoot + "Enemies/Build Draconic Knight Prefabs",
                     "Dựng prefab Draconic Knight + cầu lửa, gắn vào SO quái.", false),
                 new Tool("Boss King", MenuRoot + "Enemies/Build Boss King Prefab",
-                    "Dựng PF_BossKing, gắn vào SO_Enemy_King.", false),
+                    "Cắt sprite King (Phase 1/2 + FX), tạo clip/Animator King, dựng PF_BossKing, gắn vào SO_Enemy_King.", false),
                 new Tool("Trang bị rơi đồ", MenuRoot + "Items/Build Equipment Pickup Prefabs",
                     "Dựng prefab Mũ/Giáp/Găng và gắn rơi 15% vào Soldier/Tank/Archer.", false),
                 new Tool("Wave Spawner trong phòng", MenuRoot + "Rooms/Setup Wave Spawner in Rooms",
@@ -103,6 +103,8 @@ namespace GoblinRevenge.Editor
                 "Các tool chạy theo thứ tự từ trên xuống. Mục GHI ĐÈ có thể xóa chỉnh sửa tay trong scene / chỉ số SO, " +
                 "nên mặc định không được tick. Nên commit Git trước khi chạy.", MessageType.Info);
 
+            DrawQuickTests();
+
             scroll = EditorGUILayout.BeginScrollView(scroll);
             for (int i = 0; i < tools.Count; i++)
             {
@@ -155,6 +157,36 @@ namespace GoblinRevenge.Editor
                 {
                     RunTools(tools, askConfirm: true);
                     Repaint();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Test nhanh: tách riêng khỏi danh sách tool ở dưới, nên "Run All Tools" và "CHẠY TOOL ĐÃ CHỌN"
+        /// không bao giờ kích hoạt (các nút này mở scene phòng và vào Play Mode).
+        /// </summary>
+        private static void DrawQuickTests()
+        {
+            EditorGUILayout.Space(2f);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField("Test nhanh (vào Play Mode – không nằm trong Run All)", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField(
+                    "Mở Room01 và vào thẳng trận Boss King, kèm bảng test trong game (F1 bất tử, F2 dừng AI, F3 Phase 2, " +
+                    "F4–F8 ép đòn, F9 hồi máu, F10 hạ Boss, F11 đánh lại, F12 ẩn bảng). Thoát Play sẽ mở lại scene đang làm.",
+                    EditorStyles.wordWrappedMiniLabel);
+                using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("Test phòng Boss", GUILayout.Height(28f)))
+                    {
+                        EditorApplication.delayCall += () => BossRoomTestLauncher.Launch(startPhase2: false);
+                    }
+
+                    if (GUILayout.Button("Test Boss – vào thẳng Phase 2", GUILayout.Height(28f)))
+                    {
+                        EditorApplication.delayCall += () => BossRoomTestLauncher.Launch(startPhase2: true);
+                    }
                 }
             }
         }

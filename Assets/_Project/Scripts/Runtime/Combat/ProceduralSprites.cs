@@ -11,14 +11,6 @@ namespace GoblinRevenge.Combat
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
-        /// <summary>Hình tròn mềm (tâm đặc, mép mờ dần) – dùng cho hào quang, bóng đổ.</summary>
-        public static Sprite SoftCircle => GetOrCreate("soft_circle", () => Build(128, 128, new Vector2(0.5f, 0.5f), 128f, (u, v) =>
-        {
-            float d = Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)) * 2f;
-            float a = Mathf.Clamp01(1f - d);
-            return new Color(1f, 1f, 1f, a * a);
-        }));
-
         /// <summary>Vòng tròn viền dày (cảnh báo vùng đánh) – 1 world unit đường kính ở scale 1.</summary>
         public static Sprite Ring => GetOrCreate("ring", () => Build(128, 128, new Vector2(0.5f, 0.5f), 128f, (u, v) =>
         {
@@ -53,31 +45,6 @@ namespace GoblinRevenge.Combat
             float sideFade = Mathf.Clamp01(Mathf.Min(u, 1f - u) * 6f);
             c.a = Mathf.Clamp01((1f - k * k) * 1.2f) * sideFade;
             return c;
-        }));
-
-        /// <summary>Vương miện vàng gai nhọn, pivot chân giữa. Rộng ~0.8 unit.</summary>
-        public static Sprite Crown => GetOrCreate("crown", () => Build(64, 40, new Vector2(0.5f, 0f), 80f, (u, v) =>
-        {
-            Color gold = new Color(1f, 0.8f, 0.25f, 1f);
-            Color dark = new Color(0.55f, 0.36f, 0.05f, 1f);
-            float bandTop = 0.38f;
-            if (v <= bandTop)
-            {
-                bool gem = Mathf.Abs(u - 0.5f) < 0.07f && v > 0.1f && v < 0.3f;
-                Color band = v < 0.08f ? dark : gold;
-                return gem ? new Color(0.85f, 0.1f, 0.15f, 1f) : band;
-            }
-
-            // 5 gai nhọn.
-            float spikes = 5f;
-            float local = (u * spikes) % 1f;
-            float spikeHeight = bandTop + (1f - bandTop) * (1f - Mathf.Abs(local - 0.5f) * 2f);
-            if (u < 0.04f || u > 0.96f || v > spikeHeight)
-            {
-                return new Color(0f, 0f, 0f, 0f);
-            }
-
-            return Color.Lerp(gold, dark, (v - bandTop) * 0.6f);
         }));
 
         private static Sprite GetOrCreate(string key, System.Func<Sprite> factory)

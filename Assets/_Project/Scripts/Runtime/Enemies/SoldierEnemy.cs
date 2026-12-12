@@ -15,7 +15,6 @@ namespace GoblinRevenge.Enemies
         public bool IsAlive => !isDead && currentHP > 0f;
         public float DefenseValue => defense;
 
-        public static event Action<EquipmentDataSO, Vector3> OnEquipmentDropped;
         public event Action<SoldierEnemy> OnDied;
 
         [Header("=== DỮ LIỆU SCRIPTABLE OBJECT ===")]
@@ -66,7 +65,6 @@ namespace GoblinRevenge.Enemies
         private float guardCooldown = 4f;
         private float guardBreakStunDuration = 2f;
 
-        private const float DefenseConstantK = 100f;
 
         private float facingDirection = 1f;
         private float slowMultiplier = 1f;
@@ -338,8 +336,7 @@ namespace GoblinRevenge.Enemies
 
         private void ApplyHpDamage(float rawDamage)
         {
-            float def = Mathf.Max(0f, defense);
-            float actualDamage = rawDamage * (DefenseConstantK / (DefenseConstantK + def));
+            float actualDamage = DamageCalculator.ApplyDefense(rawDamage, defense);
             currentHP = Mathf.Max(0f, currentHP - actualDamage);
 
             if (currentHP <= 0f)
@@ -356,31 +353,10 @@ namespace GoblinRevenge.Enemies
             CancelCurrentAction();
             rb.linearVelocity = Vector2.zero;
 
-            TryDropEquipment();
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
             Destroy(gameObject);
-        }
-
-        private void TryDropEquipment()
-        {
-            if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f)
-            {
-                return;
-            }
-
-            if (UnityEngine.Random.value >= enemyData.DropChance)
-            {
-                return;
-            }
-
-            if (equipmentPickupPrefab != null)
-            {
-                Instantiate(equipmentPickupPrefab, transform.position, Quaternion.identity);
-            }
-
-            OnEquipmentDropped?.Invoke(enemyData.DropEquipment, transform.position);
-            Debug.Log($"[SoldierEnemy] Rơi trang bị: {enemyData.DropEquipment.DisplayName}", this);
         }
 
         private void CancelCurrentAction()

@@ -111,7 +111,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_soldier";
                 so.DisplayName = "Soldier";
                 so.Type = EnemyType.Soldier;
-                so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Soldier/soldier_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
                 so.MaxHp = 75;
@@ -131,7 +130,6 @@ namespace GoblinRevenge.Editor
                 so.TickDamagePerSecond = 0;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
-                so.PhaseCount = 1;
                 so.DropEquipment = helmet;
                 so.DropChance = 0.15f;
             });
@@ -141,7 +139,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_archer";
                 so.DisplayName = "Archer";
                 so.Type = EnemyType.Archer;
-                so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Archer/archer_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Archer.prefab");
                 so.MaxHp = 55;
@@ -161,7 +158,6 @@ namespace GoblinRevenge.Editor
                 so.TickDamagePerSecond = 0;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
-                so.PhaseCount = 1;
                 so.DropEquipment = gloves;
                 so.DropChance = 0.15f;
             });
@@ -171,7 +167,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_tank";
                 so.DisplayName = "Heavy Armored Soldier";
                 so.Type = EnemyType.Tank;
-                so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/HeavySoldier/heavy_soldier_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_HeavySoldier.prefab");
                 so.MaxHp = 180;
@@ -191,7 +186,6 @@ namespace GoblinRevenge.Editor
                 so.TickDamagePerSecond = 0;
                 so.ProtectsAllyArcher = true;
                 so.SelfDestructOnEvade = false;
-                so.PhaseCount = 1;
                 so.DropEquipment = armor;
                 so.DropChance = 0.15f;
             });
@@ -201,7 +195,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_jester";
                 so.DisplayName = "Jester";
                 so.Type = EnemyType.Jester;
-                so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Jester/jester_run.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Jester.prefab");
                 so.MaxHp = 35;
@@ -221,7 +214,6 @@ namespace GoblinRevenge.Editor
                 so.TickDamagePerSecond = 0;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = true;
-                so.PhaseCount = 1;
                 so.DropEquipment = null;
                 so.DropChance = 0f;
             });
@@ -231,7 +223,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_draconic_knight";
                 so.DisplayName = "Draconic Knight";
                 so.Type = EnemyType.DraconicKnight;
-                so.IsBoss = false;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/DraconicKnight/draconic_knight_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_DraconicKnight.prefab");
                 so.MaxHp = 260;
@@ -251,7 +242,6 @@ namespace GoblinRevenge.Editor
                 so.TickDamagePerSecond = 4;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
-                so.PhaseCount = 1;
                 so.DropEquipment = null;
                 so.DropChance = 0f;
             });
@@ -261,7 +251,6 @@ namespace GoblinRevenge.Editor
                 so.EnemyId = "enemy_king";
                 so.DisplayName = "King";
                 so.Type = EnemyType.King;
-                so.IsBoss = true;
                 so.Icon = null;
                 // Theo GDD mục 3.6 Boss (King): BaseDamage = Royal Cleave, Special = Flame Decree (+ Bỏng 4 HP/s trong 4s).
                 so.MaxHp = 700;
@@ -276,7 +265,6 @@ namespace GoblinRevenge.Editor
                 so.SpecialCooldown = 8f;
                 so.SpecialDuration = 4f;
                 so.TickDamagePerSecond = 4;
-                so.PhaseCount = 2;
                 so.DropEquipment = null;
                 so.DropChance = 0f;
             });
@@ -426,7 +414,6 @@ namespace GoblinRevenge.Editor
                 so.Group = group;
                 so.EffectType = effectType;
                 so.IsExtendedCard = isExtended;
-                so.RollsDiceAfterUse = group == CardGroup.BoardTransform;
                 so.MaxStepRange = maxStepRange;
                 so.TargetTileTypes = targetTileTypes ?? Array.Empty<BoardTileType>();
             });

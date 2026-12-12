@@ -2,7 +2,8 @@
   "name": "GoblinRevenge.Editor",
   "rootNamespace": "GoblinRevenge.Editor",
   "references": [
-    "GoblinRevenge.Runtime"
+    "GoblinRevenge.Runtime",
+    "Unity.2D.Sprite.Editor"
   ],
   "includePlatforms": [
     "Editor"

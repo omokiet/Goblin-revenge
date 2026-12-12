@@ -75,7 +75,7 @@ namespace GoblinRevenge.Rooms
         public float ChallengeTimeLimit { get; private set; }
         public WaveEncounterController Encounter => encounter;
         public bool IsEncounterCompleted => encounter != null && encounter.IsCompleted;
-        public bool UseDebugOverride => useDebugOverride;
+        public bool UseDebugOverride => useDebugOverride || RoomTestSession.BossTest;
 
         private void Awake()
         {
@@ -94,7 +94,9 @@ namespace GoblinRevenge.Rooms
         {
             bool fromBoard = BoardRunState.IsInRoom && BoardRunState.ActiveRoomTile != null;
             // Ignore scene debug overrides during board runs so leftover Inspector toggles cannot hijack Row 2-3 rooms.
-            bool allowDebug = useDebugOverride && !BoardRunState.IsInRoom;
+            // Test phòng Boss từ Editor (Goblin Revenge/Test) được ưu tiên hơn cài đặt debug trong scene.
+            bool allowDebug = (useDebugOverride || RoomTestSession.BossTest) && !BoardRunState.IsInRoom;
+            DebugRoomKind roomKind = RoomTestSession.BossTest ? DebugRoomKind.Boss : debugRoomKind;
 
             if (fromBoard)
             {
@@ -122,17 +124,17 @@ namespace GoblinRevenge.Rooms
                 return;
             }
 
-            if (debugRoomKind == DebugRoomKind.MonsterRoom)
+            if (roomKind == DebugRoomKind.MonsterRoom)
             {
                 StartMonsterEncounter(debugRow, debugVisitNumber);
             }
-            else if (debugRoomKind == DebugRoomKind.Boss)
+            else if (roomKind == DebugRoomKind.Boss)
             {
                 StartBossEncounter();
             }
             else
             {
-                ChallengeMode mode = debugRoomKind == DebugRoomKind.ChallengeTimer
+                ChallengeMode mode = roomKind == DebugRoomKind.ChallengeTimer
                     ? ChallengeMode.Timer
                     : ChallengeMode.NoDamage;
                 ConfigureChallengeEncounter(debugRow, mode, startSpawnLoop: true);
