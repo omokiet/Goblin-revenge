@@ -17,7 +17,6 @@ namespace GoblinRevenge.Editor
     ///   rồi xóa thư mục Resources nếu đã trống (không xóa file nào).
     /// Menu tay: Goblin Revenge/Audio/Refresh SFX Library.
     /// </summary>
-    [InitializeOnLoad]
     public static class SfxLibraryBuilder
     {
         public const string SfxFolder = "Assets/_Project/Audio/SFX";
@@ -31,11 +30,6 @@ namespace GoblinRevenge.Editor
         private const string ThemePath = "Assets/_Project/Data/UI/SO_UiTheme.asset";
 
         private static bool rebuildQueued;
-
-        static SfxLibraryBuilder()
-        {
-            QueueRebuild();
-        }
 
         [MenuItem("Goblin Revenge/Audio/Refresh SFX Library")]
         public static void RefreshFromMenu()

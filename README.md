@@ -167,31 +167,31 @@ Assets/
 
 - [x] Bàn cờ 31 ô, quân cờ, animation xúc xắc `d4` và di chuyển theo số bước
 - [x] Sinh map ngẫu nhiên theo 3 Row; cố định ô `1`, `11`, `21`, `31`; dừng tại ô góc `11`/`21` rồi đi tiếp
-- [ ] Nhân vật chính: di chuyển WASD, Light 4 đòn, Heavy 2 đòn, Dash, công thức DEF (`K = 100`) và Animator
-- [ ] Quái `Soldier` (chém kiếm, Guard CD `4s`, bị Heavy phá Guard stun `2s`) và phòng quái đầu tiên
-- [ ] Chuyển cảnh Bàn cờ ↔ Phòng, giữ nguyên HP, vàng, vật phẩm và xóa ô đã hoàn thành
+- [x] Nhân vật chính: di chuyển WASD, Light 4 đòn, Heavy 2 đòn, Dash, công thức DEF (`K = 100`) và Animator
+- [x] Quái `Soldier` (chém kiếm, Guard CD `4s`, bị Heavy phá Guard stun `2s`) và phòng quái đầu tiên
+- [x] Chuyển cảnh Bàn cờ ↔ Phòng, giữ nguyên HP, vàng, vật phẩm và xóa ô đã hoàn thành
 
 ### Nội dung chính (`Must` & `Should`)
 
 - [x] Menu thưởng `1/6` (3 Stone + 3 Card)
 - [x] Quái `Archer` (nỏ tầm xa, dao áp sát, Rapid Fire) và `Jester` (lao tới ôm bom, bị Counter rơi bom + stun `2s` + bỏ chạy, Evade trục Y tự nổ)
-- [ ] Quái `Tank` (chùy, che trước `Archer`, hất khiên, Charge CD `15s`) và `Draconic Knight` (bổ rìu Unblockable, Fireball CD `8s`)
-- [ ] Wave Spawner theo Row & lần vào (giãn cách `0.35s–0.5s`, giới hạn `7–9` quái sống đồng thời)
+- [x] Quái `Tank` (chùy, che trước `Archer`, hất khiên, Charge CD `15s`) và `Draconic Knight` (bổ rìu Unblockable, Fireball CD `8s`)
+- [x] Wave Spawner theo Row & lần vào (giãn cách `0.35s–0.5s`, giới hạn `7–9` quái sống đồng thời)
 - [x] Đủ 4 Stone (`Lửa`, `Băng`, `Độc`, `Điện`) × `Lv3`, hoạt động độc lập và nâng cấp khi nhặt trùng
-- [ ] 6 Card cơ bản (3 Card đáp vào ô + `Xáo trộn`, `Đổi hình dạng`, `Dọn đường`; giới hạn `1 Card/lượt`)
-- [ ] Ô `Heal + Shop` (`+20%` Max HP, 6 món `15` vàng, reroll miễn phí lần đầu rồi `2` vàng) và các ô nhỏ (`+Vàng`, `-HP` giữ tối thiểu `1`, `+Stone/Card`, `-Stone/Card`)
-- [ ] Phòng thử thách: `No damage` và `Timer` (thắng nhận `30` vàng + chọn `1/6`)
-- [ ] Trang bị rơi `15%` (`Mũ` +50 Max HP, `Giáp` +20 DEF, `Găng` +7 ATK)
-- [ ] Boss `King` tại Ô 31 (bản tối giản `1–2` pha)
+- [x] 6 Card cơ bản (3 Card đáp vào ô + `Xáo trộn`, `Đổi hình dạng`, `Dọn đường`; giới hạn `1 Card/lượt`)
+- [x] Ô `Heal + Shop` (`+20%` Max HP, 6 món `15` vàng, reroll miễn phí lần đầu rồi `2` vàng) và các ô nhỏ (`+Vàng`, `-HP` giữ tối thiểu `1`, `+Stone/Card`, `-Stone/Card`)
+- [x] Phòng thử thách: `No damage` và `Timer` (thắng nhận `30` vàng + chọn `1/6`)
+- [x] Trang bị rơi `15%` (`Mũ` +50 Max HP, `Giáp` +20 DEF, `Găng` +7 ATK)
+- [x] Boss `King` tại Ô 31 (đủ 2 pha)
 
 ### Feature Freeze & Tích hợp
 
-- [x] Phòng sự kiện (2 event đổi máu ↔ Card/Stone, cho phép từ chối)
-- [ ] Ghép toàn bộ hệ thống chơi thông suốt 1 run từ Ô 1 đến Ô 31 (**Feature Freeze**, ngừng thêm tính năng mới)
+- [x] Phòng sự kiện (2 event đổi máu ↔ Card/Stone, cho phép từ chối; gặp lại sau khi hết thành phòng trống)
+- [x] Ghép toàn bộ hệ thống chơi thông suốt 1 run từ Ô 1 đến Ô 31 (**Feature Freeze**, ngừng thêm tính năng mới)
 
 ### UI, Audio/VFX & Cân bằng
 
-- [ ] Hoàn thiện HUD (thanh máu, vàng, kho Stone/Card/Trang bị), hiệu ứng trúng đòn VFX và âm thanh chính
+- [x] Hoàn thiện HUD (thanh máu, vàng, kho Stone/Card/Trang bị), hiệu ứng trúng đòn VFX và âm thanh chính (SFX + nhạc nền Main Menu / Board / Combat)
 - [ ] Cân bằng chỉ số qua mô phỏng/playtest (mục tiêu `~11` lượt/run, `~3.5` phòng quái, `10–15` phút/run)
 - [ ] _(Tùy chọn - Could)_ Dev/Test mode, Quiz, Event Buff/Debuff
 

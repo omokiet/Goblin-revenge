@@ -14,7 +14,6 @@ namespace GoblinRevenge.Editor
     /// Soldier (Mũ 15%), Tank / HeavySoldier (Giáp 15%), Archer (Găng tay 15%).
     /// Lệnh menu: Goblin Revenge/Items/Build Equipment Pickup Prefabs.
     /// </summary>
-    [InitializeOnLoad]
     public static class EquipmentPickupPrefabBuilder
     {
         private const string PrefabDir = "Assets/_Project/Prefabs/Items";
@@ -35,30 +34,6 @@ namespace GoblinRevenge.Editor
 
         private const string SortingLayerCharacters = "Characters";
         private const float TargetPickupWorldSize = 0.85f;
-
-        static EquipmentPickupPrefabBuilder()
-        {
-            EditorApplication.delayCall += BuildIfMissing;
-        }
-
-        private static void BuildIfMissing()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-            {
-                return;
-            }
-
-            bool allPrefabsExist = File.Exists(HelmetPrefabPath)
-                && File.Exists(ArmorPrefabPath)
-                && File.Exists(GlovesPrefabPath);
-
-            if (allPrefabsExist && AreAllEnemyPrefabsWired())
-            {
-                return;
-            }
-
-            BuildPrefabsInternal(selectCreated: false);
-        }
 
         [MenuItem("Goblin Revenge/Items/Build Equipment Pickup Prefabs")]
         public static void BuildPrefabs()
@@ -189,32 +164,6 @@ namespace GoblinRevenge.Editor
             {
                 PrefabUtility.UnloadPrefabContents(contents);
             }
-        }
-
-        private static bool AreAllEnemyPrefabsWired()
-        {
-            return IsEnemyPrefabWired<SoldierEnemy>(SoldierPrefabPath)
-                && IsEnemyPrefabWired<HeavySoldierEnemy>(TankPrefabPath)
-                && IsEnemyPrefabWired<ArcherEnemy>(ArcherPrefabPath);
-        }
-
-        private static bool IsEnemyPrefabWired<TEnemy>(string enemyPrefabPath) where TEnemy : Component
-        {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(enemyPrefabPath);
-            if (prefab == null)
-            {
-                return true;
-            }
-
-            TEnemy enemy = prefab.GetComponent<TEnemy>();
-            if (enemy == null)
-            {
-                return true;
-            }
-
-            var serialized = new SerializedObject(enemy);
-            SerializedProperty prop = serialized.FindProperty("equipmentPickupPrefab");
-            return prop != null && prop.objectReferenceValue != null;
         }
 
         private static Material ResolveSpriteMaterial()
