@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using GoblinRevenge.Board;
 using GoblinRevenge.Combat;
+using GoblinRevenge.Core;
 using GoblinRevenge.Data;
 using GoblinRevenge.Enemies;
 using GoblinRevenge.Rooms;
@@ -90,6 +92,17 @@ namespace GoblinRevenge.UI
             var go = new GameObject("CombatHud");
             go.AddComponent<CombatHud>();
             go.AddComponent<PauseMenu>();
+        }
+
+        private void Start()
+        {
+            if (FindAnyObjectByType<BoardController>() != null)
+            {
+                return;
+            }
+
+            ImGuiKit.ResolveTheme();
+            Music.PlayCombat();
         }
 
         private void OnEnable()

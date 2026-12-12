@@ -63,6 +63,12 @@ namespace GoblinRevenge.Rooms
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            // Không spawn RoomController khi đang quay về scene Bàn cờ (BoardController.Start mới reset IsInRoom).
+            if (FindAnyObjectByType<BoardController>() != null)
+            {
+                return;
+            }
+
             if (!BoardRunState.IsInRoom)
             {
                 WaveSpawner debugSpawner = FindAnyObjectByType<WaveSpawner>();
@@ -81,6 +87,21 @@ namespace GoblinRevenge.Rooms
 
         private void Start()
         {
+            if (FindAnyObjectByType<BoardController>() != null)
+            {
+                return;
+            }
+
+            ImGuiKit.ResolveTheme();
+            BoardTileDataSO activeTile = BoardRunState.ActiveRoomTile;
+            if (activeTile == null
+                || activeTile.Type == BoardTileType.MonsterRoom
+                || activeTile.Type == BoardTileType.ChallengeRoom
+                || activeTile.Type == BoardTileType.Boss)
+            {
+                Music.PlayCombat();
+            }
+
             player = FindAnyObjectByType<PlayerController>();
             waveSpawner = FindAnyObjectByType<WaveSpawner>();
             if (waveSpawner != null && waveSpawner.IsHandlingRoom)

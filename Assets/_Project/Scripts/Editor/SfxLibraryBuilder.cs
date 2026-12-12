@@ -21,6 +21,10 @@ namespace GoblinRevenge.Editor
     public static class SfxLibraryBuilder
     {
         public const string SfxFolder = "Assets/_Project/Audio/SFX";
+        public const string MusicFolder = "Assets/_Project/Audio/Music";
+        private const string MainMenuThemePath = MusicFolder + "/MainMenuTheme.mp3";
+        private const string BoardThemePath = MusicFolder + "/BoardTheme.mp3";
+        private const string CombatThemePath = MusicFolder + "/CombatTheme.mp3";
         private const string LegacyResourcesFolder = "Assets/_Project/Resources";
         private const string LegacySfxFolder = LegacyResourcesFolder + "/SFX";
         private const string LibraryPath = "Assets/_Project/Data/Audio/SO_SfxLibrary.asset";
@@ -99,11 +103,18 @@ namespace GoblinRevenge.Editor
                 }
 
                 UiThemeSO theme = AssetDatabase.LoadAssetAtPath<UiThemeSO>(ThemePath);
-                if (theme != null && theme.SfxLibrary != library)
+                if (theme != null)
                 {
-                    theme.SfxLibrary = library;
-                    EditorUtility.SetDirty(theme);
-                    changed = true;
+                    if (theme.SfxLibrary != library)
+                    {
+                        theme.SfxLibrary = library;
+                        EditorUtility.SetDirty(theme);
+                        changed = true;
+                    }
+
+                    changed |= SyncThemeClip(theme, MainMenuThemePath, ref theme.MainMenuMusic);
+                    changed |= SyncThemeClip(theme, BoardThemePath, ref theme.BoardMusic);
+                    changed |= SyncThemeClip(theme, CombatThemePath, ref theme.CombatMusic);
                 }
 
                 if (changed)
@@ -121,6 +132,19 @@ namespace GoblinRevenge.Editor
             {
                 Debug.LogError($"[SfxLibraryBuilder] Lỗi khi cập nhật SFX: {e.Message}\n{e}");
             }
+        }
+
+        private static bool SyncThemeClip(UiThemeSO theme, string assetPath, ref AudioClip targetField)
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
+            if (clip == null || targetField == clip)
+            {
+                return false;
+            }
+
+            targetField = clip;
+            EditorUtility.SetDirty(theme);
+            return true;
         }
 
         /// <summary>
@@ -215,6 +239,7 @@ namespace GoblinRevenge.Editor
             for (int i = 0; i < paths.Length; i++)
             {
                 if (paths[i].StartsWith(SfxLibraryBuilder.SfxFolder + "/", StringComparison.Ordinal)
+                    || paths[i].StartsWith(SfxLibraryBuilder.MusicFolder + "/", StringComparison.Ordinal)
                     || paths[i].StartsWith("Assets/_Project/Resources/SFX", StringComparison.Ordinal))
                 {
                     return true;

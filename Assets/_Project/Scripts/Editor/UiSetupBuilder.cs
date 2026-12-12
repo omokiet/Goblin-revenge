@@ -240,6 +240,7 @@ namespace GoblinRevenge.Editor
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
+            camGo.AddComponent<AudioListener>();
             camGo.transform.position = new Vector3(0f, 0f, -10f);
 
             var menuGo = new GameObject("StartMenu");

@@ -55,6 +55,12 @@ namespace GoblinRevenge.UI
         [Header("Âm thanh")]
         [Tooltip("Thư viện SFX (tự tạo bằng menu Goblin Revenge/Audio/Refresh SFX Library).")]
         public GoblinRevenge.Data.SfxLibrarySO SfxLibrary;
+        [Tooltip("Nhạc nền khi ở màn hình chính (Assets/_Project/Audio/Music/MainMenuTheme.mp3).")]
+        public AudioClip MainMenuMusic;
+        [Tooltip("Nhạc nền khi ở Bàn cờ (Assets/_Project/Audio/Music/BoardTheme.mp3).")]
+        public AudioClip BoardMusic;
+        [Tooltip("Nhạc nền khi vào phòng Quái, Thử thách và Boss (Assets/_Project/Audio/Music/CombatTheme.mp3).")]
+        public AudioClip CombatMusic;
 
         public Texture2D GetEquipSlotIcon(int index)
         {
