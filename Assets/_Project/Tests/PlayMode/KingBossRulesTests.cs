@@ -61,14 +61,14 @@ namespace GoblinRevenge.Tests.PlayMode
         {
             yield return new WaitForSeconds(IntroWait);
             Assert.AreEqual(1, boss.Phase);
-            Assert.AreEqual(700f, boss.MaxHp, 0.001f, "Chỉ số mặc định theo GDD khi chưa gán EnemyDataSO.");
+            Assert.AreEqual(950f, boss.MaxHp, 0.001f, "Chỉ số mặc định theo cấu hình cân bằng khi chưa gán EnemyDataSO.");
 
-            // DEF 40: 400 * 100/140 ≈ 285.7 → còn ≈ 414 HP (> 350) → vẫn Phase 1.
-            boss.TakeDamage(400f, isHeavyAttack: true);
+            // DEF 50: 500 * 100/150 ≈ 333.3 → còn ≈ 616.7 HP (> 475) → vẫn Phase 1.
+            boss.TakeDamage(500f, isHeavyAttack: true);
             Assert.AreEqual(1, boss.Phase);
 
-            // Thêm ≈ 142.9 → còn ≈ 271 HP (≤ 350) → Phase 2, bất tử trong lúc gầm chuyển phase.
-            boss.TakeDamage(200f, isHeavyAttack: true);
+            // Thêm 200 → còn ≈ 416.7 HP (≤ 475) → Phase 2, bất tử trong lúc gầm chuyển phase.
+            boss.TakeDamage(300f, isHeavyAttack: true);
             Assert.AreEqual(2, boss.Phase);
             Assert.IsTrue(boss.IsInvulnerable);
             Assert.IsTrue(boss.IsAlive);

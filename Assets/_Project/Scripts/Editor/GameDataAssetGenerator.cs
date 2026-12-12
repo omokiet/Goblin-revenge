@@ -29,7 +29,7 @@ namespace GoblinRevenge.Editor
                     so.BonusMaxHp = 50;
                     so.BonusDefense = 0;
                     so.BonusAttack = 0;
-                    so.DropRate = 0.15f;
+                    so.DropRate = 0.35f;
                 });
 
             EquipmentDataSO armor = UpsertAsset<EquipmentDataSO>(
@@ -44,7 +44,7 @@ namespace GoblinRevenge.Editor
                     so.BonusMaxHp = 0;
                     so.BonusDefense = 20;
                     so.BonusAttack = 0;
-                    so.DropRate = 0.15f;
+                    so.DropRate = 0.35f;
                 });
 
             EquipmentDataSO gloves = UpsertAsset<EquipmentDataSO>(
@@ -59,7 +59,7 @@ namespace GoblinRevenge.Editor
                     so.BonusMaxHp = 0;
                     so.BonusDefense = 0;
                     so.BonusAttack = 7;
-                    so.DropRate = 0.15f;
+                    so.DropRate = 0.35f;
                 });
 
             EnemyDataSO[] enemies = GenerateEnemies(helmet, armor, gloves);
@@ -113,11 +113,11 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.Soldier;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Soldier/soldier_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
-                so.MaxHp = 75;
-                so.Defense = 10;
+                so.MaxHp = 60;
+                so.Defense = 8;
                 so.SpeedX = 4.0f;
                 so.SpeedY = 2.6f;
-                so.BaseDamage = 22;
+                so.BaseDamage = 13;
                 so.MeleeFallbackDamage = 0;
                 so.UnblockableBasicAttack = false;
                 so.BasicAttackInterruptedByHeavy = true;
@@ -131,7 +131,7 @@ namespace GoblinRevenge.Editor
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
                 so.DropEquipment = helmet;
-                so.DropChance = 0.15f;
+                so.DropChance = 0.35f;
             });
 
             EnemyDataSO archer = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Archer.asset", so =>
@@ -141,25 +141,25 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.Archer;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Archer/archer_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Archer.prefab");
-                so.MaxHp = 55;
+                so.MaxHp = 45;
                 so.Defense = 5;
                 so.SpeedX = 4.2f;
                 so.SpeedY = 2.7f;
-                so.BaseDamage = 16;
-                so.MeleeFallbackDamage = 16;
+                so.BaseDamage = 10;
+                so.MeleeFallbackDamage = 10;
                 so.UnblockableBasicAttack = false;
                 so.BasicAttackInterruptedByHeavy = true;
-                so.SpecialDamage = 11;
-                so.SpecialCooldown = 0f;
+                so.SpecialDamage = 7;
+                so.SpecialCooldown = 5.5f;
                 so.SpecialDuration = 0f;
                 so.SecondaryDuration = 0f;
-                so.SpecialMinCount = 4;
-                so.SpecialMaxCount = 5;
+                so.SpecialMinCount = 3;
+                so.SpecialMaxCount = 4;
                 so.TickDamagePerSecond = 0;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
                 so.DropEquipment = gloves;
-                so.DropChance = 0.15f;
+                so.DropChance = 0.35f;
             });
 
             EnemyDataSO tank = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Tank.asset", so =>
@@ -169,15 +169,15 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.Tank;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/HeavySoldier/heavy_soldier_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_HeavySoldier.prefab");
-                so.MaxHp = 180;
-                so.Defense = 45;
+                so.MaxHp = 140;
+                so.Defense = 30;
                 so.SpeedX = 3.0f;
                 so.SpeedY = 2.0f;
-                so.BaseDamage = 42;
-                so.MeleeFallbackDamage = 15;
+                so.BaseDamage = 25;
+                so.MeleeFallbackDamage = 9;
                 so.UnblockableBasicAttack = false;
                 so.BasicAttackInterruptedByHeavy = false;
-                so.SpecialDamage = 36;
+                so.SpecialDamage = 22;
                 so.SpecialCooldown = 15f;
                 so.SpecialDuration = 1.5f;
                 so.SecondaryDuration = 1f;
@@ -187,7 +187,7 @@ namespace GoblinRevenge.Editor
                 so.ProtectsAllyArcher = true;
                 so.SelfDestructOnEvade = false;
                 so.DropEquipment = armor;
-                so.DropChance = 0.15f;
+                so.DropChance = 0.35f;
             });
 
             EnemyDataSO jester = UpsertAsset<EnemyDataSO>($"{DataRoot}/Enemies/SO_Enemy_Jester.asset", so =>
@@ -197,7 +197,7 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.Jester;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/Jester/jester_run.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_Jester.prefab");
-                so.MaxHp = 35;
+                so.MaxHp = 30;
                 so.Defense = 0;
                 so.SpeedX = 7.5f;
                 so.SpeedY = 4.9f;
@@ -205,7 +205,7 @@ namespace GoblinRevenge.Editor
                 so.MeleeFallbackDamage = 0;
                 so.UnblockableBasicAttack = false;
                 so.BasicAttackInterruptedByHeavy = false;
-                so.SpecialDamage = 55;
+                so.SpecialDamage = 33;
                 so.SpecialCooldown = 0f;
                 so.SpecialDuration = 1f;
                 so.SecondaryDuration = 2f;
@@ -225,21 +225,21 @@ namespace GoblinRevenge.Editor
                 so.Type = EnemyType.DraconicKnight;
                 so.Icon = LoadSprite($"{ArtRoot}/Characters/DraconicKnight/draconic_knight_idle.png");
                 so.Prefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/PF_DraconicKnight.prefab");
-                so.MaxHp = 260;
-                so.Defense = 30;
+                so.MaxHp = 200;
+                so.Defense = 22;
                 so.SpeedX = 5.0f;
                 so.SpeedY = 3.2f;
-                so.BaseDamage = 45;
+                so.BaseDamage = 27;
                 so.MeleeFallbackDamage = 0;
                 so.UnblockableBasicAttack = true;
                 so.BasicAttackInterruptedByHeavy = false;
-                so.SpecialDamage = 30;
+                so.SpecialDamage = 18;
                 so.SpecialCooldown = 8f;
                 so.SpecialDuration = 5f;
                 so.SecondaryDuration = 0f;
                 so.SpecialMinCount = 0;
                 so.SpecialMaxCount = 0;
-                so.TickDamagePerSecond = 4;
+                so.TickDamagePerSecond = 2;
                 so.ProtectsAllyArcher = false;
                 so.SelfDestructOnEvade = false;
                 so.DropEquipment = null;
@@ -252,19 +252,18 @@ namespace GoblinRevenge.Editor
                 so.DisplayName = "King";
                 so.Type = EnemyType.King;
                 so.Icon = null;
-                // Theo GDD mục 3.6 Boss (King): BaseDamage = Royal Cleave, Special = Flame Decree (+ Bỏng 4 HP/s trong 4s).
-                so.MaxHp = 700;
-                so.Defense = 40;
-                so.SpeedX = 4.2f;
-                so.SpeedY = 2.7f;
-                so.BaseDamage = 36;
+                so.MaxHp = 950;
+                so.Defense = 50;
+                so.SpeedX = 4.8f;
+                so.SpeedY = 3.1f;
+                so.BaseDamage = 44;
                 so.MeleeFallbackDamage = 0;
                 so.UnblockableBasicAttack = true;
                 so.BasicAttackInterruptedByHeavy = false;
-                so.SpecialDamage = 30;
-                so.SpecialCooldown = 8f;
+                so.SpecialDamage = 38;
+                so.SpecialCooldown = 6f;
                 so.SpecialDuration = 4f;
-                so.TickDamagePerSecond = 4;
+                so.TickDamagePerSecond = 5;
                 so.DropEquipment = null;
                 so.DropChance = 0f;
             });
@@ -373,9 +372,9 @@ namespace GoblinRevenge.Editor
 
             CreateCard(
                 "SO_Card_DoiHinhDang", "card_doi_hinh_dang", "Đổi hình dạng",
-                "Đổi loại của 1 ô phía trước (trừ ô cố định và ô Boss).",
+                "Đổi loại của 1 ô phía trước trong phạm vi 8 bước (trừ ô cố định và ô Boss).",
                 "card_doi_hinh_dang", "card_doi_hinh_dang_art",
-                CardGroup.BoardTransform, CardEffectType.ChangeTileType, false, 0);
+                CardGroup.BoardTransform, CardEffectType.ChangeTileType, false, 8);
 
             CreateCard(
                 "SO_Card_DonDuong", "card_don_duong", "Dọn đường",
@@ -537,43 +536,43 @@ namespace GoblinRevenge.Editor
 
             UpsertAsset<MonsterWaveTableSO>($"{DataRoot}/Waves/SO_MonsterWaveTable.asset", so =>
             {
-                so.ActiveCap = 8;
-                so.MinStaggerDelay = 0.35f;
-                so.MaxStaggerDelay = 0.5f;
+                so.ActiveCap = 6;
+                so.MinStaggerDelay = 0.5f;
+                so.MaxStaggerDelay = 0.75f;
                 so.EnemyCatalog = new List<EnemyDataSO>(enemies);
                 so.FallbackEnemyPrefab = LoadPrefab("Assets/_Project/Prefabs/Enemies/Soldier.prefab");
                 so.ChallengeTable = challengeTable;
                 so.Encounters = new List<WaveEncounterEntry>
                 {
                     CreateWaveEntry(1, 1, 1,
-                        new[] { Group(EnemyType.Soldier, 3) },
+                        new[] { Group(EnemyType.Soldier, 2) },
                         new[] { Group(EnemyType.Soldier, 1) }),
                     CreateWaveEntry(1, 2, 1,
-                        new[] { Group(EnemyType.Soldier, 4) },
+                        new[] { Group(EnemyType.Soldier, 2) },
                         new[] { Group(EnemyType.Soldier, 2) }),
-                    CreateWaveEntry(1, 3, 2,
-                        new[] { Group(EnemyType.Soldier, 3), Group(EnemyType.Archer, 2) },
-                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 1) }),
+                    CreateWaveEntry(1, 3, 1,
+                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 1) },
+                        new[] { Group(EnemyType.Soldier, 1), Group(EnemyType.Archer, 1) }),
 
-                    CreateWaveEntry(2, 1, 2,
-                        new[] { Group(EnemyType.Soldier, 3), Group(EnemyType.Jester, 2) },
-                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Jester, 2) }),
-                    CreateWaveEntry(2, 2, 2,
-                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Soldier, 3) },
-                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Jester, 2) }),
+                    CreateWaveEntry(2, 1, 1,
+                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Jester, 1) },
+                        new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Jester, 1) }),
+                    CreateWaveEntry(2, 2, 1,
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Soldier, 2) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Jester, 2) }),
                     CreateWaveEntry(2, 3, 2,
-                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 3) },
-                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2), Group(EnemyType.Jester, 2) }),
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2), Group(EnemyType.Jester, 1) }),
 
-                    CreateWaveEntry(3, 1, 2,
-                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 2) },
-                        new[] { Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) }),
-                    CreateWaveEntry(3, 2, 2,
-                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) },
-                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Jester, 2) }),
+                    CreateWaveEntry(3, 1, 1,
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 1) }),
+                    CreateWaveEntry(3, 2, 1,
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 1) },
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 1), Group(EnemyType.Jester, 1) }),
                     CreateWaveEntry(3, 3, 2,
-                        new[] { Group(EnemyType.Tank, 2), Group(EnemyType.DraconicKnight, 2), Group(EnemyType.Archer, 2) },
-                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 3) })
+                        new[] { Group(EnemyType.Tank, 1), Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) },
+                        new[] { Group(EnemyType.DraconicKnight, 1), Group(EnemyType.Archer, 2) })
                 };
             });
         }

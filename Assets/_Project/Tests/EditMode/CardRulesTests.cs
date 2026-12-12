@@ -68,7 +68,7 @@ namespace GoblinRevenge.Tests.EditMode
         public void ChangeTileType_OnlyMutableTilesAhead_AndOptionsExcludeStartBossAndCurrent()
         {
             BoardModel model = CreateBoard(startIndex: 5);
-            CardDataSO change = CreateCard(CardGroup.BoardTransform, CardEffectType.ChangeTileType, 0);
+            CardDataSO change = CreateCard(CardGroup.BoardTransform, CardEffectType.ChangeTileType, 8);
 
             List<int> targets = CardRules.GetValidTargets(model, change);
             CollectionAssert.DoesNotContain(targets, 10, "Ô 11 cố định");
@@ -76,15 +76,23 @@ namespace GoblinRevenge.Tests.EditMode
             CollectionAssert.DoesNotContain(targets, 30, "Boss cố định");
             CollectionAssert.DoesNotContain(targets, 5, "Ô đang đứng");
             CollectionAssert.Contains(targets, 6);
+            CollectionAssert.Contains(targets, 13, "Ô trong phạm vi 8 bước phải chọn được");
+            CollectionAssert.DoesNotContain(targets, 14, "Ô vượt quá 8 bước không được chọn");
 
             BoardTileDataSO current = model.GetTile(6);
             var catalog = new List<BoardTileDataSO>
             {
                 Tile(BoardTileType.Start), Tile(BoardTileType.Boss), current, Tile(BoardTileType.AddGold), Tile(BoardTileType.AddGold),
-                Tile(BoardTileType.EventRoom)
+                Tile(BoardTileType.MonsterRoom), Tile(BoardTileType.MinusHP), Tile(BoardTileType.MinusStoneOrCard)
             };
             List<BoardTileDataSO> options = CardRules.GetChangeOptions(catalog, current);
-            Assert.IsTrue(options.All(o => o.Type != BoardTileType.Start && o.Type != BoardTileType.Boss && o.Type != current.Type));
+            Assert.IsTrue(options.All(o =>
+                o.Type != BoardTileType.Start
+                && o.Type != BoardTileType.Boss
+                && o.Type != BoardTileType.MinusHP
+                && o.Type != BoardTileType.MinusStoneOrCard
+                && o.Type != current.Type));
+            Assert.AreEqual(2, options.Count);
             Assert.AreEqual(options.Count, options.Select(o => o.Type).Distinct().Count(), "Mỗi loại ô chỉ hiện 1 lần");
 
             BoardTileDataSO newTile = Tile(BoardTileType.EventRoom);

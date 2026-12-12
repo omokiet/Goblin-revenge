@@ -160,22 +160,22 @@ namespace GoblinRevenge.Tests.EditMode
         {
             MonsterWaveTableSO table = AssetDatabase.LoadAssetAtPath<MonsterWaveTableSO>(WaveTableAssetPath);
             Assert.IsNotNull(table, $"Thiếu asset {WaveTableAssetPath}");
-            Assert.That(table.ActiveCap, Is.InRange(7, 9));
-            Assert.AreEqual(0.35f, table.MinStaggerDelay, 0.001f);
-            Assert.AreEqual(0.5f, table.MaxStaggerDelay, 0.001f);
+            Assert.AreEqual(6, table.ActiveCap);
+            Assert.AreEqual(0.5f, table.MinStaggerDelay, 0.001f);
+            Assert.AreEqual(0.75f, table.MaxStaggerDelay, 0.001f);
             Assert.AreEqual(9, table.Encounters.Count);
 
             var expectedTotals = new Dictionary<(int row, int visit), int>
             {
-                [(1, 1)] = 4,
-                [(1, 2)] = 6,
-                [(1, 3)] = 8,
-                [(2, 1)] = 9,
-                [(2, 2)] = 8,
-                [(2, 3)] = 10,
-                [(3, 1)] = 7,
-                [(3, 2)] = 9,
-                [(3, 3)] = 11
+                [(1, 1)] = 3,
+                [(1, 2)] = 4,
+                [(1, 3)] = 5,
+                [(2, 1)] = 6,
+                [(2, 2)] = 6,
+                [(2, 3)] = 7,
+                [(3, 1)] = 5,
+                [(3, 2)] = 6,
+                [(3, 3)] = 7
             };
 
             foreach (KeyValuePair<(int row, int visit), int> pair in expectedTotals)

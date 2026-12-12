@@ -93,7 +93,7 @@ GameObject:
   - component: {fileID: 6454086494153920650}
   - component: {fileID: 6305500674935063856}
   m_Layer: 6
-  m_Name: Soldier
+  m_Name: PF_Soldier
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -19,7 +19,6 @@ namespace GoblinRevenge.Editor
     ///   3. Dựng lại PF_BossKing.prefab (giữ GUID) và gán vào SO_Enemy_King.asset.
     /// Tự chạy khi mở project nếu prefab chưa có hoặc vẫn còn là bản tạm dùng Draconic Knight.
     /// </summary>
-    [InitializeOnLoad]
     public static class BossKingPrefabBuilder
     {
         private const string ArtDir = "Assets/_Project/Art/Characters/BossKing";
@@ -94,62 +93,6 @@ namespace GoblinRevenge.Editor
             new ClipSpec("death", "king_death", "Death", null, new[] { 0.35f, 0.35f, 0.35f, 0.60f }, false),
             new ClipSpec("phaseRoar", "king_phase_roar", "PhaseRoar", null, new[] { 0.20f, 0.30f, 0.35f, 0.35f }, false, phase1Only: true),
         };
-
-        static BossKingPrefabBuilder()
-        {
-            EditorApplication.delayCall += BuildIfMissing;
-        }
-
-        private static void BuildIfMissing()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-            {
-                return;
-            }
-
-            if (!File.Exists($"{Phase1Dir}/king_idle.png"))
-            {
-                // Chưa có art King trong project → không đụng vào prefab hiện tại.
-                return;
-            }
-
-            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(KingPrefabPath);
-            if (existing != null && !NeedsRebuild(existing))
-            {
-                EnemyDataSO data = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(KingDataPath);
-                if (data != null && data.Prefab == null)
-                {
-                    WireEnemyDataPrefab(existing);
-                    AssetDatabase.SaveAssets();
-                }
-
-                return;
-            }
-
-            BuildInternal(selectCreated: false);
-        }
-
-        /// <summary>Prefab cũ (bản tạm dùng Animator Draconic Knight) hoặc thiếu clip King → dựng lại.</summary>
-        private static bool NeedsRebuild(GameObject prefab)
-        {
-            Animator animator = prefab.GetComponentInChildren<Animator>(true);
-            if (animator == null || animator.runtimeAnimatorController == null
-                || AssetDatabase.GetAssetPath(animator.runtimeAnimatorController) != ControllerPath)
-            {
-                return true;
-            }
-
-            KingBoss boss = prefab.GetComponent<KingBoss>();
-            if (boss == null)
-            {
-                return true;
-            }
-
-            var so = new SerializedObject(boss);
-            SerializedProperty idle = so.FindProperty("phase1Anims.idle");
-            SerializedProperty idle2 = so.FindProperty("phase2Anims.idle");
-            return idle == null || idle.objectReferenceValue == null || idle2 == null || idle2.objectReferenceValue == null;
-        }
 
         [MenuItem("Goblin Revenge/Enemies/Build Boss King Prefab")]
         public static void BuildPrefab()

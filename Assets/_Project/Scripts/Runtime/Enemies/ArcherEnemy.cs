@@ -61,16 +61,16 @@ namespace GoblinRevenge.Enemies
         private IDamageable playerDamageable;
         private string currentAnimState;
 
-        private float maxHP = 55f;
+        private float maxHP = 45f;
         private float defense = 5f;
         private float speedX = 4.2f;
         private float speedY = 2.7f;
-        private float boltDamage = 16f;
-        private float meleeDamage = 16f;
+        private float boltDamage = 10f;
+        private float meleeDamage = 10f;
         private bool interruptedByHeavy = true;
-        private float rapidFireBoltDamage = 11f;
-        private int rapidFireMinShots = 4;
-        private int rapidFireMaxShots = 5;
+        private float rapidFireBoltDamage = 7f;
+        private int rapidFireMinShots = 3;
+        private int rapidFireMaxShots = 4;
 
         private float facingDirection = 1f;
         private float slowMultiplier = 1f;
@@ -330,7 +330,7 @@ namespace GoblinRevenge.Enemies
             }
 
             Vector2 delta = targetPlayer.position - transform.position;
-            if (IsInMeleeRange(delta))
+            if (CombatGeometry.IsTargetInFront(delta, facingDirection) && IsInMeleeRange(delta))
             {
                 playerDamageable?.TakeDamage(meleeDamage, isHeavyAttack: false);
             }
@@ -344,10 +344,11 @@ namespace GoblinRevenge.Enemies
             CancelCurrentAction();
             rb.linearVelocity = Vector2.zero;
 
-            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
+            Vector3 dropPos = (Vector3)CombatGeometry.GetFootPoint(this) + Vector3.up * 0.35f;
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, dropPos);
             OnDied?.Invoke(this);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private void CancelCurrentAction()
@@ -404,9 +405,10 @@ namespace GoblinRevenge.Enemies
             boltDamage = enemyData.BaseDamage;
             meleeDamage = enemyData.MeleeFallbackDamage > 0 ? enemyData.MeleeFallbackDamage : enemyData.BaseDamage;
             interruptedByHeavy = enemyData.BasicAttackInterruptedByHeavy;
-            rapidFireBoltDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 11f;
-            rapidFireMinShots = enemyData.SpecialMinCount > 0 ? enemyData.SpecialMinCount : 4;
-            rapidFireMaxShots = enemyData.SpecialMaxCount >= rapidFireMinShots ? enemyData.SpecialMaxCount : 5;
+            rapidFireBoltDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 7f;
+            rapidFireCooldown = enemyData.SpecialCooldown > 0f ? enemyData.SpecialCooldown : 5.5f;
+            rapidFireMinShots = enemyData.SpecialMinCount > 0 ? enemyData.SpecialMinCount : 3;
+            rapidFireMaxShots = enemyData.SpecialMaxCount >= rapidFireMinShots ? enemyData.SpecialMaxCount : 4;
         }
 
         private void ResolvePlayerReference()

@@ -109,12 +109,12 @@ namespace GoblinRevenge.Tests.EditMode
 
             var expected = new Dictionary<(int row, ChallengeMode mode), (int total, float timeLimit, int w2Kills, int w3TotalKills)>
             {
-                [(1, ChallengeMode.NoDamage)] = (9, 0f, 2, 4),
-                [(1, ChallengeMode.Timer)] = (7, 120f, 2, 4),
-                [(2, ChallengeMode.NoDamage)] = (15, 0f, 3, 7),
-                [(2, ChallengeMode.Timer)] = (13, 210f, 3, 6),
-                [(3, ChallengeMode.NoDamage)] = (14, 0f, 3, 6),
-                [(3, ChallengeMode.Timer)] = (11, 300f, 3, 6)
+                [(1, ChallengeMode.NoDamage)] = (7, 0f, 2, 4),
+                [(1, ChallengeMode.Timer)] = (6, 120f, 2, 3),
+                [(2, ChallengeMode.NoDamage)] = (9, 0f, 2, 5),
+                [(2, ChallengeMode.Timer)] = (8, 210f, 2, 5),
+                [(3, ChallengeMode.NoDamage)] = (9, 0f, 2, 5),
+                [(3, ChallengeMode.Timer)] = (8, 300f, 2, 5)
             };
 
             foreach (var pair in expected)
@@ -140,15 +140,14 @@ namespace GoblinRevenge.Tests.EditMode
         public void WaveEncounterController_ChallengeThreeWaves_RespectsKillThresholdsAndActiveCap()
         {
             ChallengeWaveEntry entry = ChallengeWaveTableSO.FindDefaultEntry(2, ChallengeMode.NoDamage);
-            var controller = new WaveEncounterController(entry, activeCap: 8);
+            var controller = new WaveEncounterController(entry, activeCap: 4);
 
-            Assert.AreEqual(15, controller.TotalPlanned);
+            Assert.AreEqual(9, controller.TotalPlanned);
             while (controller.TryDequeueNext(out _)) { }
-            Assert.AreEqual(5, controller.AliveCount);
+            Assert.AreEqual(3, controller.AliveCount);
             Assert.IsFalse(controller.Wave2Triggered);
             Assert.IsFalse(controller.Wave3Triggered);
 
-            controller.NotifyEnemyDefeated();
             controller.NotifyEnemyDefeated();
             Assert.IsFalse(controller.Wave2Triggered);
 
@@ -157,32 +156,32 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsFalse(controller.Wave3Triggered);
 
             while (controller.TryDequeueNext(out _)) { }
-            Assert.AreEqual(8, controller.AliveCount);
-            Assert.AreEqual(2, controller.PendingCount);
+            Assert.AreEqual(4, controller.AliveCount);
+            Assert.AreEqual(1, controller.PendingCount);
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
                 controller.NotifyEnemyDefeated();
                 while (controller.TryDequeueNext(out _)) { }
             }
 
-            Assert.AreEqual(6, controller.DefeatedCount);
+            Assert.AreEqual(4, controller.DefeatedCount);
             Assert.IsFalse(controller.Wave3Triggered);
 
             controller.NotifyEnemyDefeated();
-            Assert.AreEqual(7, controller.DefeatedCount);
+            Assert.AreEqual(5, controller.DefeatedCount);
             Assert.IsTrue(controller.Wave3Triggered);
 
             while (controller.AliveCount > 0 || controller.PendingCount > 0)
             {
                 while (controller.TryDequeueNext(out _)) { }
-                Assert.LessOrEqual(controller.AliveCount, 8);
+                Assert.LessOrEqual(controller.AliveCount, 4);
                 controller.NotifyEnemyDefeated();
             }
 
             Assert.IsTrue(controller.IsCompleted);
-            Assert.AreEqual(15, controller.TotalSpawned);
-            Assert.AreEqual(15, controller.DefeatedCount);
+            Assert.AreEqual(9, controller.TotalSpawned);
+            Assert.AreEqual(9, controller.DefeatedCount);
         }
 
         [Test]

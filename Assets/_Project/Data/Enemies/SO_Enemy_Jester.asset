@@ -18,7 +18,7 @@ MonoBehaviour:
   IsBoss: 0
   Icon: {fileID: -8335734872735853374, guid: 5861b762db225f54085206485ede1d58, type: 3}
   Prefab: {fileID: 5309245772531323917, guid: db66719f71a2c5549ab79a3a2bd2c951, type: 3}
-  MaxHp: 35
+  MaxHp: 30
   Defense: 0
   SpeedX: 7.5
   SpeedY: 4.9
@@ -26,7 +26,7 @@ MonoBehaviour:
   MeleeFallbackDamage: 0
   UnblockableBasicAttack: 0
   BasicAttackInterruptedByHeavy: 0
-  SpecialDamage: 55
+  SpecialDamage: 33
   SpecialCooldown: 0
   SpecialDuration: 1
   SecondaryDuration: 2

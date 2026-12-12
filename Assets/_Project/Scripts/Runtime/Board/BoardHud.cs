@@ -16,7 +16,7 @@ namespace GoblinRevenge.Board
     {
         [SerializeField] private bool showPanel = true;
         [SerializeField] private Rect panelRect = new Rect(1330f, 40f, 550f, 300f);
-        [SerializeField] private Vector2 hintCenter = new Vector2(1550f, 760f);
+        [SerializeField] private Vector2 hintCenter = new Vector2(1605f, 760f);
         [SerializeField] private int fontSize = 26;
         [Tooltip("Để trống sẽ dùng theme của GameUi.")]
         [SerializeField] private UiThemeSO theme;
@@ -148,7 +148,7 @@ namespace GoblinRevenge.Board
 
                 if (!string.IsNullOrEmpty(hint))
                 {
-                    var hintRect = new Rect(hintCenter.x + offsetX - 300f, hintCenter.y - 40f, 600f, 80f);
+                    var hintRect = new Rect(hintCenter.x + offsetX - 260f, hintCenter.y - 60f, 520f, 120f);
                     GUI.Label(hintRect, hint, hintStyle);
                 }
             }

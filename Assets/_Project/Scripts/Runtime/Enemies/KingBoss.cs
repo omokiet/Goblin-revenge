@@ -114,33 +114,33 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private Vector2 leapWarningEllipseSize = new Vector2(3.05f, 1.01f);
 
         [Header("Chỉ số mặc định (bị ghi đè bởi EnemyDataSO nếu có)")]
-        [SerializeField] private float maxHP = 700f;
-        [SerializeField] private float defense = 40f;
-        [SerializeField] private float speedX = 4.2f;
-        [SerializeField] private float speedY = 2.7f;
+        [SerializeField] private float maxHP = 950f;
+        [SerializeField] private float defense = 50f;
+        [SerializeField] private float speedX = 4.8f;
+        [SerializeField] private float speedY = 3.1f;
 
         [Header("Nhịp đánh")]
         [SerializeField] private float introDuration = 1.4f;
-        [SerializeField] private float attackCooldownPhase1 = 1.3f;
-        [SerializeField] private float attackCooldownPhase2 = 0.95f;
+        [SerializeField] private float attackCooldownPhase1 = 0.95f;
+        [SerializeField] private float attackCooldownPhase2 = 0.65f;
 
         [Header("Royal Cleave (Normal 1)")]
-        [SerializeField] private float cleaveDamage = 36f;
+        [SerializeField] private float cleaveDamage = 44f;
         [SerializeField] private float cleaveRangeX = 3.6f;
         [SerializeField] private float cleaveRangeY = 0.9f;
         [SerializeField] private float cleaveTelegraph = 0.45f;
-        [SerializeField] private float cleaveRecovery = 0.5f;
+        [SerializeField] private float cleaveRecovery = 0.35f;
 
         [Header("Sovereign Combo – đập xuống (Phase 2)")]
-        [SerializeField] private float comboSlamDamage = 48f;
+        [SerializeField] private float comboSlamDamage = 58f;
         [SerializeField] private float comboSlamRangeX = 3.4f;
         [SerializeField] private float comboSlamRangeY = 0.6f;
         [SerializeField] private float comboSlamDelay = 0.3f;
 
         [Header("Sovereign Thrust (Normal 2)")]
-        [SerializeField] private float thrustDamage = 40f;
+        [SerializeField] private float thrustDamage = 48f;
         [SerializeField] private float thrustTelegraph = 0.55f;
-        [SerializeField] private float thrustSpeed = 13f;
+        [SerializeField] private float thrustSpeed = 15f;
         [SerializeField] private float thrustDuration = 0.55f;
         [SerializeField] private float thrustHitHalfY = 0.55f;
         [Tooltip("Tầm mũi kiếm phía trước thân khi lướt đâm.")]
@@ -148,42 +148,42 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float thrustMinRangeX = 3.8f;
         [SerializeField] private float thrustMaxRangeX = 10f;
         [SerializeField] private float thrustAlignY = 0.7f;
-        [SerializeField] private float thrustCooldown = 4.5f;
+        [SerializeField] private float thrustCooldown = 3.5f;
 
         [Header("Royal Guard & Riposte (Special 1)")]
         [SerializeField] private float guardDuration = 1.5f;
-        [SerializeField] private float guardCooldown = 10f;
+        [SerializeField] private float guardCooldown = 7f;
         [SerializeField] private float guardTriggerRangeX = 3.5f;
-        [SerializeField] private float riposteDamage = 32f;
+        [SerializeField] private float riposteDamage = 42f;
         [SerializeField] private float riposteKnockback = 2.4f;
-        [SerializeField] private float guardBreakStun = 2.5f;
+        [SerializeField] private float guardBreakStun = 2.0f;
 
         [Header("Flame Decree (Special 2)")]
-        [SerializeField] private float flameDamage = 30f;
-        [SerializeField] private float flameBurnDps = 4f;
+        [SerializeField] private float flameDamage = 38f;
+        [SerializeField] private float flameBurnDps = 5f;
         [SerializeField] private float flameBurnDuration = 4f;
-        [SerializeField] private float flameCooldown = 8f;
+        [SerializeField] private float flameCooldown = 6f;
         [SerializeField] private float flameMinRangeX = 4.5f;
         [Tooltip("Sóng lửa xuất hiện cách chân Boss bao xa (khớp chỗ lửa bùng trong clip CastFlame).")]
         [SerializeField] private float flameSpawnOffsetX = 3.6f;
         [SerializeField] private float flameTelegraph = 0.5f;
-        [SerializeField] private float flameSpeed = 8f;
+        [SerializeField] private float flameSpeed = 10f;
         [Tooltip("Độ chếch trục Y của 2 sóng lửa bên ngoài ở Phase 2 (Triple Flame Wave).")]
         [SerializeField] private float tripleFlameSpreadY = 0.32f;
 
         [Header("Execution Leap (Ultimate – Phase 2)")]
-        [SerializeField] private float leapDamage = 60f;
+        [SerializeField] private float leapDamage = 72f;
         [SerializeField] private float leapStun = 1.5f;
-        [SerializeField] private float leapCooldown = 14f;
+        [SerializeField] private float leapCooldown = 10f;
         [SerializeField] private float leapCrouchTime = 0.18f;
         [SerializeField] private float leapRiseTime = 0.35f;
         [SerializeField] private float leapTrackTime = 0.5f;
-        [SerializeField] private float leapLockTime = 0.4f;
+        [SerializeField] private float leapLockTime = 0.32f;
         [SerializeField] private float leapFallTime = 0.15f;
         [SerializeField] private float leapHeight = 9f;
         [SerializeField] private float leapRadiusX = 1.7f;
         [SerializeField] private float leapRadiusY = 0.85f;
-        [SerializeField] private float leapStuckTime = 1.5f;
+        [SerializeField] private float leapStuckTime = 1.2f;
         [Tooltip("Mốc khung đập đất trong clip Slam (giây) – dùng khi Boss giáng xuống trúng Player.")]
         [SerializeField] private float slamImpactTime = 0.3f;
 
@@ -192,7 +192,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private float phaseShiftDuration = 1.2f;
         [SerializeField] private float roarKnockback = 2.6f;
         [SerializeField] private float roarRadius = 4.5f;
-        [SerializeField] private float phase2AnimSpeed = 1.15f;
+        [SerializeField] private float phase2AnimSpeed = 1.25f;
 
         [Header("Runtime")]
         [SerializeField] private float currentHP;
@@ -219,7 +219,13 @@ namespace GoblinRevenge.Enemies
         private Vector2 desiredVelocity;
         private Vector3 visualBaseLocalPos;
         private Vector2 footOffsetFromPivot;
+        private Vector2[] walkablePolygon;
+        private bool walkableResolved;
         private Coroutine actionCoroutine;
+        private Coroutine shakeCoroutine;
+        private Transform shakenCamera;
+        private Vector3 shakenCameraOrigin;
+        private bool hasShakenCameraOrigin;
 
         // ---------------------------------------------------------------- Unity
 
@@ -270,6 +276,7 @@ namespace GoblinRevenge.Enemies
 
         private void OnDestroy()
         {
+            ResetCameraShake();
             if (Active == this)
             {
                 Active = null;
@@ -350,7 +357,7 @@ namespace GoblinRevenge.Enemies
 
             if (desiredVelocity.sqrMagnitude > 0.0001f)
             {
-                rb.MovePosition(rb.position + desiredVelocity * Time.fixedDeltaTime);
+                rb.MovePosition(ClampPositionToWalkableZone(rb.position + desiredVelocity * Time.fixedDeltaTime));
             }
             else
             {
@@ -401,7 +408,7 @@ namespace GoblinRevenge.Enemies
             if (absX <= cleaveRangeX && absY <= cleaveRangeY)
             {
                 // Đôi khi chủ động thủ để dạy người chơi dùng Heavy Attack phá thế.
-                if (now >= nextGuardTime && UnityEngine.Random.value < 0.22f)
+                if (now >= nextGuardTime && UnityEngine.Random.value < 0.30f)
                 {
                     StartAction(GuardRoutine());
                     return;
@@ -507,7 +514,8 @@ namespace GoblinRevenge.Enemies
             int stalled = 0;
             while (elapsed < thrustDuration && !isDead)
             {
-                rb.MovePosition(rb.position + new Vector2(dir * thrustSpeed * slowMultiplier * Time.fixedDeltaTime, 0f));
+                Vector2 nextPos = ClampPositionToWalkableZone(rb.position + new Vector2(dir * thrustSpeed * slowMultiplier * Time.fixedDeltaTime, 0f));
+                rb.MovePosition(nextPos);
                 yield return new WaitForFixedUpdate();
                 elapsed += Time.fixedDeltaTime;
 
@@ -522,8 +530,8 @@ namespace GoblinRevenge.Enemies
                 }
 
                 // Đụng tường thì dừng.
-                stalled = Mathf.Abs(rb.position.x - lastX) < 0.01f ? stalled + 1 : 0;
-                lastX = rb.position.x;
+                stalled = Mathf.Abs(nextPos.x - lastX) < 0.01f ? stalled + 1 : 0;
+                lastX = nextPos.x;
                 if (stalled >= 3)
                 {
                     break;
@@ -667,12 +675,12 @@ namespace GoblinRevenge.Enemies
             Vector3 warningScale = hasWarningArt
                 ? new Vector3(2f * leapRadiusX / Mathf.Max(0.01f, leapWarningEllipseSize.x), 2f * leapRadiusY / Mathf.Max(0.01f, leapWarningEllipseSize.y), 1f)
                 : new Vector3(leapRadiusX / 0.45f, leapRadiusY / 0.45f, 1f);
-            Vector2 target = PlayerFoot();
+            Vector2 target = ClampFootToWalkableZone(PlayerFoot());
             warning.transform.localScale = warningScale;
             Sfx.Play(SfxId.Warning);
             for (float t = 0f; t < leapTrackTime; t += Time.deltaTime)
             {
-                target = PlayerFoot();
+                target = ClampFootToWalkableZone(PlayerFoot());
                 warning.transform.position = target;
                 if (hasWarningArt)
                 {
@@ -934,6 +942,7 @@ namespace GoblinRevenge.Enemies
 
             SetCollidersEnabled(false);
             CleanupFx();
+            ResetCameraShake();
             Sfx.Play(SfxId.BossRoar, 0.8f, 0f);
             OnDied?.Invoke(this);
             StartCoroutine(DeathRoutine());
@@ -969,7 +978,7 @@ namespace GoblinRevenge.Enemies
                 yield return null;
             }
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         // ---------------------------------------------------------------- Đánh trúng Player
@@ -1025,6 +1034,36 @@ namespace GoblinRevenge.Enemies
             return playerController != null
                 ? CombatGeometry.GetFootPoint(playerController)
                 : targetPlayer != null ? (Vector2)targetPlayer.position : (Vector2)transform.position;
+        }
+
+        private Vector2 ClampPositionToWalkableZone(Vector2 targetRbPos)
+        {
+            Vector2[] poly = ResolveWalkablePolygon();
+            if (poly == null || poly.Length < 3) return targetRbPos;
+
+            Vector2 footPoint = targetRbPos - footOffsetFromPivot;
+            if (CombatGeometry.IsPointInPolygon(poly, footPoint)) return targetRbPos;
+
+            return CombatGeometry.ClampPointToPolygon(poly, footPoint, 0.12f) + footOffsetFromPivot;
+        }
+
+        private Vector2 ClampFootToWalkableZone(Vector2 footPoint)
+        {
+            Vector2[] poly = ResolveWalkablePolygon();
+            if (poly == null || poly.Length < 3) return footPoint;
+
+            return CombatGeometry.ClampPointToPolygon(poly, footPoint, 0.12f);
+        }
+
+        private Vector2[] ResolveWalkablePolygon()
+        {
+            if (!walkableResolved)
+            {
+                walkableResolved = true;
+                walkablePolygon = CombatGeometry.ResolveWalkablePolygon();
+            }
+
+            return walkablePolygon;
         }
 
         // ---------------------------------------------------------------- Hiển thị
@@ -1156,31 +1195,76 @@ namespace GoblinRevenge.Enemies
         private void ShakeCamera(float duration, float magnitude)
         {
             Camera cam = Camera.main;
-            if (cam != null)
+            if (cam == null)
             {
-                StartCoroutine(ShakeRoutine(cam.transform, duration, magnitude));
+                return;
             }
+
+            if (shakenCamera != cam.transform)
+            {
+                ResetCameraShake();
+                shakenCamera = cam.transform;
+                shakenCameraOrigin = shakenCamera.localPosition;
+                hasShakenCameraOrigin = true;
+            }
+            else if (shakeCoroutine != null)
+            {
+                StopCoroutine(shakeCoroutine);
+                shakeCoroutine = null;
+                if (hasShakenCameraOrigin)
+                {
+                    shakenCamera.localPosition = shakenCameraOrigin;
+                }
+            }
+            else if (!hasShakenCameraOrigin)
+            {
+                shakenCameraOrigin = shakenCamera.localPosition;
+                hasShakenCameraOrigin = true;
+            }
+
+            shakeCoroutine = StartCoroutine(ShakeRoutine(shakenCamera, duration, magnitude));
         }
 
-        private static IEnumerator ShakeRoutine(Transform cam, float duration, float magnitude)
+        private void ResetCameraShake()
         {
-            Vector3 origin = cam.localPosition;
+            if (shakeCoroutine != null)
+            {
+                StopCoroutine(shakeCoroutine);
+                shakeCoroutine = null;
+            }
+
+            if (shakenCamera != null && hasShakenCameraOrigin)
+            {
+                shakenCamera.localPosition = shakenCameraOrigin;
+            }
+
+            shakenCamera = null;
+            hasShakenCameraOrigin = false;
+        }
+
+        private IEnumerator ShakeRoutine(Transform cam, float duration, float magnitude)
+        {
             for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
             {
                 if (cam == null)
                 {
+                    shakeCoroutine = null;
+                    hasShakenCameraOrigin = false;
                     yield break;
                 }
 
                 float falloff = 1f - t / duration;
-                cam.localPosition = origin + (Vector3)(UnityEngine.Random.insideUnitCircle * magnitude * falloff);
+                cam.localPosition = shakenCameraOrigin + (Vector3)(UnityEngine.Random.insideUnitCircle * magnitude * falloff);
                 yield return null;
             }
 
-            if (cam != null)
+            if (cam != null && hasShakenCameraOrigin)
             {
-                cam.localPosition = origin;
+                cam.localPosition = shakenCameraOrigin;
             }
+
+            shakeCoroutine = null;
+            hasShakenCameraOrigin = false;
         }
 
         // ---------------------------------------------------------------- Tiện ích

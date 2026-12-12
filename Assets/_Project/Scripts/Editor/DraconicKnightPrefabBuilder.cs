@@ -17,7 +17,6 @@ namespace GoblinRevenge.Editor
     /// Tự động tạo/cập nhật PF_DraconicFireball.prefab, PF_DraconicKnight.prefab
     /// và gán Prefab vào SO_Enemy_DraconicKnight.asset để WaveSpawner spawn được ngay.
     /// </summary>
-    [InitializeOnLoad]
     public static class DraconicKnightPrefabBuilder
     {
         private const string ArtDir = "Assets/_Project/Art/Characters/DraconicKnight";
@@ -30,37 +29,6 @@ namespace GoblinRevenge.Editor
 
         private const int EnemyLayer = 6;
         private const string SortingLayerCharacters = "Characters";
-
-        static DraconicKnightPrefabBuilder()
-        {
-            EditorApplication.delayCall += BuildIfMissing;
-        }
-
-        private static void BuildIfMissing()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
-            {
-                return;
-            }
-
-            if (File.Exists(KnightPrefabPath) && File.Exists(FireballPrefabPath))
-            {
-                EnemyDataSO data = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(EnemyDataPath);
-                if (data != null && data.Prefab == null)
-                {
-                    GameObject existingKnight = AssetDatabase.LoadAssetAtPath<GameObject>(KnightPrefabPath);
-                    if (existingKnight != null)
-                    {
-                        WireEnemyDataPrefab(existingKnight);
-                        AssetDatabase.SaveAssets();
-                    }
-                }
-
-                return;
-            }
-
-            BuildPrefabsInternal(selectCreated: false);
-        }
 
         [MenuItem("Goblin Revenge/Enemies/Build Draconic Knight Prefabs")]
         public static void BuildPrefabs()

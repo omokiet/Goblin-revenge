@@ -125,10 +125,10 @@ namespace GoblinRevenge.UI
 
         private void HandleTextPopped(Vector3 worldPos, string text, Color color)
         {
-            SpawnPopup(worldPos, text, color);
+            SpawnPopup(worldPos, text, color, 1.5f);
         }
 
-        private void SpawnPopup(Vector3 worldPos, string text, Color color)
+        private void SpawnPopup(Vector3 worldPos, string text, Color color, float duration = 0.75f)
         {
             popups.Add(new DamagePopup
             {
@@ -136,7 +136,7 @@ namespace GoblinRevenge.UI
                 Text = text,
                 Color = color,
                 Age = 0f,
-                Duration = 0.75f,
+                Duration = duration,
                 OffsetX = Random.Range(-0.25f, 0.25f)
             });
         }

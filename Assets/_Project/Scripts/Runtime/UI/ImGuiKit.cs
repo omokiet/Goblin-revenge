@@ -244,6 +244,11 @@ namespace GoblinRevenge.UI
             style.wordWrap = false;
             tempContent.text = text;
 
+            while (style.fontSize > 16 && style.CalcSize(tempContent).x + outline * 2f > rect.width)
+            {
+                style.fontSize--;
+            }
+
             style.normal.textColor = Ink;
             for (int i = 0; i < 8; i++)
             {

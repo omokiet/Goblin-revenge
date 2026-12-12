@@ -18,15 +18,15 @@ MonoBehaviour:
   IsBoss: 0
   Icon: {fileID: 9012613042432830009, guid: 76e33528346cab640b28f85f481192ff, type: 3}
   Prefab: {fileID: 9037185152629227130, guid: 0ae0a247ebb851a4b800e71925f371b8, type: 3}
-  MaxHp: 180
-  Defense: 45
+  MaxHp: 140
+  Defense: 30
   SpeedX: 3
   SpeedY: 2
-  BaseDamage: 42
-  MeleeFallbackDamage: 15
+  BaseDamage: 25
+  MeleeFallbackDamage: 9
   UnblockableBasicAttack: 0
   BasicAttackInterruptedByHeavy: 0
-  SpecialDamage: 36
+  SpecialDamage: 22
   SpecialCooldown: 15
   SpecialDuration: 1.5
   SecondaryDuration: 1
@@ -37,4 +37,4 @@ MonoBehaviour:
   SelfDestructOnEvade: 0
   PhaseCount: 1
   DropEquipment: {fileID: 11400000, guid: d068bacd7266f62498b78140b0c0ec89, type: 2}
-  DropChance: 0.15
+  DropChance: 0.35

@@ -98,17 +98,17 @@ namespace GoblinRevenge.Enemies
         private IDamageable playerDamageable;
         private string currentAnimState;
 
-        private float maxHP = 260f;
-        private float defense = 30f;
+        private float maxHP = 200f;
+        private float defense = 22f;
         private float speedX = 5.0f;
         private float speedY = 3.2f;
-        private float slamDamage = 45f;
+        private float slamDamage = 27f;
         private bool unblockableBasicAttack = true;
         private bool interruptedByHeavy = false;
-        private float fireballDamage = 30f;
+        private float fireballDamage = 18f;
         private float fireballCooldown = 8f;
         private float burnDuration = 5f;
-        private float burnDamagePerSecond = 4f;
+        private float burnDamagePerSecond = 2f;
 
         private DraconicState state = DraconicState.Chase;
         private float facingDirection = 1f;
@@ -523,7 +523,9 @@ namespace GoblinRevenge.Enemies
             }
 
             Vector2 delta = targetPlayer.position - transform.position;
-            if (IsInRange(delta, slamRangeX, slamRangeY) && playerDamageable != null)
+            if (CombatGeometry.IsTargetInFront(delta, facingDirection)
+                && IsInRange(delta, slamRangeX, slamRangeY)
+                && playerDamageable != null)
             {
                 playerDamageable.TakeDamage(slamDamage, isHeavyAttack: false);
             }
@@ -610,7 +612,7 @@ namespace GoblinRevenge.Enemies
             EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
             OnDied?.Invoke(this);
 
-            Destroy(gameObject);
+            CombatGeometry.Despawn(gameObject);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)
@@ -665,13 +667,13 @@ namespace GoblinRevenge.Enemies
             defense = enemyData.Defense;
             speedX = enemyData.SpeedX;
             speedY = enemyData.SpeedY;
-            slamDamage = enemyData.BaseDamage > 0 ? enemyData.BaseDamage : 45f;
+            slamDamage = enemyData.BaseDamage > 0 ? enemyData.BaseDamage : 27f;
             unblockableBasicAttack = enemyData.UnblockableBasicAttack;
             interruptedByHeavy = enemyData.BasicAttackInterruptedByHeavy;
-            fireballDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 30f;
+            fireballDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 18f;
             fireballCooldown = enemyData.SpecialCooldown > 0f ? enemyData.SpecialCooldown : 8f;
             burnDuration = enemyData.SpecialDuration > 0f ? enemyData.SpecialDuration : 5f;
-            burnDamagePerSecond = enemyData.TickDamagePerSecond > 0 ? enemyData.TickDamagePerSecond : 4f;
+            burnDamagePerSecond = enemyData.TickDamagePerSecond > 0 ? enemyData.TickDamagePerSecond : 2f;
         }
 
         private void ResolvePlayerReference()

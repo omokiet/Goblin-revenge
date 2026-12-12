@@ -18,21 +18,21 @@ MonoBehaviour:
   IsBoss: 1
   Icon: {fileID: 0}
   Prefab: {fileID: 2976733122513577268, guid: c9148ef169e4f9f4eba056760b8585b5, type: 3}
-  MaxHp: 700
-  Defense: 40
-  SpeedX: 4.2
-  SpeedY: 2.7
-  BaseDamage: 36
+  MaxHp: 950
+  Defense: 50
+  SpeedX: 4.8
+  SpeedY: 3.1
+  BaseDamage: 44
   MeleeFallbackDamage: 0
   UnblockableBasicAttack: 1
   BasicAttackInterruptedByHeavy: 0
-  SpecialDamage: 30
-  SpecialCooldown: 8
+  SpecialDamage: 38
+  SpecialCooldown: 6
   SpecialDuration: 4
   SecondaryDuration: 0
   SpecialMinCount: 0
   SpecialMaxCount: 0
-  TickDamagePerSecond: 4
+  TickDamagePerSecond: 5
   ProtectsAllyArcher: 0
   SelfDestructOnEvade: 0
   PhaseCount: 2

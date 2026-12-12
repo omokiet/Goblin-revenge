@@ -39,31 +39,31 @@ namespace GoblinRevenge.Data
             return new List<ChallengeWaveEntry>
             {
                 CreateEntry(1, ChallengeMode.NoDamage, 0f,
-                    new[] { Group(EnemyType.Soldier, 3) },
-                    2, new[] { Group(EnemyType.Archer, 2), Group(EnemyType.Jester, 3) },
-                    2, new[] { Group(EnemyType.DraconicKnight, 1) }),
+                    new[] { Group(EnemyType.Soldier, 2) },
+                    2, new[] { Group(EnemyType.Archer, 1), Group(EnemyType.Jester, 2) },
+                    2, new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 1) }),
                 CreateEntry(1, ChallengeMode.Timer, 120f,
-                    new[] { Group(EnemyType.Soldier, 3) },
-                    2, new[] { Group(EnemyType.Archer, 2), Group(EnemyType.Tank, 1) },
-                    2, new[] { Group(EnemyType.DraconicKnight, 1) }),
+                    new[] { Group(EnemyType.Soldier, 2) },
+                    2, new[] { Group(EnemyType.Archer, 1), Group(EnemyType.Tank, 1) },
+                    1, new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 1) }),
 
                 CreateEntry(2, ChallengeMode.NoDamage, 0f,
-                    new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 3) },
-                    3, new[] { Group(EnemyType.Archer, 4), Group(EnemyType.Jester, 4) },
-                    4, new[] { Group(EnemyType.DraconicKnight, 2) }),
-                CreateEntry(2, ChallengeMode.Timer, 210f,
-                    new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 3) },
-                    3, new[] { Group(EnemyType.Tank, 3), Group(EnemyType.Archer, 3) },
+                    new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 1) },
+                    2, new[] { Group(EnemyType.Archer, 2), Group(EnemyType.Jester, 2) },
                     3, new[] { Group(EnemyType.DraconicKnight, 2) }),
+                CreateEntry(2, ChallengeMode.Timer, 210f,
+                    new[] { Group(EnemyType.Soldier, 2), Group(EnemyType.Archer, 1) },
+                    2, new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 2) },
+                    3, new[] { Group(EnemyType.DraconicKnight, 1) }),
 
                 CreateEntry(3, ChallengeMode.NoDamage, 0f,
-                    new[] { Group(EnemyType.Tank, 3), Group(EnemyType.Archer, 2) },
-                    3, new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 4), Group(EnemyType.DraconicKnight, 1) },
+                    new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 1) },
+                    2, new[] { Group(EnemyType.Tank, 1), Group(EnemyType.Archer, 2), Group(EnemyType.DraconicKnight, 1) },
                     3, new[] { Group(EnemyType.DraconicKnight, 2) }),
                 CreateEntry(3, ChallengeMode.Timer, 300f,
-                    new[] { Group(EnemyType.Tank, 3), Group(EnemyType.Archer, 2) },
-                    3, new[] { Group(EnemyType.Tank, 3), Group(EnemyType.DraconicKnight, 2) },
-                    3, new[] { Group(EnemyType.DraconicKnight, 1) })
+                    new[] { Group(EnemyType.Tank, 2), Group(EnemyType.Archer, 1) },
+                    2, new[] { Group(EnemyType.Tank, 2), Group(EnemyType.DraconicKnight, 1) },
+                    3, new[] { Group(EnemyType.DraconicKnight, 2) })
             };
         }
 

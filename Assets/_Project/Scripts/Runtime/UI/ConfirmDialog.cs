@@ -156,7 +156,7 @@ namespace GoblinRevenge.UI
                 ImGuiKit.Tex(banner, theme.BannerRed);
             }
 
-            ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 6f, banner.width, banner.height * 0.62f), title, 40,
+            ImGuiKit.OutlinedText(new Rect(banner.x + 56f, banner.y + 6f, banner.width - 112f, banner.height * 0.62f), title, 40,
                 ImGuiKit.Cream, 3f);
             ImGuiKit.Text(new Rect(panel.x + 70f, panel.y + 90f, panel.width - 140f, 130f), message, 26, ImGuiKit.DarkBrown,
                 TextAnchor.MiddleCenter, true, false, true);
