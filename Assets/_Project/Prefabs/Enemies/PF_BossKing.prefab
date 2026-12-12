@@ -286,7 +286,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -366,63 +366,63 @@ MonoBehaviour:
   - {fileID: 7290788930963462427, guid: 0b44b70c255a6594cb03f9613343507b, type: 3}
   - {fileID: 2569069284456846900, guid: 0b44b70c255a6594cb03f9613343507b, type: 3}
   leapWarningEllipseSize: {x: 3.05, y: 1.01}
-  maxHP: 700
-  defense: 40
-  speedX: 4.2
-  speedY: 2.7
+  maxHP: 950
+  defense: 50
+  speedX: 4.8
+  speedY: 3.1
   introDuration: 1.4
-  attackCooldownPhase1: 1.3
-  attackCooldownPhase2: 0.95
-  cleaveDamage: 36
+  attackCooldownPhase1: 0.95
+  attackCooldownPhase2: 0.65
+  cleaveDamage: 44
   cleaveRangeX: 3.6
   cleaveRangeY: 0.9
   cleaveTelegraph: 0.45
-  cleaveRecovery: 0.5
-  comboSlamDamage: 48
+  cleaveRecovery: 0.35
+  comboSlamDamage: 58
   comboSlamRangeX: 3.4
   comboSlamRangeY: 0.6
   comboSlamDelay: 0.3
-  thrustDamage: 40
+  thrustDamage: 48
   thrustTelegraph: 0.55
-  thrustSpeed: 13
+  thrustSpeed: 15
   thrustDuration: 0.55
   thrustHitHalfY: 0.55
   thrustReach: 3.2
   thrustMinRangeX: 3.8
   thrustMaxRangeX: 10
   thrustAlignY: 0.7
-  thrustCooldown: 4.5
+  thrustCooldown: 3.5
   guardDuration: 1.5
-  guardCooldown: 10
+  guardCooldown: 7
   guardTriggerRangeX: 3.5
-  riposteDamage: 32
+  riposteDamage: 42
   riposteKnockback: 2.4
-  guardBreakStun: 2.5
-  flameDamage: 30
-  flameBurnDps: 4
+  guardBreakStun: 2
+  flameDamage: 38
+  flameBurnDps: 5
   flameBurnDuration: 4
-  flameCooldown: 8
+  flameCooldown: 6
   flameMinRangeX: 4.5
   flameSpawnOffsetX: 3.6
   flameTelegraph: 0.5
-  flameSpeed: 8
+  flameSpeed: 10
   tripleFlameSpreadY: 0.32
-  leapDamage: 60
+  leapDamage: 72
   leapStun: 1.5
-  leapCooldown: 14
+  leapCooldown: 10
   leapCrouchTime: 0.18
   leapRiseTime: 0.35
   leapTrackTime: 0.5
-  leapLockTime: 0.4
+  leapLockTime: 0.32
   leapFallTime: 0.15
   leapHeight: 9
   leapRadiusX: 1.7
   leapRadiusY: 0.85
-  leapStuckTime: 1.5
+  leapStuckTime: 1.2
   slamImpactTime: 0.3
   phaseThreshold: 0.5
   phaseShiftDuration: 1.2
   roarKnockback: 2.6
   roarRadius: 4.5
-  phase2AnimSpeed: 1.15
+  phase2AnimSpeed: 1.25
   currentHP: 0

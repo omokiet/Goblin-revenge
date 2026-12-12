@@ -18,32 +18,36 @@ MonoBehaviour:
     TimeLimitSeconds: 0
     Wave1:
     - Type: 0
-      Count: 3
+      Count: 2
     Wave2KillThreshold: 2
     Wave2:
     - Type: 1
-      Count: 2
+      Count: 1
     - Type: 3
-      Count: 3
+      Count: 2
     Wave3AdditionalKills: 2
     Wave3:
-    - Type: 4
+    - Type: 2
+      Count: 1
+    - Type: 1
       Count: 1
   - Row: 1
     Mode: 1
     TimeLimitSeconds: 120
     Wave1:
     - Type: 0
-      Count: 3
+      Count: 2
     Wave2KillThreshold: 2
     Wave2:
     - Type: 1
-      Count: 2
+      Count: 1
     - Type: 2
       Count: 1
-    Wave3AdditionalKills: 2
+    Wave3AdditionalKills: 1
     Wave3:
-    - Type: 4
+    - Type: 2
+      Count: 1
+    - Type: 1
       Count: 1
   - Row: 2
     Mode: 0
@@ -52,14 +56,14 @@ MonoBehaviour:
     - Type: 0
       Count: 2
     - Type: 1
-      Count: 3
-    Wave2KillThreshold: 3
+      Count: 1
+    Wave2KillThreshold: 2
     Wave2:
     - Type: 1
-      Count: 4
+      Count: 2
     - Type: 3
-      Count: 4
-    Wave3AdditionalKills: 4
+      Count: 2
+    Wave3AdditionalKills: 3
     Wave3:
     - Type: 4
       Count: 2
@@ -70,31 +74,31 @@ MonoBehaviour:
     - Type: 0
       Count: 2
     - Type: 1
-      Count: 3
-    Wave2KillThreshold: 3
+      Count: 1
+    Wave2KillThreshold: 2
     Wave2:
     - Type: 2
-      Count: 3
+      Count: 2
     - Type: 1
-      Count: 3
+      Count: 2
     Wave3AdditionalKills: 3
     Wave3:
     - Type: 4
-      Count: 2
+      Count: 1
   - Row: 3
     Mode: 0
     TimeLimitSeconds: 0
     Wave1:
     - Type: 2
-      Count: 3
-    - Type: 1
       Count: 2
-    Wave2KillThreshold: 3
+    - Type: 1
+      Count: 1
+    Wave2KillThreshold: 2
     Wave2:
     - Type: 2
-      Count: 2
+      Count: 1
     - Type: 1
-      Count: 4
+      Count: 2
     - Type: 4
       Count: 1
     Wave3AdditionalKills: 3
@@ -106,16 +110,16 @@ MonoBehaviour:
     TimeLimitSeconds: 300
     Wave1:
     - Type: 2
-      Count: 3
-    - Type: 1
       Count: 2
-    Wave2KillThreshold: 3
+    - Type: 1
+      Count: 1
+    Wave2KillThreshold: 2
     Wave2:
     - Type: 2
-      Count: 3
-    - Type: 4
       Count: 2
+    - Type: 4
+      Count: 1
     Wave3AdditionalKills: 3
     Wave3:
     - Type: 4
-      Count: 1
+      Count: 2

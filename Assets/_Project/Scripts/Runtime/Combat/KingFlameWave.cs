@@ -15,14 +15,28 @@ namespace GoblinRevenge.Combat
             }
 
             Collider2D[] colliders = owner.GetComponents<Collider2D>();
+            Collider2D fallbackTrigger = null;
             for (int i = 0; i < colliders.Length; i++)
             {
                 Collider2D c = colliders[i];
-                if (c != null && c.enabled && !c.isTrigger)
+                if (c == null || !c.enabled)
+                {
+                    continue;
+                }
+
+                if (!c.isTrigger)
                 {
                     Bounds b = c.bounds;
                     return new Vector2(b.center.x, b.min.y);
                 }
+
+                fallbackTrigger ??= c;
+            }
+
+            if (fallbackTrigger != null)
+            {
+                Bounds b = fallbackTrigger.bounds;
+                return new Vector2(b.center.x, b.min.y);
             }
 
             return owner.transform.position;
@@ -51,6 +65,110 @@ namespace GoblinRevenge.Combat
             {
                 target.SetActive(false);
             }
+        }
+
+        /// <summary>Kiểm tra điểm nằm trong đa giác khép kín (ray casting).</summary>
+        public static bool IsPointInPolygon(Vector2[] polygon, Vector2 point)
+        {
+            if (polygon == null || polygon.Length < 3)
+            {
+                return true;
+            }
+
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i];
+                Vector2 b = polygon[j];
+                bool crossesY = (a.y > point.y) != (b.y > point.y);
+                if (!crossesY)
+                {
+                    continue;
+                }
+
+                float intersectX = (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x;
+                if (point.x < intersectX)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        /// <summary>Kéo điểm bên ngoài đa giác về điểm gần nhất trên cạnh cộng thêm khoảng đệm vào trong.</summary>
+        public static Vector2 ClampPointToPolygon(Vector2[] polygon, Vector2 point, float inwardMargin = 0.04f)
+        {
+            if (IsPointInPolygon(polygon, point))
+            {
+                return point;
+            }
+
+            Vector2 closest = point;
+            float bestSqrDist = float.MaxValue;
+            for (int i = 0; i < polygon.Length; i++)
+            {
+                Vector2 a = polygon[i];
+                Vector2 b = polygon[(i + 1) % polygon.Length];
+                Vector2 ab = b - a;
+                float lenSqr = ab.sqrMagnitude;
+                float t = lenSqr > 0.000001f
+                    ? Mathf.Clamp01(Vector2.Dot(point - a, ab) / lenSqr)
+                    : 0f;
+                Vector2 projection = a + ab * t;
+                float sqrDist = (projection - point).sqrMagnitude;
+                if (sqrDist < bestSqrDist)
+                {
+                    bestSqrDist = sqrDist;
+                    closest = projection;
+                }
+            }
+
+            Vector2 inward = closest - point;
+            if (inward.sqrMagnitude > 0.000001f && inwardMargin > 0f)
+            {
+                Vector2 nudged = closest + inward.normalized * inwardMargin;
+                if (IsPointInPolygon(polygon, nudged))
+                {
+                    return nudged;
+                }
+            }
+
+            return closest;
+        }
+
+        /// <summary>Tìm và chuyển đổi đa giác EdgeCollider2D của vùng sàn (Walkable/Wallablezone) sang tọa độ world.</summary>
+        public static Vector2[] ResolveWalkablePolygon()
+        {
+            EdgeCollider2D[] edges = Object.FindObjectsByType<EdgeCollider2D>(FindObjectsSortMode.None);
+            EdgeCollider2D chosen = null;
+            for (int i = 0; i < edges.Length; i++)
+            {
+                EdgeCollider2D edge = edges[i];
+                if (edge == null || edge.pointCount < 3) continue;
+
+                string objName = edge.gameObject.name;
+                if (objName.IndexOf("Walkable", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || objName.IndexOf("Wallable", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    chosen = edge;
+                    break;
+                }
+
+                if (chosen == null) chosen = edge;
+            }
+
+            if (chosen == null) return null;
+
+            Vector2[] localPoints = chosen.points;
+            Transform t = chosen.transform;
+            var worldPolygon = new Vector2[localPoints.Length];
+            for (int i = 0; i < localPoints.Length; i++)
+            {
+                worldPolygon[i] = t.TransformPoint(localPoints[i]);
+            }
+
+            return worldPolygon;
         }
     }
 

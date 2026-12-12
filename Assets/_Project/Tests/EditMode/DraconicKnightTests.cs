@@ -47,15 +47,15 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsNotNull(data, "Phải tồn tại SO_Enemy_DraconicKnight.asset");
 
             Assert.AreEqual(EnemyType.DraconicKnight, data.Type);
-            Assert.AreEqual(260, data.MaxHp);
-            Assert.AreEqual(30, data.Defense);
-            Assert.AreEqual(45, data.BaseDamage);
+            Assert.AreEqual(200, data.MaxHp);
+            Assert.AreEqual(22, data.Defense);
+            Assert.AreEqual(27, data.BaseDamage);
             Assert.IsTrue(data.UnblockableBasicAttack);
             Assert.IsFalse(data.BasicAttackInterruptedByHeavy);
-            Assert.AreEqual(30, data.SpecialDamage);
+            Assert.AreEqual(18, data.SpecialDamage);
             Assert.AreEqual(8f, data.SpecialCooldown, 0.001f);
             Assert.AreEqual(5f, data.SpecialDuration, 0.001f);
-            Assert.AreEqual(4, data.TickDamagePerSecond);
+            Assert.AreEqual(2, data.TickDamagePerSecond);
         }
 
         [Test]

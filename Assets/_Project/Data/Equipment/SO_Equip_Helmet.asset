@@ -20,4 +20,4 @@ MonoBehaviour:
   BonusMaxHp: 50
   BonusDefense: 0
   BonusAttack: 0
-  DropRate: 0.15
+  DropRate: 0.35

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using GoblinRevenge.Combat;
 using GoblinRevenge.Data;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace GoblinRevenge.Enemies
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
         public float DefenseValue => defense;
+        public ArcherEnemy ProtectedArcher => protectedArcher;
+        public bool CanUseCharge => !HasLivingAllyArcher();
 
         public event Action<HeavySoldierEnemy> OnDied;
 
@@ -89,13 +92,16 @@ namespace GoblinRevenge.Enemies
         private ArcherEnemy protectedArcher;
         private string currentAnimState;
 
-        private float maxHP = 180f;
-        private float defense = 45f;
+        private static readonly Dictionary<ArcherEnemy, HeavySoldierEnemy> ArcherGuards = new Dictionary<ArcherEnemy, HeavySoldierEnemy>();
+        private static readonly List<ArcherEnemy> StaleArcherKeys = new List<ArcherEnemy>();
+
+        private float maxHP = 140f;
+        private float defense = 30f;
         private float speedX = 3.0f;
         private float speedY = 2.0f;
-        private float slamDamage = 42f;
-        private float shieldBashDamage = 15f;
-        private float chargeDamage = 36f;
+        private float slamDamage = 25f;
+        private float shieldBashDamage = 9f;
+        private float chargeDamage = 22f;
         private float chargeCooldown = 15f;
         private float chargeStunDuration = 1.5f;
         private float shieldBashStunDuration = 1f;
@@ -132,6 +138,16 @@ namespace GoblinRevenge.Enemies
             nextChargeTime = Time.time + Mathf.Min(initialChargeDelay, chargeCooldown);
         }
 
+        private void OnDisable()
+        {
+            ReleaseProtectedArcher();
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseProtectedArcher();
+        }
+
         private void Update()
         {
             if (isDead) return;
@@ -142,10 +158,18 @@ namespace GoblinRevenge.Enemies
                 if (targetPlayer == null) return;
             }
 
-            if (protectsAllyArcher && (protectedArcher == null || !protectedArcher.IsAlive) && Time.time >= nextAllyScanTime)
+            if (!protectsAllyArcher)
             {
-                FindNearestLivingArcher();
-                nextAllyScanTime = Time.time + allyScanInterval;
+                ReleaseProtectedArcher();
+            }
+            else if (protectedArcher == null || !protectedArcher.IsAlive)
+            {
+                ReleaseProtectedArcher();
+                if (Time.time >= nextAllyScanTime)
+                {
+                    FindNearestLivingArcher();
+                    nextAllyScanTime = Time.time + allyScanInterval;
+                }
             }
 
             if (state != TankState.MoveOrGuard)
@@ -154,7 +178,7 @@ namespace GoblinRevenge.Enemies
                 return;
             }
 
-            Vector2 deltaToPlayer = targetPlayer.position - transform.position;
+            Vector2 deltaToPlayer = GetFootDeltaToPlayer();
             UpdateFacing(deltaToPlayer.x);
 
             if (TryTriggerRandomCharge(deltaToPlayer))
@@ -262,12 +286,21 @@ namespace GoblinRevenge.Enemies
 
         private void UpdateProtectArcherBehavior(Vector2 deltaToPlayer)
         {
-            // Khi Player áp sát đủ gần, ưu tiên hất khiên đẩy ra + Stun 1s.
-            if (IsInRange(deltaToPlayer, shieldBashRangeX, shieldBashRangeY) && Time.time >= nextAttackTime)
+            if (Time.time >= nextAttackTime)
             {
-                desiredMoveVelocity = Vector2.zero;
-                StartAction(PerformShieldBash());
-                return;
+                if (IsInRange(deltaToPlayer, shieldBashRangeX, shieldBashRangeY))
+                {
+                    desiredMoveVelocity = Vector2.zero;
+                    StartAction(UnityEngine.Random.value < 0.5f ? PerformShieldBash() : PerformSlamAttack());
+                    return;
+                }
+
+                if (IsInRange(deltaToPlayer, slamRangeX, slamRangeY))
+                {
+                    desiredMoveVelocity = Vector2.zero;
+                    StartAction(PerformSlamAttack());
+                    return;
+                }
             }
 
             Vector2 archerPos = protectedArcher.transform.position;
@@ -309,6 +342,7 @@ namespace GoblinRevenge.Enemies
 
         private bool TryTriggerRandomCharge(Vector2 deltaToPlayer)
         {
+            if (HasLivingAllyArcher()) return false;
             if (Time.time < nextChargeTime || Time.time < nextChargeRollTime) return false;
 
             nextChargeRollTime = Time.time + chargeRollInterval;
@@ -407,7 +441,7 @@ namespace GoblinRevenge.Enemies
                 if (targetPlayer != null)
                 {
                     bool playerInvulnerable = playerController != null && playerController.IsInvulnerable;
-                    Vector2 delta = targetPlayer.position - transform.position;
+                    Vector2 delta = GetFootDeltaToPlayer();
                     if (!playerInvulnerable && IsInRange(delta, chargeHitRangeX, chargeHitRangeY))
                     {
                         playerDamageable?.TakeDamage(chargeDamage, isHeavyAttack: true);
@@ -483,7 +517,7 @@ namespace GoblinRevenge.Enemies
 
             Vector3 origin = attackPoint != null
                 ? attackPoint.position
-                : transform.position + new Vector3(facingDirection * (fallbackRangeX * 0.6f), 0f, 0f);
+                : (Vector3)(CombatGeometry.GetFootPoint(this) + new Vector2(facingDirection * (fallbackRangeX * 0.6f), 0.4f));
 
             if (playerLayers.value != 0)
             {
@@ -500,7 +534,7 @@ namespace GoblinRevenge.Enemies
                 return false;
             }
 
-            Vector2 delta = targetPlayer.position - transform.position;
+            Vector2 delta = GetFootDeltaToPlayer();
             if (CombatGeometry.IsTargetInFront(delta, facingDirection)
                 && IsInRange(delta, fallbackRangeX, fallbackRangeY)
                 && playerDamageable != null)
@@ -527,8 +561,9 @@ namespace GoblinRevenge.Enemies
             return protectsAllyArcher && protectedArcher != null && protectedArcher.IsAlive;
         }
 
-        private void FindNearestLivingArcher()
+        public void FindNearestLivingArcher()
         {
+            CleanupStaleArcherGuards();
             ArcherEnemy[] archers = FindObjectsByType<ArcherEnemy>(FindObjectsSortMode.None);
             ArcherEnemy nearest = null;
             float bestSqrDist = float.MaxValue;
@@ -537,6 +572,7 @@ namespace GoblinRevenge.Enemies
             {
                 ArcherEnemy candidate = archers[i];
                 if (candidate == null || !candidate.IsAlive) continue;
+                if (ArcherGuards.TryGetValue(candidate, out HeavySoldierEnemy guard) && guard != this) continue;
 
                 float sqrDist = (candidate.transform.position - transform.position).sqrMagnitude;
                 if (sqrDist < bestSqrDist)
@@ -546,7 +582,70 @@ namespace GoblinRevenge.Enemies
                 }
             }
 
-            protectedArcher = nearest;
+            AssignProtectedArcher(nearest);
+        }
+
+        private void AssignProtectedArcher(ArcherEnemy archer)
+        {
+            if (archer == protectedArcher)
+            {
+                if (archer != null)
+                {
+                    ArcherGuards[archer] = this;
+                }
+
+                return;
+            }
+
+            ReleaseProtectedArcher();
+            if (archer != null)
+            {
+                protectedArcher = archer;
+                ArcherGuards[archer] = this;
+            }
+        }
+
+        private void ReleaseProtectedArcher()
+        {
+            if (protectedArcher == null) return;
+
+            if (ArcherGuards.TryGetValue(protectedArcher, out HeavySoldierEnemy owner) && owner == this)
+            {
+                ArcherGuards.Remove(protectedArcher);
+            }
+
+            protectedArcher = null;
+        }
+
+        private static void CleanupStaleArcherGuards()
+        {
+            if (ArcherGuards.Count == 0) return;
+
+            StaleArcherKeys.Clear();
+            foreach (KeyValuePair<ArcherEnemy, HeavySoldierEnemy> pair in ArcherGuards)
+            {
+                if (pair.Key == null
+                    || !pair.Key.IsAlive
+                    || !pair.Key.gameObject.activeInHierarchy
+                    || pair.Value == null
+                    || !pair.Value.IsAlive
+                    || !pair.Value.gameObject.activeInHierarchy)
+                {
+                    StaleArcherKeys.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < StaleArcherKeys.Count; i++)
+            {
+                ArcherGuards.Remove(StaleArcherKeys[i]);
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            ArcherGuards.Clear();
+            StaleArcherKeys.Clear();
         }
 
         private void StartAction(IEnumerator routine)
@@ -575,14 +674,26 @@ namespace GoblinRevenge.Enemies
 
             isDead = true;
             state = TankState.Dead;
+            ReleaseProtectedArcher();
             CancelActiveAction();
             desiredMoveVelocity = Vector2.zero;
             rb.linearVelocity = Vector2.zero;
 
-            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
+            Vector3 dropPos = (Vector3)CombatGeometry.GetFootPoint(this) + Vector3.up * 0.35f;
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, dropPos);
             OnDied?.Invoke(this);
 
             CombatGeometry.Despawn(gameObject);
+        }
+
+        public Vector2 GetFootDeltaToPlayer()
+        {
+            if (targetPlayer == null) return Vector2.zero;
+
+            Vector2 playerFoot = playerController != null
+                ? CombatGeometry.GetFootPoint(playerController)
+                : (Vector2)targetPlayer.position;
+            return playerFoot - CombatGeometry.GetFootPoint(this);
         }
 
         private bool IsInRange(Vector2 delta, float rangeX, float rangeY)
@@ -619,8 +730,8 @@ namespace GoblinRevenge.Enemies
             speedX = enemyData.SpeedX;
             speedY = enemyData.SpeedY;
             slamDamage = enemyData.BaseDamage;
-            shieldBashDamage = enemyData.MeleeFallbackDamage > 0 ? enemyData.MeleeFallbackDamage : 15f;
-            chargeDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 36f;
+            shieldBashDamage = enemyData.MeleeFallbackDamage > 0 ? enemyData.MeleeFallbackDamage : 9f;
+            chargeDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 22f;
             chargeCooldown = enemyData.SpecialCooldown > 0f ? enemyData.SpecialCooldown : 15f;
             chargeStunDuration = enemyData.SpecialDuration > 0f ? enemyData.SpecialDuration : 1.5f;
             shieldBashStunDuration = enemyData.SecondaryDuration > 0f ? enemyData.SecondaryDuration : 1f;
@@ -628,7 +739,7 @@ namespace GoblinRevenge.Enemies
             interruptedByHeavy = enemyData.BasicAttackInterruptedByHeavy;
         }
 
-        private void ResolvePlayerReference()
+        public void ResolvePlayerReference()
         {
             if (targetPlayer == null)
             {

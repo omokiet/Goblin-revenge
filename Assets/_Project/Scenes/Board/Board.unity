@@ -792,7 +792,7 @@ MonoBehaviour:
     y: 40
     width: 550
     height: 300
-  hintCenter: {x: 1550, y: 760}
+  hintCenter: {x: 1605, y: 760}
   fontSize: 26
   theme: {fileID: 11400000, guid: feea41d739da15f42aa524ac22e71d0a, type: 2}
   allowInventoryHotkey: 1

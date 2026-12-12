@@ -83,10 +83,16 @@ namespace GoblinRevenge.Tests.EditMode
             var catalog = new List<BoardTileDataSO>
             {
                 Tile(BoardTileType.Start), Tile(BoardTileType.Boss), current, Tile(BoardTileType.AddGold), Tile(BoardTileType.AddGold),
-                Tile(BoardTileType.EventRoom)
+                Tile(BoardTileType.MonsterRoom), Tile(BoardTileType.MinusHP), Tile(BoardTileType.MinusStoneOrCard)
             };
             List<BoardTileDataSO> options = CardRules.GetChangeOptions(catalog, current);
-            Assert.IsTrue(options.All(o => o.Type != BoardTileType.Start && o.Type != BoardTileType.Boss && o.Type != current.Type));
+            Assert.IsTrue(options.All(o =>
+                o.Type != BoardTileType.Start
+                && o.Type != BoardTileType.Boss
+                && o.Type != BoardTileType.MinusHP
+                && o.Type != BoardTileType.MinusStoneOrCard
+                && o.Type != current.Type));
+            Assert.AreEqual(2, options.Count);
             Assert.AreEqual(options.Count, options.Select(o => o.Type).Distinct().Count(), "Mỗi loại ô chỉ hiện 1 lần");
 
             BoardTileDataSO newTile = Tile(BoardTileType.EventRoom);

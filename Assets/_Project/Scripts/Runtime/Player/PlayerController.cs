@@ -32,8 +32,12 @@ public class PlayerController : MonoBehaviour, IDamageable
     public float currentHP;
 
     private Rigidbody2D rb;
+    private BoxCollider2D footCollider;
     private Animator anim;
     private string currentAnimClipName;
+    private Vector2[] walkablePolygon;
+    private bool walkableResolved;
+    private readonly RaycastHit2D[] dashCastHits = new RaycastHit2D[8];
 
     private Vector2 moveInput;
     private bool isSprinting;
@@ -137,6 +141,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         rb = GetComponent<Rigidbody2D>();
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        footCollider = GetComponent<BoxCollider2D>();
         anim = GetComponent<Animator>();
 
         if (playerData == null)
@@ -193,7 +198,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (Time.time < knockbackEndTime)
         {
             rb.linearVelocity = Vector2.zero;
-            rb.MovePosition(rb.position + knockbackVelocity * Time.fixedDeltaTime);
+            rb.MovePosition(ClampPositionToWalkableZone(rb.position + knockbackVelocity * Time.fixedDeltaTime));
             return;
         }
 
@@ -217,7 +222,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             moveInput.y * playerData.SpeedY * currentMult
         );
 
-        rb.MovePosition(rb.position + velocity * Time.fixedDeltaTime);
+        rb.MovePosition(ClampPositionToWalkableZone(rb.position + velocity * Time.fixedDeltaTime));
     }
 
 
@@ -287,16 +292,113 @@ public class PlayerController : MonoBehaviour, IDamageable
         float elapsed = 0f;
         while (elapsed < playerData.DashDuration)
         {
-            rb.linearVelocity = dashDir * playerData.DashSpeed;
+            rb.linearVelocity = Vector2.zero;
+            Vector2 nextPos = ComputeSafeDashPosition(rb.position, dashDir * (playerData.DashSpeed * Time.fixedDeltaTime));
+            rb.MovePosition(nextPos);
             yield return new WaitForFixedUpdate();
             elapsed += Time.fixedDeltaTime;
         }
 
         rb.linearVelocity = Vector2.zero;
+        rb.MovePosition(ClampPositionToWalkableZone(rb.position));
         if (anim != null) anim.speed = 1f;
         isDashing = false;
         dashCoroutine = null;
         lastCombatActionTime = Time.time;
+    }
+
+    private Vector2 ComputeSafeDashPosition(Vector2 startPos, Vector2 step)
+    {
+        if (step.sqrMagnitude <= 0.000001f)
+        {
+            return ClampPositionToWalkableZone(startPos);
+        }
+
+        Vector2 current = startPos;
+        Vector2 remaining = step;
+        const float skin = 0.02f;
+
+        for (int pass = 0; pass < 2 && remaining.sqrMagnitude > 0.000001f; pass++)
+        {
+            float dist = remaining.magnitude;
+            Vector2 dir = remaining / dist;
+            if (!TryGetNearestWallHit(dir, dist + skin, out RaycastHit2D hit))
+            {
+                current += remaining;
+                break;
+            }
+
+            float safeDist = Mathf.Max(0f, hit.distance - skin);
+            current += dir * safeDist;
+
+            float leftover = Mathf.Max(0f, dist - safeDist);
+            Vector2 tangent = new Vector2(-hit.normal.y, hit.normal.x);
+            float slide = Vector2.Dot(dir * leftover, tangent);
+            remaining = tangent * slide;
+        }
+
+        return ClampPositionToWalkableZone(current);
+    }
+
+    private bool TryGetNearestWallHit(Vector2 direction, float distance, out RaycastHit2D nearestWallHit)
+    {
+        nearestWallHit = default;
+        if (rb == null) return false;
+
+        var filter = new ContactFilter2D { useTriggers = false };
+        int count = rb.Cast(direction, filter, dashCastHits, distance);
+        float minDist = float.MaxValue;
+        bool found = false;
+
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D hit = dashCastHits[i];
+            if (hit.collider == null || hit.collider.isTrigger) continue;
+            // Dash vẫn lướt xuyên quái (i-frame), chỉ dừng trước tường WalkableZone / vật cản môi trường.
+            if (hit.collider.GetComponentInParent<IDamageable>() != null) continue;
+
+            if (hit.distance < minDist)
+            {
+                minDist = hit.distance;
+                nearestWallHit = hit;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
+    private Vector2 ClampPositionToWalkableZone(Vector2 targetRbPos)
+    {
+        Vector2[] poly = ResolveWalkablePolygon();
+        if (poly == null || poly.Length < 3) return targetRbPos;
+
+        Vector2 footOffset = GetScaledFootOffset();
+        Vector2 footPoint = targetRbPos + footOffset;
+        if (CombatGeometry.IsPointInPolygon(poly, footPoint)) return targetRbPos;
+
+        Vector2 clampedFoot = CombatGeometry.ClampPointToPolygon(poly, footPoint, 0.05f);
+        return clampedFoot - footOffset;
+    }
+
+    private Vector2 GetScaledFootOffset()
+    {
+        if (footCollider == null) return Vector2.zero;
+
+        Vector2 offset = footCollider.offset;
+        Vector3 scale = transform.localScale;
+        return new Vector2(offset.x * scale.x, offset.y * scale.y);
+    }
+
+    private Vector2[] ResolveWalkablePolygon()
+    {
+        if (!walkableResolved)
+        {
+            walkableResolved = true;
+            walkablePolygon = CombatGeometry.ResolveWalkablePolygon();
+        }
+
+        return walkablePolygon;
     }
 
     private void HandleMovementInput()

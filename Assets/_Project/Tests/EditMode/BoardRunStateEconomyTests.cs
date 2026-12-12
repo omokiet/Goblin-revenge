@@ -156,7 +156,7 @@ namespace GoblinRevenge.Tests.EditMode
         }
 
         [Test]
-        public void EventRoom_EventsAppearOncePerRun_AndResetOnNewRun()
+        public void EventRoom_EventsCanBeReusedAcrossEncounters()
         {
             List<string> initial = BoardController.GetAvailableEventIds();
             CollectionAssert.AreEquivalent(
@@ -164,15 +164,18 @@ namespace GoblinRevenge.Tests.EditMode
                 initial);
 
             BoardRunState.MarkEventUsed(BoardController.EventTradeHpForItem);
-            List<string> afterFirst = BoardController.GetAvailableEventIds();
-            CollectionAssert.AreEqual(new[] { BoardController.EventTradeItemForHp }, afterFirst);
+            List<string> afterUse = BoardController.GetAvailableEventIds();
+            CollectionAssert.AreEquivalent(
+                new[] { BoardController.EventTradeHpForItem, BoardController.EventTradeItemForHp },
+                afterUse);
 
-            BoardRunState.MarkEventUsed(BoardController.EventTradeItemForHp);
-            Assert.AreEqual(0, BoardController.GetAvailableEventIds().Count, "Đã gặp đủ 2 sự kiện → phòng tiếp theo thành phòng trống");
-
-            BoardTileDataSO dummyTile = ScriptableObject.CreateInstance<BoardTileDataSO>();
-            createdObjects.Add(dummyTile);
-            BoardRunState.StartNewRun(new[] { dummyTile }, seed: 1);
+            BoardTileDataSO startTile = ScriptableObject.CreateInstance<BoardTileDataSO>();
+            startTile.Type = BoardTileType.Start;
+            BoardTileDataSO bossTile = ScriptableObject.CreateInstance<BoardTileDataSO>();
+            bossTile.Type = BoardTileType.Boss;
+            createdObjects.Add(startTile);
+            createdObjects.Add(bossTile);
+            BoardRunState.StartNewRun(new[] { startTile, bossTile }, seed: 1);
             Assert.AreEqual(2, BoardController.GetAvailableEventIds().Count);
         }
     }

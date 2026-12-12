@@ -139,7 +139,7 @@ namespace GoblinRevenge.Tests.EditMode
             EnemyStatusController primaryStatus = EnemyStatusController.GetOrAdd(primary.gameObject);
             primaryStatus.ApplyStoneHit(lightning, 1, 20f);
 
-            Assert.AreEqual(25f, jester.CurrentHp, 0.0001f);
+            Assert.AreEqual(20f, jester.CurrentHp, 0.0001f);
             Assert.IsTrue(jesterStatus.IsShocked);
         }
 

@@ -51,7 +51,7 @@ namespace GoblinRevenge.Enemies
         [SerializeField] private bool spriteFacesRight = true;
 
         [Header("Runtime")]
-        [SerializeField] private float currentHP = 35f;
+        [SerializeField] private float currentHP = 30f;
 
         private Rigidbody2D rb;
         private Animator anim;
@@ -59,11 +59,11 @@ namespace GoblinRevenge.Enemies
         private IDamageable playerDamageable;
         private string currentAnimState;
 
-        private float maxHP = 35f;
+        private float maxHP = 30f;
         private float defense = 0f;
         private float speedX = 7.5f;
         private float speedY = 4.9f;
-        private float bombDamage = 55f;
+        private float bombDamage = 33f;
         private float latchDuration = 1f;
         private float counterStunDuration = 2f;
         private bool selfDestructOnEvade = true;
@@ -370,7 +370,7 @@ namespace GoblinRevenge.Enemies
             defense = enemyData.Defense;
             speedX = enemyData.SpeedX;
             speedY = enemyData.SpeedY;
-            bombDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 55f;
+            bombDamage = enemyData.SpecialDamage > 0 ? enemyData.SpecialDamage : 33f;
             latchDuration = enemyData.SpecialDuration > 0f ? enemyData.SpecialDuration : 1f;
             counterStunDuration = enemyData.SecondaryDuration > 0f ? enemyData.SecondaryDuration : 2f;
             selfDestructOnEvade = enemyData.SelfDestructOnEvade;

@@ -100,7 +100,7 @@ namespace GoblinRevenge.Board
             return true;
         }
 
-        /// <summary>Các loại ô người chơi được chọn khi dùng Card "Đổi hình dạng" (bỏ Start, Boss và loại hiện tại).</summary>
+        /// <summary>Các loại ô người chơi được chọn khi dùng Card "Đổi hình dạng" (bỏ Start, Boss, ô bất lợi và loại hiện tại).</summary>
         public static List<BoardTileDataSO> GetChangeOptions(IEnumerable<BoardTileDataSO> catalog, BoardTileDataSO current)
         {
             var result = new List<BoardTileDataSO>();
@@ -112,7 +112,11 @@ namespace GoblinRevenge.Board
 
             foreach (BoardTileDataSO tile in catalog)
             {
-                if (tile == null || tile.Type == BoardTileType.Start || tile.Type == BoardTileType.Boss)
+                if (tile == null
+                    || tile.Type == BoardTileType.Start
+                    || tile.Type == BoardTileType.Boss
+                    || tile.Type == BoardTileType.MinusHP
+                    || tile.Type == BoardTileType.MinusStoneOrCard)
                 {
                     continue;
                 }

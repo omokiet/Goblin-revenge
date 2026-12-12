@@ -56,11 +56,11 @@ namespace GoblinRevenge.Enemies
         private IDamageable playerDamageable;
         private string currentAnimState;
 
-        private float maxHP = 75f;
-        private float defense = 10f;
+        private float maxHP = 60f;
+        private float defense = 8f;
         private float speedX = 4.0f;
         private float speedY = 2.6f;
-        private float baseDamage = 22f;
+        private float baseDamage = 13f;
         private bool interruptedByHeavy = true;
         private float guardCooldown = 4f;
         private float guardBreakStunDuration = 2f;
@@ -353,7 +353,8 @@ namespace GoblinRevenge.Enemies
             CancelCurrentAction();
             rb.linearVelocity = Vector2.zero;
 
-            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, transform.position);
+            Vector3 dropPos = (Vector3)CombatGeometry.GetFootPoint(this) + Vector3.up * 0.35f;
+            EquipmentPickup.TryDrop(enemyData, equipmentPickupPrefab, dropPos);
             OnDied?.Invoke(this);
 
             CombatGeometry.Despawn(gameObject);

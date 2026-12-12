@@ -61,21 +61,21 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(50, helmet.BonusMaxHp);
             Assert.AreEqual(0, helmet.BonusDefense);
             Assert.AreEqual(0, helmet.BonusAttack);
-            Assert.AreEqual(0.15f, helmet.DropRate, 0.0001f);
+            Assert.AreEqual(0.35f, helmet.DropRate, 0.0001f);
             Assert.IsNotNull(helmet.Icon);
 
             Assert.AreEqual(EquipmentSlot.Armor, armor.Slot);
             Assert.AreEqual(0, armor.BonusMaxHp);
             Assert.AreEqual(20, armor.BonusDefense);
             Assert.AreEqual(0, armor.BonusAttack);
-            Assert.AreEqual(0.15f, armor.DropRate, 0.0001f);
+            Assert.AreEqual(0.35f, armor.DropRate, 0.0001f);
             Assert.IsNotNull(armor.Icon);
 
             Assert.AreEqual(EquipmentSlot.Gloves, gloves.Slot);
             Assert.AreEqual(0, gloves.BonusMaxHp);
             Assert.AreEqual(0, gloves.BonusDefense);
             Assert.AreEqual(7, gloves.BonusAttack);
-            Assert.AreEqual(0.15f, gloves.DropRate, 0.0001f);
+            Assert.AreEqual(0.35f, gloves.DropRate, 0.0001f);
             Assert.IsNotNull(gloves.Icon);
 
             EnemyDataSO soldier = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(SoldierAssetPath);
@@ -83,13 +83,13 @@ namespace GoblinRevenge.Tests.EditMode
             EnemyDataSO archer = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(ArcherAssetPath);
 
             Assert.AreEqual(helmet, soldier.DropEquipment, "Soldier phải rơi Mũ");
-            Assert.AreEqual(0.15f, soldier.DropChance, 0.0001f);
+            Assert.AreEqual(0.35f, soldier.DropChance, 0.0001f);
 
             Assert.AreEqual(armor, tank.DropEquipment, "Tank phải rơi Giáp");
-            Assert.AreEqual(0.15f, tank.DropChance, 0.0001f);
+            Assert.AreEqual(0.35f, tank.DropChance, 0.0001f);
 
             Assert.AreEqual(gloves, archer.DropEquipment, "Archer phải rơi Găng tay");
-            Assert.AreEqual(0.15f, archer.DropChance, 0.0001f);
+            Assert.AreEqual(0.35f, archer.DropChance, 0.0001f);
         }
 
         [Test]
@@ -253,6 +253,10 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsNotNull(firstDrop);
             createdObjects.Add(firstDrop.gameObject);
             Assert.AreEqual(helmet, firstDrop.EquipmentData);
+            Assert.IsTrue(EquipmentPickup.HasAnyPendingInScene());
+
+            EquipmentPickup pendingDuplicateDrop = EquipmentPickup.TryDrop(soldierData, pickupTemplate, Vector3.zero);
+            Assert.IsNull(pendingDuplicateDrop, "Món trang bị đang nằm sẵn trên sàn không được phép rơi trùng");
 
             BoardRunState.Inventory.Equip(helmet);
             EquipmentPickup duplicateDrop = EquipmentPickup.TryDrop(soldierData, pickupTemplate, Vector3.zero);
@@ -274,7 +278,7 @@ namespace GoblinRevenge.Tests.EditMode
             item.BonusMaxHp = maxHp;
             item.BonusDefense = def;
             item.BonusAttack = atk;
-            item.DropRate = 0.15f;
+            item.DropRate = 0.35f;
             createdObjects.Add(item);
             return item;
         }

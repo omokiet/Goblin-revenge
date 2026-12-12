@@ -64,6 +64,8 @@ namespace GoblinRevenge.Board
         [SerializeField] private string roomSceneName = "Room01";
         [Tooltip("Scene phòng dùng cho ô phòng tấn công (MonsterRoom) ở cột đầu tiên.")]
         [SerializeField] private string firstColumnCombatRoomSceneName = "Room02";
+        [Tooltip("Scene phòng dùng cho ô Boss (Ô 31).")]
+        [SerializeField] private string bossRoomSceneName = "Room01";
         [Tooltip("Các loại ô dẫn vào phòng (có chuyển cảnh). Các ô còn lại áp dụng ngay trên bàn cờ.")]
         [SerializeField] private List<BoardTileType> roomTileTypes = new List<BoardTileType>
         {
@@ -79,7 +81,7 @@ namespace GoblinRevenge.Board
         [Tooltip("Phím R: chơi lại run mới (chỉ trong Editor, hoặc khi đã tới ô cuối).")]
         [SerializeField] private bool allowRestartKey = true;
 
-        private const string IdleHint = "Nhấn SPACE hoặc click xúc xắc để tung · C: dùng Card";
+        private const string IdleHint = "Nhấn SPACE hoặc click xúc xắc để tung\nPhím C để dùng Card";
 
         private readonly System.Random rng = new System.Random();
         private BoardModel model;
@@ -504,19 +506,10 @@ namespace GoblinRevenge.Board
 
         // ---------------------------------------------------------------- Phòng sự kiện
 
-        /// <summary>Danh sách sự kiện chưa xuất hiện trong run hiện tại.</summary>
+        /// <summary>Danh sách toàn bộ sự kiện có thể gặp trong Phòng sự kiện (được phép lặp lại).</summary>
         public static List<string> GetAvailableEventIds()
         {
-            var available = new List<string>();
-            for (int i = 0; i < EventIds.Length; i++)
-            {
-                if (!BoardRunState.IsEventUsed(EventIds[i]))
-                {
-                    available.Add(EventIds[i]);
-                }
-            }
-
-            return available;
+            return new List<string>(EventIds);
         }
 
         private IEnumerator RunEventRoom(Action<string> report)
@@ -526,13 +519,11 @@ namespace GoblinRevenge.Board
 
             if (available.Count == 0 || ui == null || ui.Confirm == null)
             {
-                report?.Invoke("Phòng sự kiện trống – các sự kiện đã xuất hiện hết trong run này");
+                report?.Invoke("Phòng sự kiện trống");
                 yield break;
             }
 
-            // Mỗi sự kiện chỉ xuất hiện 1 lần trong run, kể cả khi người chơi từ chối.
             string eventId = available[rng.Next(available.Count)];
-            BoardRunState.MarkEventUsed(eventId);
             Sfx.Play(SfxId.EventOpen);
             hud.SetHint(string.Empty);
 
@@ -1036,6 +1027,11 @@ namespace GoblinRevenge.Board
 
         private string ResolveRoomSceneName(int index, BoardTileDataSO tile)
         {
+            if (tile != null && tile.Type == BoardTileType.Boss)
+            {
+                return string.IsNullOrEmpty(bossRoomSceneName) ? "Room01" : bossRoomSceneName;
+            }
+
             int stepsPerSide = BoardGeometry.GetStepsPerSide(model.TileCount);
             bool isFirstColumn = stepsPerSide > 0 && index < stepsPerSide;
 

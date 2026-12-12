@@ -355,7 +355,10 @@ namespace GoblinRevenge.Rooms
             }
 
             ClearPlayerBurn();
-            EquipmentPickup.CollectAllInScene(player);
+            if (!Application.isPlaying)
+            {
+                EquipmentPickup.CollectAllInScene(player);
+            }
 
             if (player != null && player.playerData != null)
             {
@@ -425,6 +428,16 @@ namespace GoblinRevenge.Rooms
 
         private IEnumerator CompleteRoomVictoryRoutine(bool skipReturnDelay, bool shouldShowReward)
         {
+            if (EquipmentPickup.HasAnyPendingInScene())
+            {
+                yield return new WaitForSeconds(0.6f);
+                EquipmentPickup.CollectAllInScene(player);
+                if (player != null && player.playerData != null)
+                {
+                    BoardRunState.SavePlayerHp(player.currentHP, player.EffectiveMaxHp);
+                }
+            }
+
             if (shouldShowReward)
             {
                 yield return ShowRewardMenu();

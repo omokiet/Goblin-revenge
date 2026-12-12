@@ -28,9 +28,9 @@ namespace GoblinRevenge.Data
     public class MonsterWaveTableSO : ScriptableObject
     {
         [Header("Spawn Rules")]
-        [Range(7, 9)] public int ActiveCap = 8;
-        [Min(0.1f)] public float MinStaggerDelay = 0.35f;
-        [Min(0.1f)] public float MaxStaggerDelay = 0.5f;
+        [Range(5, 9)] public int ActiveCap = 6;
+        [Min(0.1f)] public float MinStaggerDelay = 0.5f;
+        [Min(0.1f)] public float MaxStaggerDelay = 0.75f;
 
         [Header("Enemy Prefab Catalog")]
         public List<EnemyDataSO> EnemyCatalog = new List<EnemyDataSO>();
@@ -93,7 +93,7 @@ namespace GoblinRevenge.Data
 
         private void OnValidate()
         {
-            ActiveCap = Mathf.Clamp(ActiveCap, 7, 9);
+            ActiveCap = Mathf.Clamp(ActiveCap, 5, 9);
             MinStaggerDelay = Mathf.Max(0.1f, MinStaggerDelay);
             MaxStaggerDelay = Mathf.Max(MinStaggerDelay, MaxStaggerDelay);
 

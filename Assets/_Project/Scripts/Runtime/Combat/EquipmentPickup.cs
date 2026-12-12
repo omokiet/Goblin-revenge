@@ -24,6 +24,9 @@ namespace GoblinRevenge.Combat
         [SerializeField] private float dropPopDuration = 0.25f;
         [SerializeField] private float dropPopHeight = 0.5f;
 
+        [Header("Thu thập")]
+        [SerializeField] private float pickupDelay = 0.45f;
+
         private Vector3 basePosition;
         private float spawnTime;
         private bool collected;
@@ -71,7 +74,17 @@ namespace GoblinRevenge.Combat
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (collected || other == null)
+            TryPickupFromTrigger(other);
+        }
+
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            TryPickupFromTrigger(other);
+        }
+
+        private void TryPickupFromTrigger(Collider2D other)
+        {
+            if (collected || other == null || Time.time - spawnTime < pickupDelay)
             {
                 return;
             }
@@ -126,7 +139,6 @@ namespace GoblinRevenge.Combat
             return true;
         }
 
-        /// <summary>Tự động thu thập mọi trang bị còn rơi trên sàn trước khi rời phòng chiến đấu.</summary>
         /// <summary>
         /// Quái chết: tung tỉ lệ rơi theo EnemyDataSO rồi tạo pickup. Món rơi luôn là enemyData.DropEquipment
         /// (ghi đè dữ liệu gắn sẵn trong prefab) để chỉ có 1 nguồn quyết định món đồ.
@@ -138,7 +150,7 @@ namespace GoblinRevenge.Combat
                 return null;
             }
 
-            if (BoardRunState.Inventory.HasEquipment(enemyData.DropEquipment))
+            if (BoardRunState.Inventory.HasEquipment(enemyData.DropEquipment) || HasPendingPickupInScene(enemyData.DropEquipment))
             {
                 return null;
             }
@@ -159,6 +171,36 @@ namespace GoblinRevenge.Combat
             return pickup;
         }
 
+        public static bool HasAnyPendingInScene()
+        {
+            EquipmentPickup[] pickups = FindObjectsByType<EquipmentPickup>();
+            for (int i = 0; i < pickups.Length; i++)
+            {
+                if (pickups[i] != null && !pickups[i].IsCollected)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool HasPendingPickupInScene(EquipmentDataSO data)
+        {
+            EquipmentPickup[] pickups = FindObjectsByType<EquipmentPickup>();
+            for (int i = 0; i < pickups.Length; i++)
+            {
+                EquipmentPickup pickup = pickups[i];
+                if (pickup != null && !pickup.IsCollected && pickup.EquipmentData == data)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Tự động thu thập mọi trang bị còn rơi trên sàn trước khi rời phòng chiến đấu.</summary>
         public static int CollectAllInScene(PlayerController player)
         {
             EquipmentPickup[] pickups = FindObjectsByType<EquipmentPickup>();
