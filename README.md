@@ -144,6 +144,7 @@ Assets/
 - Sau khi pull, chạy menu **`Goblin Revenge/UI/Setup Start Menu + Board UI`**: tạo `Data/UI/SO_UiTheme.asset`, `Data/Rewards/SO_RewardPool.asset`, dựng `Scenes/Boot/StartMenu.unity` (đặt đầu Build Settings) và thêm object `GameUI` vào `Board.unity`. Chạy lại an toàn.
 - Thêm Stone/Card mới vào `Data/` thì chạy `Goblin Revenge/UI/Refresh Reward Pool` để cập nhật bể thưởng.
 - Phím: `I`/`Tab` mở Túi đồ trên bàn cờ, `ESC` đóng; Menu thưởng chọn bằng chuột hoặc phím `1–6` + `ENTER`.
+- Nút **`HƯỚNG DẪN`** (phím `H`) ở màn hình bắt đầu mở bảng 6 mục (`Câu chuyện`, `Phím bấm`, `Bàn cờ`, `Ô & Phòng`, `Stone`, `Card`) – code ở `Scripts/Runtime/UI/TutorialPanel.cs`. Số liệu đọc từ ScriptableObject (Stone/Card qua `SO_RewardPool`, loại ô qua `SO_UiTheme.TutorialTiles`) nên tự cập nhật khi cân bằng lại; thêm loại ô mới thì chạy lại menu `Setup Start Menu + Board UI`.
 
 ### 6. Kiểm thử & Chất lượng code
 

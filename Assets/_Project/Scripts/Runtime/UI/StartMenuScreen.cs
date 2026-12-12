@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 namespace GoblinRevenge.UI
 {
     /// <summary>
-    /// Màn hình bắt đầu game (scene Boot/StartMenu): nền + logo, nút "BẮT ĐẦU" → vào scene Bàn cờ với run mới, nút "THOÁT".
+    /// Màn hình bắt đầu game (scene Boot/StartMenu): nền + logo, nút "BẮT ĐẦU" → vào scene Bàn cờ với run mới,
+    /// nút "HƯỚNG DẪN" (phím H) mở bảng TutorialPanel, nút "THOÁT".
     /// Vẽ bằng IMGUI giống BoardHud nên không cần Canvas.
     /// </summary>
     public class StartMenuScreen : MonoBehaviour
@@ -23,6 +24,10 @@ namespace GoblinRevenge.UI
         private bool starting;
         private bool quitting;
         private float startTime;
+        private readonly TutorialPanel tutorial = new TutorialPanel();
+
+        /// <summary>True khi đang mở bảng Hướng dẫn.</summary>
+        public bool IsTutorialOpen => tutorial.IsOpen;
 
         private UiThemeSO Theme => theme != null ? theme : GameUi.Instance != null ? GameUi.Instance.Theme : null;
 
@@ -68,7 +73,18 @@ namespace GoblinRevenge.UI
                 return;
             }
 
-            if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
+            // Bảng Hướng dẫn đang mở: nuốt hết phím (ENTER/ESC không được bắt đầu/thoát game).
+            if (tutorial.IsOpen)
+            {
+                tutorial.HandleKeyboard(keyboard);
+                return;
+            }
+
+            if (keyboard.hKey.wasPressedThisFrame)
+            {
+                OpenTutorial();
+            }
+            else if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
                 || keyboard.spaceKey.wasPressedThisFrame)
             {
                 StartGame();
@@ -80,9 +96,19 @@ namespace GoblinRevenge.UI
             }
         }
 
+        public void OpenTutorial()
+        {
+            if (starting || quitting)
+            {
+                return;
+            }
+
+            tutorial.Open();
+        }
+
         public void StartGame()
         {
-            if (starting)
+            if (starting || tutorial.IsOpen)
             {
                 return;
             }
@@ -173,36 +199,18 @@ namespace GoblinRevenge.UI
                 ImGuiKit.OutlinedText(new Rect(0f, 120f + bob, ImGuiKit.RefWidth, 160f), "GOBLIN REVENGE", 110, ImGuiKit.Gold, 5f);
             }
 
-            // Nút.
-            const float buttonW = 380f;
-            const float buttonH = 120f;
-            float cx = ImGuiKit.RefWidth * 0.5f - buttonW * 0.5f;
-            bool startClicked = t != null
-                ? ImGuiKit.Button(new Rect(cx, 600f, buttonW, buttonH), "BẮT ĐẦU", t.ButtonGold, t.ButtonGoldPressed, 44,
-                    ImGuiKit.DarkBrown, !starting)
-                : GUI.Button(new Rect(cx, 600f, buttonW, buttonH), "BẮT ĐẦU");
-            bool quitClicked = t != null
-                ? ImGuiKit.Button(new Rect(cx + 50f, 744f, buttonW - 100f, buttonH - 24f), "THOÁT", t.ButtonRed, t.ButtonRedPressed, 36,
-                    Color.white, !starting)
-                : GUI.Button(new Rect(cx + 50f, 744f, buttonW - 100f, buttonH - 24f), "THOÁT");
-
-            if (startClicked)
+            // Nút (ẩn khi đang mở Hướng dẫn để không bấm xuyên qua bảng).
+            if (!tutorial.IsOpen)
             {
-                StartGame();
-            }
-            else if (quitClicked && !starting && !quitting)
-            {
-                QuitGame();
+                DrawMenuButtons(t, time);
             }
 
-            // Gợi ý phím nhấp nháy + chữ nhỏ góc.
-            float blink = 0.55f + 0.45f * Mathf.Sin(time * 3f);
-            ImGuiKit.Text(new Rect(0f, 880f, ImGuiKit.RefWidth, 40f), "Nhấn ENTER để bắt đầu", 26,
-                new Color(1f, 0.95f, 0.82f, blink));
             ImGuiKit.Text(new Rect(30f, 1030f, 800f, 36f), versionLabel, 20, new Color(1f, 1f, 1f, 0.55f),
                 TextAnchor.MiddleLeft, false);
 
             ImGuiKit.PopMatrix(previous);
+
+            tutorial.Draw(t);
 
             if (fade > 0.001f && Event.current.type == EventType.Repaint)
             {
@@ -211,6 +219,46 @@ namespace GoblinRevenge.UI
                 GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
                 GUI.color = old;
             }
+        }
+
+        private void DrawMenuButtons(UiThemeSO t, float time)
+        {
+            const float buttonW = 380f;
+            const float buttonH = 120f;
+            float center = ImGuiKit.RefWidth * 0.5f;
+            var startRect = new Rect(center - buttonW * 0.5f, 560f, buttonW, buttonH);
+            var guideRect = new Rect(center - 170f, 700f, 340f, 100f);
+            var quitRect = new Rect(center - 140f, 818f, 280f, 92f);
+            bool enabled = !starting && !quitting;
+
+            bool startClicked = t != null
+                ? ImGuiKit.Button(startRect, "BẮT ĐẦU", t.ButtonGold, t.ButtonGoldPressed, 44, ImGuiKit.DarkBrown, enabled)
+                : GUI.Button(startRect, "BẮT ĐẦU");
+            bool guideClicked = t != null
+                ? ImGuiKit.Button(guideRect, "HƯỚNG DẪN", t.ButtonBlue != null ? t.ButtonBlue : t.ButtonGreen,
+                    t.ButtonBlue != null ? t.ButtonBluePressed : t.ButtonGreenPressed, 36, Color.white, enabled)
+                : GUI.Button(guideRect, "HƯỚNG DẪN");
+            bool quitClicked = t != null
+                ? ImGuiKit.Button(quitRect, "THOÁT", t.ButtonRed, t.ButtonRedPressed, 34, Color.white, enabled)
+                : GUI.Button(quitRect, "THOÁT");
+
+            if (startClicked)
+            {
+                StartGame();
+            }
+            else if (guideClicked && enabled)
+            {
+                OpenTutorial();
+            }
+            else if (quitClicked && enabled)
+            {
+                QuitGame();
+            }
+
+            // Gợi ý phím nhấp nháy.
+            float blink = 0.55f + 0.45f * Mathf.Sin(time * 3f);
+            ImGuiKit.Text(new Rect(0f, 935f, ImGuiKit.RefWidth, 40f), "ENTER: bắt đầu   ·   H: hướng dẫn", 26,
+                new Color(1f, 0.95f, 0.82f, blink));
         }
     }
 }

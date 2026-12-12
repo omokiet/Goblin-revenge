@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GoblinRevenge.UI
 {
     /// <summary>
-    /// Bộ texture dùng chung cho UI (màn hình bắt đầu, HUD bàn cờ, Túi đồ, Menu thưởng).
+    /// Bộ texture dùng chung cho UI (màn hình bắt đầu, Hướng dẫn, HUD bàn cờ, Túi đồ, Menu thưởng).
     /// Tạo/cập nhật tự động bằng menu "Goblin Revenge/UI/Setup Start Menu + Board UI".
     /// </summary>
     [CreateAssetMenu(fileName = "SO_UiTheme", menuName = "Goblin Revenge/UI/Ui Theme")]
@@ -61,6 +61,16 @@ namespace GoblinRevenge.UI
         public AudioClip BoardMusic;
         [Tooltip("Nhạc nền khi vào phòng Quái, Thử thách và Boss (Assets/_Project/Audio/Music/CombatTheme.mp3).")]
         public AudioClip CombatMusic;
+
+        [Header("Hướng dẫn (màn hình bắt đầu)")]
+        [Tooltip("Các loại ô bàn cờ hiển thị trong bảng Hướng dẫn (ảnh + số liệu đọc từ asset).")]
+        public GoblinRevenge.Data.BoardTileDataSO[] TutorialTiles;
+        [Tooltip("Ảnh Hiệp sĩ Goblin ở trang Câu chuyện (khung player_idle_0 trong Art/Characters/Player/player_idle.png).")]
+        public Sprite TutorialHero;
+        [Tooltip("Ảnh xúc xắc ở trang Bàn cờ (Art/Board/Dice/d4_result_4.png).")]
+        public Texture2D TutorialDice;
+        [Tooltip("Icon vương miện cạnh ô Boss (Art/UI/Icons/icon_crown.png).")]
+        public Texture2D TutorialCrown;
 
         public Texture2D GetEquipSlotIcon(int index)
         {

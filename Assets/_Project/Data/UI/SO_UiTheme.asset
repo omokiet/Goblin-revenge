@@ -53,3 +53,17 @@ MonoBehaviour:
   MainMenuMusic: {fileID: 8300000, guid: 6702259761b5b2e4f90b133c6685215f, type: 3}
   BoardMusic: {fileID: 8300000, guid: e597e212971d5234293182c6af7e1c56, type: 3}
   CombatMusic: {fileID: 8300000, guid: 2fa1ec80820607846b4cc9d20e942766, type: 3}
+  TutorialTiles:
+  - {fileID: 11400000, guid: cdc0dca7191c5fb49b56cbf9ae80c6cc, type: 2}
+  - {fileID: 11400000, guid: f3b76cdb709558443b7ad4d5aeda9a5b, type: 2}
+  - {fileID: 11400000, guid: c3f6233dc72f860439f249002c5604b3, type: 2}
+  - {fileID: 11400000, guid: cbedcb5a231cb4345b9d5f511bda1443, type: 2}
+  - {fileID: 11400000, guid: 62444139d65f87d41a7ba95fb3e5bb0e, type: 2}
+  - {fileID: 11400000, guid: b4c4f514bf60b394c94d646a596c9ab4, type: 2}
+  - {fileID: 11400000, guid: e0e506692b45b654783e9b7c6b989076, type: 2}
+  - {fileID: 11400000, guid: 5a67dfbde8482c24ca1d15c3e0a5f555, type: 2}
+  - {fileID: 11400000, guid: 3f0f95984062a2a4db3a019fe0a6bdfc, type: 2}
+  - {fileID: 11400000, guid: 03be7290a1f54164e8554121a8d09fb8, type: 2}
+  TutorialHero: {fileID: -5115618752126089108, guid: e59f19f093c3fa249a24c0b7c82de3a2, type: 3}
+  TutorialDice: {fileID: 2800000, guid: 028883e8e5fae1141aeae288765de855, type: 3}
+  TutorialCrown: {fileID: 2800000, guid: 49ef5c9ac476f224abd9b10b3c7d1207, type: 3}
