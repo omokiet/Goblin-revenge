@@ -90,8 +90,8 @@ namespace GoblinRevenge.Editor
                 so.LightComboDamages = new[] { 14f, 16f, 18f, 24f };
                 so.HeavyComboDamages = new[] { 34f, 46f };
                 so.ComboResetTime = 2f;
-                so.LightFinisherRecoveryTime = 0.75f;
-                so.HeavyFinisherRecoveryTime = 1.5f;
+                so.LightFinisherRecoveryTime = 0.2f;
+                so.HeavyFinisherRecoveryTime = 0.5f;
                 so.FallbackAttackDuration = 0.28f;
                 so.LightHitstopDuration = 0.04f;
                 so.FinisherHitstopDuration = 0.08f;
