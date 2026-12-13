@@ -7,11 +7,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Màn hình bắt đầu game (scene Boot/StartMenu): nền + logo, nút "BẮT ĐẦU" → vào scene Bàn cờ với run mới,
-    /// nút "HƯỚNG DẪN" (phím H) mở bảng TutorialPanel, nút "THOÁT".
-    /// Vẽ bằng IMGUI giống BoardHud nên không cần Canvas.
-    /// </summary>
     public class StartMenuScreen : MonoBehaviour
     {
         [SerializeField] private UiThemeSO theme;
@@ -26,7 +21,6 @@ namespace GoblinRevenge.UI
         private float startTime;
         private readonly TutorialPanel tutorial = new TutorialPanel();
 
-        /// <summary>True khi đang mở bảng Hướng dẫn.</summary>
         public bool IsTutorialOpen => tutorial.IsOpen;
 
         private UiThemeSO Theme => theme != null ? theme : GameUi.Instance != null ? GameUi.Instance.Theme : null;
@@ -35,7 +29,6 @@ namespace GoblinRevenge.UI
         {
             Time.timeScale = 1f;
 
-            // Scene StartMenu có thể chưa có GameUI: tự gán thư viện SFX/Music từ theme để nút bấm có tiếng.
             UiThemeSO uiTheme = Theme;
             if (uiTheme != null)
             {
@@ -50,7 +43,6 @@ namespace GoblinRevenge.UI
             Music.PlayMainMenu();
 
             startTime = Time.unscaledTime;
-            // Fade-in từ đen.
             for (float t = 0f; t < fadeDuration; t += Time.unscaledDeltaTime)
             {
                 fade = 1f - t / fadeDuration;
@@ -73,7 +65,6 @@ namespace GoblinRevenge.UI
                 return;
             }
 
-            // Bảng Hướng dẫn đang mở: nuốt hết phím (ENTER/ESC không được bắt đầu/thoát game).
             if (tutorial.IsOpen)
             {
                 tutorial.HandleKeyboard(keyboard);
@@ -129,7 +120,6 @@ namespace GoblinRevenge.UI
 
             fade = 1f;
 
-            // Luôn vào bằng 1 run mới tinh (tay trắng, map sinh lại).
             BoardRunState.EndRun();
             if (Application.CanStreamedLevelBeLoaded(boardSceneName))
             {
@@ -153,7 +143,6 @@ namespace GoblinRevenge.UI
             StartCoroutine(QuitRoutine());
         }
 
-        /// <summary>Chờ tiếng click kêu xong một nhịp rồi mới thoát (không thì tiếng bị cắt ngay).</summary>
         private IEnumerator QuitRoutine()
         {
             quitting = true;
@@ -170,7 +159,6 @@ namespace GoblinRevenge.UI
             UiThemeSO t = Theme;
             GUI.depth = 10;
 
-            // Nền phủ kín màn hình (cắt mép nếu khác 16:9).
             if (t != null && t.StartBackground != null)
             {
                 ImGuiKit.Tex(new Rect(0f, 0f, Screen.width, Screen.height), t.StartBackground, 1f, ScaleMode.ScaleAndCrop);
@@ -186,7 +174,6 @@ namespace GoblinRevenge.UI
             Matrix4x4 previous = ImGuiKit.PushCentered();
             float time = Time.unscaledTime - startTime;
 
-            // Logo nhún nhẹ.
             float bob = Mathf.Sin(time * 1.6f) * 6f;
             if (t != null && t.StartTitleLogo != null)
             {
@@ -199,7 +186,6 @@ namespace GoblinRevenge.UI
                 ImGuiKit.OutlinedText(new Rect(0f, 120f + bob, ImGuiKit.RefWidth, 160f), "GOBLIN REVENGE", 110, ImGuiKit.Gold, 5f);
             }
 
-            // Nút (ẩn khi đang mở Hướng dẫn để không bấm xuyên qua bảng).
             if (!tutorial.IsOpen)
             {
                 DrawMenuButtons(t, time);
@@ -255,7 +241,6 @@ namespace GoblinRevenge.UI
                 QuitGame();
             }
 
-            // Gợi ý phím nhấp nháy.
             float blink = 0.55f + 0.45f * Mathf.Sin(time * 3f);
             ImGuiKit.Text(new Rect(0f, 935f, ImGuiKit.RefWidth, 40f), "ENTER: bắt đầu   ·   H: hướng dẫn", 26,
                 new Color(1f, 0.95f, 0.82f, blink));

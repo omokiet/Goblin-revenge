@@ -9,7 +9,6 @@ namespace GoblinRevenge.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     public class SoldierEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
@@ -64,7 +63,6 @@ namespace GoblinRevenge.Enemies
         private bool interruptedByHeavy = true;
         private float guardCooldown = 4f;
         private float guardBreakStunDuration = 2f;
-
 
         private float facingDirection = 1f;
         private float slowMultiplier = 1f;
@@ -181,13 +179,11 @@ namespace GoblinRevenge.Enemies
                 }
                 else
                 {
-                    // Guard chặn toàn bộ Light Attack trong chuỗi combo
                     PlayAnimation(guardAnim, forceRestart: true);
                 }
                 return;
             }
 
-            // Nếu chưa vào Guard nhưng đạt đủ điều kiện khi Player tung đòn nhẹ
             if (!isHeavyAttack && !isStunned && !isAttacking && !isHurt && Time.time >= nextGuardTime)
             {
                 if (UnityEngine.Random.value < guardTriggerChance)
@@ -326,7 +322,6 @@ namespace GoblinRevenge.Enemies
                 return;
             }
 
-            // Fallback nếu chưa cấu hình Player LayerMask
             Vector2 delta = targetPlayer.position - transform.position;
             if (CombatGeometry.IsTargetInFront(delta, facingDirection) && IsInAttackRange(delta))
             {

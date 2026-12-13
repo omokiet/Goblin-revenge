@@ -4,9 +4,6 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Rooms
 {
-    /// <summary>
-    /// Điều phối hàng chờ quái Wave 1/Wave 2, Active Cap và điều kiện thắng phòng (thuần C# để Unit Test).
-    /// </summary>
     public sealed class WaveEncounterController
     {
         private readonly Queue<EnemyType> pendingQueue = new Queue<EnemyType>();

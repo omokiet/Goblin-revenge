@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Data
 {
-    /// <summary>
-    /// Bể phần thưởng cho Menu thưởng (chọn 1 trong 6: 3 Stone + 3 Card).
-    /// Tạo/cập nhật tự động bằng menu "Goblin Revenge/UI/Setup Start Menu + Board UI".
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_RewardPool", menuName = "Goblin Revenge/Data/Reward Pool")]
     public class RewardPoolSO : ScriptableObject
     {

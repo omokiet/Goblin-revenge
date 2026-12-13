@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>
-    /// Đạn cầu lửa của Draconic Knight: bay theo hướng đã ngắm, gây sát thương va chạm
-    /// và áp dụng hiệu ứng thiêu đốt (Burn DoT) lên Player khi trúng.
-    /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class DraconicFireballProjectile : MonoBehaviour
     {
@@ -96,7 +92,6 @@ namespace GoblinRevenge.Combat
             else
             {
                 PlayerController owner = other.GetComponentInParent<PlayerController>();
-                // Bỏ qua BoxCollider2D rắn ở dưới chân Player để chỉ nhận va chạm vào Hitbox thân người.
                 if (owner == null || !other.isTrigger)
                 {
                     return;
@@ -106,7 +101,6 @@ namespace GoblinRevenge.Combat
             PlayerController player = other.GetComponentInParent<PlayerController>();
             if (player != null && player.IsInvulnerable)
             {
-                // Player đang có i-frame từ Dash: cầu lửa lướt qua không gây sát thương.
                 return;
             }
 

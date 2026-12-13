@@ -10,13 +10,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// HUD trong scene đánh nhau (IMGUI):
-    /// - Thanh máu người chơi ở góc trên bên trái (có vệt máu vừa mất chạy chậm phía sau).
-    /// - Thanh máu nhỏ, dẹt, hơi trong suốt trên đầu mỗi quái (IHealthReadable) để không che tầm nhìn;
-    ///   tắt khi quái chết. Có tuỳ chọn chỉ hiện khi quái đã mất máu.
-    /// Tự tạo (kèm PauseMenu) khi load scene có PlayerController, không cần đặt tay vào scene.
-    /// </summary>
     public class CombatHud : MonoBehaviour
     {
         private const float RefHeight = 1080f;
@@ -72,8 +65,6 @@ namespace GoblinRevenge.UI
         private float bossTrail = -1f;
         private float bossLastPct = -1f;
         private float bossTrailHoldUntil;
-
-        // ---------------------------------------------------------------- Bootstrap
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterSceneHook()
@@ -140,8 +131,6 @@ namespace GoblinRevenge.UI
                 OffsetX = Random.Range(-0.25f, 0.25f)
             });
         }
-
-        // ---------------------------------------------------------------- Update
 
         private void Update()
         {
@@ -236,7 +225,6 @@ namespace GoblinRevenge.UI
             StepTrail(ref bossTrail, ref bossLastPct, ref bossTrailHoldUntil, pct, dt);
         }
 
-        /// <summary>Vệt máu vừa mất: đứng yên một nhịp rồi tụt dần về máu hiện tại.</summary>
         private void StepTrail(ref float trail, ref float lastPct, ref float holdUntil, float pct, float dt)
         {
             if (pct < lastPct - 0.0001f)
@@ -247,7 +235,7 @@ namespace GoblinRevenge.UI
             lastPct = pct;
             if (pct >= trail)
             {
-                trail = pct; // Hồi máu: không có vệt.
+                trail = pct;
             }
             else if (Time.unscaledTime >= holdUntil)
             {
@@ -266,7 +254,6 @@ namespace GoblinRevenge.UI
                     continue;
                 }
 
-                // Boss có thanh máu lớn riêng ở cuối màn hình.
                 if (mb is KingBoss)
                 {
                     known.Add(mb);
@@ -285,7 +272,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Hitbox thân (collider cao nhất) cho vị trí đỉnh đầu ổn định, không rung theo frame animation.</summary>
         private static Collider2D FindBodyCollider(Component owner)
         {
             Collider2D best = null;
@@ -308,8 +294,6 @@ namespace GoblinRevenge.UI
             return max > 0f ? Mathf.Clamp01(hp / max) : 0f;
         }
 
-        // ---------------------------------------------------------------- Draw
-
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint)
@@ -325,7 +309,6 @@ namespace GoblinRevenge.UI
             DrawBossBar();
         }
 
-        /// <summary>Thanh máu Boss King ở cuối màn hình: tên, phase, vệt máu vừa mất, vạch 50% chuyển phase.</summary>
         private void DrawBossBar()
         {
             KingBoss boss = KingBoss.Active;
@@ -346,7 +329,6 @@ namespace GoblinRevenge.UI
             Fill(new Rect(frame.x, frame.y, frame.width * pct, frame.height), fillColor);
             Fill(new Rect(frame.x, frame.y, frame.width * pct, frame.height * 0.3f), new Color(1f, 1f, 1f, 0.18f));
 
-            // Vạch 50%: mốc chuyển Phase 2.
             Fill(new Rect(frame.x + frame.width * 0.5f - 1.5f, frame.y - 4f, 3f, frame.height + 8f), new Color(1f, 0.85f, 0.35f, 0.9f));
 
             string phaseText = boss.Phase >= 2 ? "PHASE 2" : "PHASE 1";
@@ -476,7 +458,6 @@ namespace GoblinRevenge.UI
                 if (pct > 0f)
                 {
                     Fill(new Rect(bar.x, bar.y, bar.width * pct, bar.height), new Color(0.9f, 0.22f, 0.24f, a));
-                    // Vệt sáng mảnh phía trên cho có khối.
                     Fill(new Rect(bar.x, bar.y, bar.width * pct, Mathf.Max(1f, bar.height * 0.3f)),
                         new Color(1f, 0.55f, 0.55f, a * 0.8f));
                 }

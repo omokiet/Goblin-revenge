@@ -7,27 +7,9 @@ using UnityEngine;
 
 namespace GoblinRevenge.Enemies
 {
-    /// <summary>
-    /// Boss King (Ô 31) theo GDD mục 3.6 – không bị khựng / cắt chiêu (trừ khi bị phá thế thủ).
-    /// Phase 1 (100% → 50% HP):
-    ///   • Royal Cleave: giơ kiếm 0.45s rồi chém ngang tầm rộng phía trước.
-    ///   • Sovereign Thrust: phát sáng mũi kiếm 0.55s rồi lướt thẳng theo trục X (né lên/xuống trục Y).
-    ///   • Royal Guard &amp; Riposte (CD 10s): thủ 1.5s; Light Attack vào bị hất lùi + phản đòn, Heavy Attack phá thế → Boss choáng 2.5s.
-    ///   • Flame Decree (CD 8s, khi Player ở xa): sóng lửa lướt dọc trục X, gây sát thương + Bỏng.
-    /// Chuyển phase tại 50% HP: bất tử 1.2s, gầm đẩy lùi Player (không sát thương), bùng lửa.
-    /// Phase 2 (&lt; 50% HP):
-    ///   • Royal Cleave → Sovereign Combo: chém ngang rồi đập xuống ngay.
-    ///   • Flame Decree → Triple Flame Wave: 3 sóng lửa rẻ quạt (phải Dash xuyên qua).
-    ///   • Execution Leap (CD 14s): nhảy lên, vòng cảnh báo bám theo Player 0.5s, khóa 0.4s rồi giáng xuống
-    ///     gây sát thương + choáng; né được thì kiếm bị cắm xuống đất 1.5s (cửa sổ trừng phạt).
-    /// Hình ảnh: art riêng của King (Art/Characters/BossKing). Mỗi phase một bộ clip (King_P1_* / King_P2_*),
-    /// Phase 2 có sẵn lửa trên kiếm/mắt trong sprite. Nhịp khung của clip khớp mốc ra đòn bên dưới
-    /// (BossKingPrefabBuilder tạo clip + Animator + prefab).
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class KingBoss : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        /// <summary>Bộ clip của 1 phase. Clip để trống ở Phase 2 sẽ dùng clip Phase 1 (vd. PhaseRoar).</summary>
         [Serializable]
         public class KingAnimationSet
         {
@@ -61,7 +43,6 @@ namespace GoblinRevenge.Enemies
             Dead
         }
 
-        /// <summary>Đòn có thể ép Boss ra khi test (BossTestHarness, F4–F8).</summary>
         public enum DebugAction
         {
             Cleave,
@@ -71,7 +52,6 @@ namespace GoblinRevenge.Enemies
             ExecutionLeap
         }
 
-        /// <summary>Boss đang có trong scene (CombatHud dùng để vẽ thanh máu Boss).</summary>
         public static KingBoss Active { get; private set; }
 
         public event Action<KingBoss> OnDied;
@@ -83,7 +63,6 @@ namespace GoblinRevenge.Enemies
         public int Phase => phase;
         public bool IsGuarding => state == BossState.Guarding;
         public bool IsInvulnerable => Time.time < invulnerableUntil || state == BossState.Airborne || state == BossState.PhaseShift;
-        /// <summary>Test: dừng AI (Boss đứng yên, chỉ ra đòn khi bị ép qua DebugForceAction).</summary>
         public bool DebugAiPaused { get; set; }
         public string DebugStateLabel => state.ToString();
         public string DisplayName => enemyData != null && !string.IsNullOrEmpty(enemyData.DisplayName) ? enemyData.DisplayName : "King";
@@ -227,8 +206,6 @@ namespace GoblinRevenge.Enemies
         private Vector3 shakenCameraOrigin;
         private bool hasShakenCameraOrigin;
 
-        // ---------------------------------------------------------------- Unity
-
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -256,7 +233,6 @@ namespace GoblinRevenge.Enemies
 
         private void Start()
         {
-            // Lưu khoảng cách tâm → chân lúc collider còn bật (khi nhảy collider bị tắt).
             footOffsetFromPivot = (Vector2)transform.position - CombatGeometry.GetFootPoint(this);
             ResolvePlayer();
             ApplyTint();
@@ -365,8 +341,6 @@ namespace GoblinRevenge.Enemies
             }
         }
 
-        // ---------------------------------------------------------------- AI
-
         private void ChooseAction(Vector2 delta)
         {
             float absX = Mathf.Abs(delta.x);
@@ -374,7 +348,6 @@ namespace GoblinRevenge.Enemies
             float now = Time.time;
             bool playerAttacking = playerController != null && playerController.IsAttacking;
 
-            // Thế thủ là phản xạ: bật ngay khi Player đang vung đòn ở gần (không chờ nhịp đánh).
             if (now >= nextGuardTime && playerAttacking && absX <= guardTriggerRangeX && absY <= 1.2f)
             {
                 StartAction(GuardRoutine());
@@ -407,7 +380,6 @@ namespace GoblinRevenge.Enemies
 
             if (absX <= cleaveRangeX && absY <= cleaveRangeY)
             {
-                // Đôi khi chủ động thủ để dạy người chơi dùng Heavy Attack phá thế.
                 if (now >= nextGuardTime && UnityEngine.Random.value < 0.30f)
                 {
                     StartAction(GuardRoutine());
@@ -450,8 +422,6 @@ namespace GoblinRevenge.Enemies
             ApplyTint();
         }
 
-        // ---------------------------------------------------------------- Royal Cleave / Sovereign Combo
-
         private IEnumerator CleaveRoutine()
         {
             state = BossState.Acting;
@@ -468,7 +438,6 @@ namespace GoblinRevenge.Enemies
 
             if (phase >= 2)
             {
-                // Sovereign Combo: nối ngay nhát đập xuống, phản chiếu combo Heavy của Knight Goblin.
                 yield return WaitScaled(0.12f);
                 PlayAnimation(Anim(s => s.slam), true);
                 SetFlash(new Color(1f, 0.75f, 0.55f, 1f), comboSlamDelay);
@@ -485,8 +454,6 @@ namespace GoblinRevenge.Enemies
             EndAction();
         }
 
-        // ---------------------------------------------------------------- Sovereign Thrust
-
         private IEnumerator ThrustRoutine()
         {
             state = BossState.Acting;
@@ -495,7 +462,6 @@ namespace GoblinRevenge.Enemies
             UpdateFacing(delta.x);
             float dir = facing;
 
-            // Telegraph: hạ kiếm, mũi kiếm phát sáng + vạch đường lướt (clip Thrust: khung 0-1 gồng, 2-3 lướt).
             PlayAnimation(Anim(s => s.thrust), true);
             SpriteRenderer line = SpawnEffect(ProceduralSprites.Beam, new Color(1f, 0.25f, 0.2f, 0.45f), -5);
             Vector2 foot = OwnFoot();
@@ -529,7 +495,6 @@ namespace GoblinRevenge.Enemies
                     }
                 }
 
-                // Đụng tường thì dừng.
                 stalled = Mathf.Abs(nextPos.x - lastX) < 0.01f ? stalled + 1 : 0;
                 lastX = nextPos.x;
                 if (stalled >= 3)
@@ -545,8 +510,6 @@ namespace GoblinRevenge.Enemies
             nextThrustTime = Time.time + thrustCooldown;
             EndAction();
         }
-
-        // ---------------------------------------------------------------- Royal Guard & Riposte
 
         private IEnumerator GuardRoutine()
         {
@@ -588,7 +551,6 @@ namespace GoblinRevenge.Enemies
             EndAction(-AttackCooldown * 0.5f);
         }
 
-        /// <summary>Choáng tại chỗ: Stunned (bật kiếm) → StunnedLoop (khụy gối); swordStuck = kiếm cắm đất sau Execution Leap.</summary>
         private IEnumerator StunnedRoutine(float duration, bool swordStuck = false)
         {
             desiredVelocity = Vector2.zero;
@@ -611,8 +573,6 @@ namespace GoblinRevenge.Enemies
 
             ApplyTint();
         }
-
-        // ---------------------------------------------------------------- Flame Decree / Triple Flame Wave
 
         private IEnumerator FlameDecreeRoutine()
         {
@@ -645,8 +605,6 @@ namespace GoblinRevenge.Enemies
             EndAction();
         }
 
-        // ---------------------------------------------------------------- Execution Leap
-
         private IEnumerator ExecutionLeapRoutine()
         {
             state = BossState.Airborne;
@@ -655,7 +613,6 @@ namespace GoblinRevenge.Enemies
             SetCollidersEnabled(false);
             Sfx.Play(SfxId.Leap);
 
-            // Khom người lấy đà rồi nhảy vọt lên khỏi màn hình (clip LeapUp: khung 0 khom, khung 1 bật lên).
             PlayAnimation(Anim(s => s.leapUp), true);
             yield return WaitScaled(leapCrouchTime);
             for (float t = 0f; t < leapRiseTime; t += Time.deltaTime)
@@ -667,7 +624,6 @@ namespace GoblinRevenge.Enemies
             SetVisualHeight(leapHeight);
             SetVisualAlpha(0f);
 
-            // Vòng cảnh báo bám theo Player rồi khóa vị trí.
             bool hasWarningArt = leapWarningSprites != null && leapWarningSprites.Length >= 4;
             SpriteRenderer warning = hasWarningArt
                 ? SpawnEffect(leapWarningSprites[0], Color.white, -5)
@@ -708,7 +664,6 @@ namespace GoblinRevenge.Enemies
                 yield return null;
             }
 
-            // Dịch cả thân tới vị trí khóa (chân trùng tâm vòng), rồi giáng xuống.
             Vector2 landPos = target + footOffsetFromPivot;
             rb.position = landPos;
             transform.position = new Vector3(landPos.x, landPos.y, transform.position.z);
@@ -737,7 +692,6 @@ namespace GoblinRevenge.Enemies
                 playerController.ApplyStun(leapStun);
             }
 
-            // Né được: kiếm cắm chặt xuống đất – cửa sổ an toàn để trừng phạt.
             state = BossState.Stunned;
             if (hit)
             {
@@ -753,8 +707,6 @@ namespace GoblinRevenge.Enemies
             EndAction();
         }
 
-        // ---------------------------------------------------------------- Chuyển Phase
-
         private IEnumerator PhaseShiftRoutine()
         {
             state = BossState.PhaseShift;
@@ -765,7 +717,6 @@ namespace GoblinRevenge.Enemies
                 visualRoot.localRotation = Quaternion.identity;
             }
 
-            // Gầm chuyển phase (clip Phase 1: giơ kiếm lên trời, áo choàng bốc cháy); xong thì các clip chuyển sang bộ Phase 2.
             ApplyAnimatorSpeed(1f);
             PlayAnimation(Anim(s => s.phaseRoar), true);
             Sfx.Play(SfxId.BossRoar, 1f, 0f);
@@ -773,7 +724,6 @@ namespace GoblinRevenge.Enemies
             SpawnShockwave(OwnFoot(), roarRadius, new Color(1f, 0.8f, 0.35f, 0.85f));
             CombatDamageEvents.RaisePopupText(transform.position + Vector3.up * 3f, "NHÀ VUA NỔI GIẬN!", new Color(1f, 0.45f, 0.2f, 1f));
 
-            // Gầm: đẩy lùi Player ở gần (không gây sát thương).
             if (playerController != null)
             {
                 Vector2 delta = DeltaToPlayer();
@@ -791,9 +741,6 @@ namespace GoblinRevenge.Enemies
             EndAction(-AttackCooldown * 0.5f);
         }
 
-        // ---------------------------------------------------------------- Lệnh test (BossTestHarness)
-
-        /// <summary>Test: hạ HP về mốc chuyển phase và chạy hoạt cảnh gầm sang Phase 2.</summary>
         public void DebugEnterPhase2()
         {
             if (isDead || phase >= 2)
@@ -806,7 +753,6 @@ namespace GoblinRevenge.Enemies
             StartAction(PhaseShiftRoutine());
         }
 
-        /// <summary>Test: ép Boss ra 1 đòn ngay (bỏ qua hồi chiêu). Trả về false nếu Boss đang chuyển phase / đang nhảy.</summary>
         public bool DebugForceAction(DebugAction action)
         {
             if (isDead || targetPlayer == null || state == BossState.PhaseShift || state == BossState.Airborne)
@@ -837,7 +783,6 @@ namespace GoblinRevenge.Enemies
             return true;
         }
 
-        /// <summary>Test: hạ Boss ngay (chạy hoạt cảnh chết + màn chiến thắng như bình thường).</summary>
         public void DebugKill()
         {
             if (isDead)
@@ -848,8 +793,6 @@ namespace GoblinRevenge.Enemies
             currentHP = 0f;
             Die();
         }
-
-        // ---------------------------------------------------------------- Nhận sát thương
 
         public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
         {
@@ -862,12 +805,10 @@ namespace GoblinRevenge.Enemies
             {
                 if (!isHeavyAttack)
                 {
-                    // Light Attack vào thế thủ: chặn toàn bộ và phản đòn ngay.
                     StartAction(RiposteRoutine());
                     return;
                 }
 
-                // Heavy Attack: phá thế, Boss choáng 2.5s và vẫn ăn sát thương đòn này.
                 StartAction(GuardBrokenRoutine());
             }
 
@@ -897,7 +838,6 @@ namespace GoblinRevenge.Enemies
             {
                 SetFlash(hitFlashColor, 0.08f);
 
-                // Không bị khựng: chỉ giật nhẹ clip Hurt khi đang đi/đứng, AI vẫn chạy tiếp.
                 AnimationClip hurt = Anim(s => s.hurt);
                 if (state == BossState.Chase && hurt != null && currentHP > 0f)
                 {
@@ -950,7 +890,6 @@ namespace GoblinRevenge.Enemies
 
         private IEnumerator DeathRoutine()
         {
-            // Clip Death: quỳ chống kiếm → đổ gục → vương miện rơi lăn ra. Giữ khung cuối rồi mờ dần.
             SetVisualHeight(0f);
             if (visualRoot != null)
             {
@@ -981,8 +920,6 @@ namespace GoblinRevenge.Enemies
             CombatGeometry.Despawn(gameObject);
         }
 
-        // ---------------------------------------------------------------- Đánh trúng Player
-
         private bool PlayerInFront(float rangeX, float rangeY)
         {
             if (targetPlayer == null)
@@ -995,7 +932,6 @@ namespace GoblinRevenge.Enemies
             return inFront && Mathf.Abs(d.x) <= rangeX && Mathf.Abs(d.y) <= rangeY;
         }
 
-        /// <summary>Gây sát thương lên Player (Dash i-frame vẫn né được). Trả về true nếu trúng.</summary>
         private bool HitPlayer(float damage)
         {
             if (playerController == null || playerController.currentHP <= 0f || playerController.IsInvulnerable)
@@ -1065,8 +1001,6 @@ namespace GoblinRevenge.Enemies
 
             return walkablePolygon;
         }
-
-        // ---------------------------------------------------------------- Hiển thị
 
         private Color CurrentTint => bodyTint;
 
@@ -1267,8 +1201,6 @@ namespace GoblinRevenge.Enemies
             hasShakenCameraOrigin = false;
         }
 
-        // ---------------------------------------------------------------- Tiện ích
-
         private void StartAction(IEnumerator routine)
         {
             if (isDead)
@@ -1282,7 +1214,6 @@ namespace GoblinRevenge.Enemies
                 actionCoroutine = null;
             }
 
-            // Dọn hiệu ứng của đòn bị ngắt (đang nhảy / đang thủ).
             SetVisualHeight(0f);
             SetVisualAlpha(1f);
             SetCollidersEnabled(true);
@@ -1327,7 +1258,6 @@ namespace GoblinRevenge.Enemies
             transform.localScale = scale;
         }
 
-        /// <summary>Clip của phase hiện tại; Phase 2 thiếu clip thì dùng của Phase 1, cuối cùng là Idle.</summary>
         private AnimationClip Anim(Func<KingAnimationSet, AnimationClip> pick)
         {
             KingAnimationSet current = phase >= 2 ? phase2Anims : phase1Anims;
@@ -1345,7 +1275,6 @@ namespace GoblinRevenge.Enemies
             return clip;
         }
 
-        /// <summary>Đi/đứng: không đè lên clip Hurt đang giật.</summary>
         private void PlayLocomotion(AnimationClip clip)
         {
             if (Time.time < hurtAnimUntil)
@@ -1436,7 +1365,6 @@ namespace GoblinRevenge.Enemies
         }
     }
 
-    /// <summary>Đánh dấu object hiệu ứng tạm của Boss để dọn khi đòn bị ngắt.</summary>
     public class KingFxMarker : MonoBehaviour
     {
         public bool DestroyOnInterrupt = true;

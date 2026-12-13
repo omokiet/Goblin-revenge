@@ -5,20 +5,10 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Tạm dừng / tiếp tục trong scene đánh nhau (IMGUI).
-    /// - ESC hoặc P, hoặc nút tròn góc phải trên: dừng thời gian (Time.timeScale = 0), khoá điều khiển Player, tạm dừng âm thanh.
-    /// - Menu: TIẾP TỤC, MÀN HÌNH CHÍNH (có hỏi xác nhận vì sẽ mất run).
-    /// - Giao diện dùng chung số đo với ConfirmDialog (khung gỗ 680x420, banner đỏ, nút 250x96 đặt cạnh nhau)
-    ///   để đồng nhất với các hộp thoại khác của game.
-    /// - Bản build tự dừng khi cửa sổ game mất focus (alt-tab); trong Editor thì không, cho dễ chỉnh Inspector.
-    /// Được CombatHud tự gắn khi load scene có PlayerController.
-    /// </summary>
     public class PauseMenu : MonoBehaviour
     {
         private const float RefHeight = 1080f;
 
-        // Cùng số đo với ConfirmDialog.
         private const float PanelWidth = 680f;
         private const float PanelHeight = 420f;
         private const float PanelTop = 330f;
@@ -41,10 +31,7 @@ namespace GoblinRevenge.UI
         private bool confirmQuit;
         private float pausedAt;
 
-        /// <summary>True khi game đang tạm dừng (script khác có thể kiểm tra để bỏ qua input).</summary>
         public static bool IsPaused { get; private set; }
-
-        // ---------------------------------------------------------------- Pause / Resume
 
         public void Pause()
         {
@@ -57,7 +44,6 @@ namespace GoblinRevenge.UI
             playerWasEnabled = player != null && player.enabled;
             if (player != null)
             {
-                // OnDisable của Player tự huỷ hitstop (vốn cũng chỉnh timeScale), nên tắt Player TRƯỚC khi đặt timeScale.
                 player.enabled = false;
             }
 
@@ -87,13 +73,11 @@ namespace GoblinRevenge.UI
 
         private bool CanPause()
         {
-            // Không chồng lên Menu thưởng / màn tổng kết (lúc đó thời gian đã dừng sẵn).
             if (GameUi.IsModalOpen)
             {
                 return false;
             }
 
-            // Màn tổng kết tạm (chạy thẳng scene phòng, chưa có GameUi) cũng là modal.
             RunResultScreen result = FindFirstObjectByType<RunResultScreen>();
             if (result != null && result.IsOpen)
             {
@@ -113,8 +97,6 @@ namespace GoblinRevenge.UI
             BoardRunState.EndRun();
             SceneManager.LoadScene(startMenuSceneName);
         }
-
-        // ---------------------------------------------------------------- Unity
 
         private void Update()
         {
@@ -151,7 +133,6 @@ namespace GoblinRevenge.UI
 
         private void OnDestroy()
         {
-            // Rời scene khi đang dừng: trả lại thời gian/âm thanh bình thường.
             if (IsPaused)
             {
                 IsPaused = false;
@@ -165,8 +146,6 @@ namespace GoblinRevenge.UI
         {
             IsPaused = false;
         }
-
-        // ---------------------------------------------------------------- Draw
 
         private void OnGUI()
         {
@@ -224,7 +203,6 @@ namespace GoblinRevenge.UI
 
         private void DrawPauseButton(UiThemeSO theme)
         {
-            // Ẩn khi đang mở Menu thưởng.
             if (GameUi.Instance != null && GameUi.Instance.Reward != null && GameUi.Instance.Reward.IsOpen)
             {
                 return;

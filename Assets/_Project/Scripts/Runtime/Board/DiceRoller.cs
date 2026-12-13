@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// Xúc xắc d4: chạy animation tung (Animator clip Dice_Roll, hoặc lật frame bằng code nếu chưa gán Animator),
-    /// tung lên – xoay – rơi xuống, rồi hiện mặt kết quả d4_result_N.
-    /// </summary>
     public class DiceRoller : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer body;
@@ -75,7 +71,6 @@ namespace GoblinRevenge.Board
             return clickArea.OverlapPoint(world);
         }
 
-        /// <summary>Tung xúc xắc d4, trả kết quả 1–4 qua onResult khi animation kết thúc.</summary>
         public IEnumerator Roll(Action<int> onResult)
         {
             IsRolling = true;

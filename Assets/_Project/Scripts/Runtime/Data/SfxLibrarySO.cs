@@ -4,12 +4,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Data
 {
-    /// <summary>
-    /// Thư viện hiệu ứng âm thanh: danh sách AudioClip trong Assets/_Project/Audio/SFX, tra theo tên clip
-    /// (tên file không đuôi, ví dụ coin.wav → "coin").
-    /// Tự tạo / cập nhật bởi SfxLibraryBuilder (Editor) mỗi khi mở project hoặc thêm/xóa file trong Audio/SFX;
-    /// gọi tay: menu "Goblin Revenge/Audio/Refresh SFX Library". Muốn đổi tiếng: chép đè file .wav cùng tên.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_SfxLibrary", menuName = "Goblin Revenge/Audio/Sfx Library")]
     public class SfxLibrarySO : ScriptableObject
     {

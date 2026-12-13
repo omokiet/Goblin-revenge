@@ -5,19 +5,10 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// Bộ sinh bản đồ bàn cờ ngẫu nhiên theo từng Row cho mỗi run mới.
-    /// Quy tắc:
-    /// - Xáo trộn độc lập trong từng Row nên luôn giữ đúng số lượng từng loại ô của mỗi Row.
-    /// - Giữ cố định vị trí các ô đầu/cuối (Ô 1 Start, Ô 31 Boss), các ô góc dừng (Ô 11, Ô 21)
-    ///   và mọi ô có <see cref="BoardTileDataSO.FixedByDefault"/> bằng true.
-    /// - Không làm thay đổi asset <see cref="BoardLayoutSO"/> gốc.
-    /// </summary>
     public static class BoardMapGenerator
     {
         private const int MaxDistinctAttempts = 8;
 
-        /// <summary>Tạo seed ngẫu nhiên mới không bị trùng theo tick đồng hồ khi gọi liên tiếp.</summary>
         public static int CreateRandomSeed()
         {
             byte[] bytes = new byte[4];
@@ -29,10 +20,6 @@ namespace GoblinRevenge.Board
             return BitConverter.ToInt32(bytes, 0);
         }
 
-        /// <summary>
-        /// Sinh danh sách ô ngẫu nhiên theo Row từ <see cref="BoardLayoutSO"/> cho một run mới,
-        /// đảm bảo khác với <paramref name="previousRunTiles"/> nếu có thể và trả về seed đã dùng.
-        /// </summary>
         public static List<BoardTileDataSO> GenerateForNewRun(
             BoardLayoutSO layout,
             out int usedSeed,
@@ -43,10 +30,6 @@ namespace GoblinRevenge.Board
             return GenerateForNewRun(rows, out usedSeed, previousRunTiles, extraFixedIndices);
         }
 
-        /// <summary>
-        /// Sinh danh sách ô ngẫu nhiên theo Row từ danh sách Row thuần cho một run mới,
-        /// đảm bảo khác với <paramref name="previousRunTiles"/> nếu có thể và trả về seed đã dùng.
-        /// </summary>
         public static List<BoardTileDataSO> GenerateForNewRun(
             IReadOnlyList<IReadOnlyList<BoardTileDataSO>> rows,
             out int usedSeed,
@@ -75,14 +58,10 @@ namespace GoblinRevenge.Board
                 }
             }
 
-            // Trường hợp hiếm trên bàn cờ quá nhỏ: đổi chỗ 2 ô khác loại trong cùng 1 Row để đảm bảo khác run trước.
             ForceDifferentWithinRow(rows, fixedSet, generated);
             return generated;
         }
 
-        /// <summary>
-        /// Sinh danh sách ô ngẫu nhiên theo Row từ <see cref="BoardLayoutSO"/> với seed cố định (hỗ trợ tái lập khi test).
-        /// </summary>
         public static List<BoardTileDataSO> Generate(
             BoardLayoutSO layout,
             int seed,
@@ -92,9 +71,6 @@ namespace GoblinRevenge.Board
             return Generate(rows, seed, extraFixedIndices);
         }
 
-        /// <summary>
-        /// Sinh danh sách ô ngẫu nhiên theo Row từ danh sách Row thuần với seed cố định.
-        /// </summary>
         public static List<BoardTileDataSO> Generate(
             IReadOnlyList<IReadOnlyList<BoardTileDataSO>> rows,
             int seed,
@@ -105,7 +81,6 @@ namespace GoblinRevenge.Board
             return GenerateOnce(rows, totalTiles, fixedSet, new Random(seed));
         }
 
-        /// <summary>Kiểm tra hai chuỗi ô có cùng thứ tự loại ô hay không.</summary>
         public static bool AreTileSequencesEqual(
             IReadOnlyList<BoardTileDataSO> first,
             IReadOnlyList<BoardTileDataSO> second)

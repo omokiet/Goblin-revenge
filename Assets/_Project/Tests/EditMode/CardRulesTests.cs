@@ -11,7 +11,6 @@ using Random = System.Random;
 
 namespace GoblinRevenge.Tests.EditMode
 {
-    /// <summary>Test case TC-02 → TC-07: luật chọn ô và hiệu ứng của 6 Card cơ bản (+ Hoán đổi).</summary>
     public class CardRulesTests
     {
         private readonly List<Object> created = new List<Object>();
@@ -28,7 +27,6 @@ namespace GoblinRevenge.Tests.EditMode
             created.Clear();
         }
 
-        // TC-02
         [Test]
         public void LandingCard_MoveTo_GoesStraightToTarget_WithCornerStopOnTheWay()
         {
@@ -45,7 +43,6 @@ namespace GoblinRevenge.Tests.EditMode
             CollectionAssert.AreEqual(new[] { 10 }, move.StopIndices, "Đi ngang Ô 11 phải được hỏi dừng lại");
         }
 
-        // TC-03
         [Test]
         public void LandingCard_CannotTarget_RemovedOutOfRangeWrongTypeOrBoss()
         {
@@ -63,7 +60,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsFalse(CardRules.IsValidTarget(model, raid, 24), "Không nhắm ô phía sau");
         }
 
-        // TC-04
         [Test]
         public void ChangeTileType_OnlyMutableTilesAhead_AndOptionsExcludeStartBossAndCurrent()
         {
@@ -102,7 +98,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsTrue(CardRules.TargetCount(change) == 1);
         }
 
-        // TC-05
         [Test]
         public void ShuffleAhead_KeepsFixedRemovedAndBehindTiles_AndTileCounts()
         {
@@ -124,7 +119,6 @@ namespace GoblinRevenge.Tests.EditMode
             CollectionAssert.AreEquivalent(before, model.Tiles.ToArray(), "Tổng số mỗi loại ô không đổi");
         }
 
-        // TC-06
         [Test]
         public void ClearRoad_RemovesHpTileAhead_LandingThereDoesNothing()
         {
@@ -158,7 +152,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsFalse(model.SwapTiles(3, 10), "Không hoán đổi với ô góc");
         }
 
-        // TC-07
         [Test]
         public void EnteringBoss_ClearsUnusedCards()
         {
@@ -203,9 +196,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(2, offer.Cards.Count);
         }
 
-        // ---------------------------------------------------------------- Helpers
-
-        /// <summary>31 ô: Start, góc 11/21 Heal/Shop, Boss cuối, còn lại xen kẽ Quái / Vàng / Event.</summary>
         private BoardModel CreateBoard(int startIndex)
         {
             var tiles = new List<BoardTileDataSO>();
@@ -270,7 +260,6 @@ namespace GoblinRevenge.Tests.EditMode
 
     internal static class BoardModelTestExtensions
     {
-        /// <summary>Đặt thẳng dữ liệu ô cho test (bỏ qua luật ô cố định của SetTile).</summary>
         public static void SetTileForTest(this BoardModel model, int index, BoardTileDataSO tile)
         {
             var list = (List<BoardTileDataSO>)typeof(BoardModel)

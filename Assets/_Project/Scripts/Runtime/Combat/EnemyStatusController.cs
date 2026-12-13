@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>
-    /// Quản lý hiệu ứng 4 hệ Stone (Lửa, Băng, Độc, Điện) trên từng quái theo đúng thông số GDD.
-    /// Tự động gắn lên quái khi Player đánh trúng.
-    /// </summary>
     public class EnemyStatusController : MonoBehaviour
     {
         private const float DotTickEpsilon = 0.0001f;
@@ -23,20 +19,16 @@ namespace GoblinRevenge.Combat
         private IStatusTarget statusTarget;
         private IHealthReadable healthReadable;
 
-        // Fire
         private float burnTimer;
         private float burnTickTimer;
         private int burnDps;
         private bool burnIgnoreDefense;
 
-        // Ice
         private float slowTimer;
         private float slowPercent;
 
-        // Poison
         private readonly List<PoisonStack> poisonStacks = new List<PoisonStack>();
 
-        // Lightning (hiện badge ngắn khi bị giật)
         private float shockTimer;
 
         public bool IsBurning => burnTimer > 0f;
@@ -173,7 +165,6 @@ namespace GoblinRevenge.Combat
 
             if (poisonStacks.Count >= maxStacks)
             {
-                // Đã đạt giới hạn stack: làm mới lớp cũ nhất
                 PoisonStack oldest = poisonStacks[0];
                 oldest.RemainingDuration = duration;
                 oldest.TickTimer = 1f;
@@ -201,7 +192,6 @@ namespace GoblinRevenge.Combat
                 return;
             }
 
-            // Tìm tất cả quái còn sống trong phòng (không giới hạn tầm bán kính để sét nảy được sang Archer đứng xa).
             var candidates = new List<(MonoBehaviour mb, IStatusTarget target, float sqrDist)>();
             var seen = new HashSet<MonoBehaviour>();
             Vector3 origin = transform.position;
@@ -240,7 +230,6 @@ namespace GoblinRevenge.Combat
             for (int i = 0; i < count; i++)
             {
                 var entry = candidates[i];
-                // Điện gây % trên sát thương thực sau DEF của đòn vừa trúng → trừ thẳng không chia DEF lần 2
                 entry.target.ApplyStatusDamage(chainDamage, ignoreDefense: true);
                 CombatDamageEvents.RaiseDamage(entry.mb.transform.position + Vector3.up * 1.2f, chainDamage, StoneType.Lightning);
 
@@ -324,7 +313,6 @@ namespace GoblinRevenge.Combat
                 if (stack.TickTimer <= 0f)
                 {
                     stack.TickTimer += 1f;
-                    // 2 -> 4 -> 6 -> 8 -> 10 -> 12 HP/giây (bỏ qua DEF)
                     float tickDamage = stack.BaseDps + stack.TickCount * 2;
                     stack.TickCount++;
                     statusTarget.ApplyStatusDamage(tickDamage, ignoreDefense: true);

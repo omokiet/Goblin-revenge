@@ -8,11 +8,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Bảng chọn loại ô mới cho Card "Đổi hình dạng" (IMGUI).
-    /// Dùng: <c>yield return GameUi.Instance.TilePicker.ShowAndWait(options, current, picked => ...);</c>
-    /// Trả về null nếu người chơi hủy.
-    /// </summary>
     public class TileTypePicker : MonoBehaviour
     {
         private const float SlotSize = 170f;

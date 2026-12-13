@@ -8,13 +8,8 @@ using UnityEngine.TestTools;
 
 namespace GoblinRevenge.Tests.PlayMode
 {
-    /// <summary>
-    /// Luật cốt lõi của Boss King (GDD 3.6): sang Phase 2 tại 50% HP; đang thủ thì Light Attack bị chặn,
-    /// Heavy Attack phá thế (Boss choáng và vẫn mất máu). Chạy ở PlayMode vì Boss cần Awake/Start/Coroutine.
-    /// </summary>
     public class KingBossRulesTests
     {
-        // Qua đoạn intro (1.4s) và bất tử lúc xuất hiện (0.7s).
         private const float IntroWait = 1.6f;
 
         private GameObject playerGo;
@@ -63,11 +58,9 @@ namespace GoblinRevenge.Tests.PlayMode
             Assert.AreEqual(1, boss.Phase);
             Assert.AreEqual(950f, boss.MaxHp, 0.001f, "Chỉ số mặc định theo cấu hình cân bằng khi chưa gán EnemyDataSO.");
 
-            // DEF 50: 500 * 100/150 ≈ 333.3 → còn ≈ 616.7 HP (> 475) → vẫn Phase 1.
             boss.TakeDamage(500f, isHeavyAttack: true);
             Assert.AreEqual(1, boss.Phase);
 
-            // Thêm 200 → còn ≈ 416.7 HP (≤ 475) → Phase 2, bất tử trong lúc gầm chuyển phase.
             boss.TakeDamage(300f, isHeavyAttack: true);
             Assert.AreEqual(2, boss.Phase);
             Assert.IsTrue(boss.IsInvulnerable);

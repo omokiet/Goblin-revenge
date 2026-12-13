@@ -8,10 +8,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// HUD cho bàn cờ (IMGUI, không cần Canvas/asmdef UI): trạng thái lượt, thanh máu + vàng, nút Túi đồ,
-    /// hướng dẫn phím và màn đen khi chuyển cảnh.
-    /// </summary>
     public class BoardHud : MonoBehaviour
     {
         [SerializeField] private bool showPanel = true;
@@ -48,13 +44,10 @@ namespace GoblinRevenge.Board
         private GUIStyle tooltipBodyStyle;
         private readonly GUIContent tooltipContent = new GUIContent();
 
-        /// <summary>Nút "DÙNG CARD" trên panel có bấm được không (BoardController gán).</summary>
         public Func<bool> CardButtonEnabled { get; set; }
 
-        /// <summary>Gọi khi bấm nút "DÙNG CARD".</summary>
         public Action CardButtonClicked { get; set; }
 
-        /// <summary>Ghi chú nhỏ dưới nút Card (ví dụ "Đã dùng Card lượt này").</summary>
         public string CardButtonNote { get; set; }
 
         private UiThemeSO Theme => theme != null ? theme : GameUi.Instance != null ? GameUi.Instance.Theme : null;
@@ -69,7 +62,6 @@ namespace GoblinRevenge.Board
             hint = value ?? string.Empty;
         }
 
-        /// <summary>Hiện khung thông tin ô ngay cạnh con trỏ chuột (BoardController gọi khi rê lên ô).</summary>
         public void SetTileTooltip(BoardTileDataSO tile, string title, string body)
         {
             tooltipTile = tile;
@@ -96,7 +88,6 @@ namespace GoblinRevenge.Board
                 return;
             }
 
-            // Đang mở menu khác (thưởng, shop, card...) thì không bật Túi đồ chồng lên.
             if (GameUi.IsModalOpen && !GameUi.Instance.Inventory.IsOpen)
             {
                 return;
@@ -134,7 +125,6 @@ namespace GoblinRevenge.Board
 
             float scale = Screen.height / ReferenceHeight;
             Matrix4x4 previous = GUI.matrix;
-            // Căn theo mép phải màn hình 1920x1080 tham chiếu.
             float referenceWidth = Screen.width / scale;
             float offsetX = referenceWidth - 1920f;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -178,10 +168,8 @@ namespace GoblinRevenge.Board
                 GUI.Box(r, GUIContent.none, panelStyle);
             }
 
-            // Trạng thái lượt (BÀN CỜ / Ô hiện tại / Xúc xắc).
             GUI.Label(new Rect(r.x + 22f, r.y + 16f, r.width - 140f, 130f), status, statusStyle);
 
-            // Nút Túi đồ ở góc phải trên.
             var bagRect = new Rect(r.xMax - 108f, r.y + 14f, 86f, 86f);
             bool canOpen = GameUi.Instance != null && !GameUi.Instance.Reward.IsOpen && fadeAlpha < 0.01f;
             bool bagClicked = t != null && t.IconBag != null
@@ -194,7 +182,6 @@ namespace GoblinRevenge.Board
                 GameUi.Instance.Inventory.Toggle();
             }
 
-            // Thanh máu + vàng.
             HudWidgets.HpBar(new Rect(r.x + 20f, r.y + 152f, 400f, 64f), t);
             HudWidgets.GoldPlate(new Rect(r.x + 20f, r.y + 222f, 186f, 60f), t);
 
@@ -224,10 +211,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>
-        /// Khung thông tin ô (cùng kiểu panel trạng thái góc phải) đặt ngay cạnh con trỏ,
-        /// tự lật sang trái / lên trên khi sát mép màn hình.
-        /// </summary>
         private void DrawTileTooltip(float scale, float referenceWidth)
         {
             if (string.IsNullOrEmpty(tooltipTitle) || fadeAlpha > 0.01f || GameUi.IsModalOpen || scale <= 0f)
@@ -241,7 +224,6 @@ namespace GoblinRevenge.Board
                 return;
             }
 
-            // Toạ độ chuột (gốc dưới-trái, pixel) → toạ độ GUI tham chiếu cao 1080 (gốc trên-trái).
             Vector2 screen = mouse.position.ReadValue();
             var cursor = new Vector2(screen.x / scale, (Screen.height - screen.y) / scale);
 
@@ -296,7 +278,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Nút về màn hình bắt đầu ở góc trên bên trái (hỏi xác nhận vì sẽ bỏ run hiện tại).</summary>
         private void DrawHomeButton(UiThemeSO t)
         {
             if (fadeAlpha > 0.01f || string.IsNullOrEmpty(startMenuSceneName)

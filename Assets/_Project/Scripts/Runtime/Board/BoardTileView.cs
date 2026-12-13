@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>Hiển thị 1 ô trên bàn cờ: sprite loại ô, viền sáng khi là ô đáp, số thứ tự ô, hiệu ứng bị xóa.</summary>
     public class BoardTileView : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer tileRenderer;
@@ -74,7 +73,6 @@ namespace GoblinRevenge.Board
             ApplyHighlightState();
         }
 
-        /// <summary>Đánh dấu ô có thể chọn làm mục tiêu Card (viền xanh), <paramref name="hovered"/> = đang rê chuột (viền vàng).</summary>
         public void SetTargetable(bool value, bool hovered = false)
         {
             targetable = value && !IsRemoved;
@@ -82,7 +80,6 @@ namespace GoblinRevenge.Board
             ApplyHighlightState();
         }
 
-        /// <summary>Đổi sang dữ liệu ô mới (Card Đổi hình dạng / Xáo trộn / Hoán đổi) với hiệu ứng lật.</summary>
         public void ChangeData(BoardTileDataSO data, bool animate)
         {
             if (flipRoutine != null)
@@ -158,10 +155,6 @@ namespace GoblinRevenge.Board
             highlightRenderer.color = c;
         }
 
-        /// <summary>
-        /// Chuyển ô sang trạng thái đã xóa. Ô có PersistAfterClear (Start, Boss) giữ nguyên hình,
-        /// các ô khác đổi sang sprite tile_cleared.
-        /// </summary>
         public void SetRemoved(Sprite clearedSprite, bool animate)
         {
             if (IsRemoved)
@@ -218,7 +211,6 @@ namespace GoblinRevenge.Board
             for (float t = 0f; t < half; t += Time.deltaTime)
             {
                 float k = t / half;
-                // Bật lại có chút nảy.
                 transform.localScale = baseScale * (Mathf.Lerp(0.6f, 1f, k) + Mathf.Sin(k * Mathf.PI) * 0.08f);
                 yield return null;
             }

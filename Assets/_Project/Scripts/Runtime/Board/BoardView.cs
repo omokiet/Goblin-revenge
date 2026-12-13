@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>Sinh các ô bàn cờ từ BoardModel và đặt đúng vào các khe trên board_background.</summary>
     public class BoardView : MonoBehaviour
     {
         [SerializeField] private BoardTileView tilePrefab;
@@ -42,7 +41,6 @@ namespace GoblinRevenge.Board
                 view.transform.localPosition = BoardGeometry.GetTilePosition(i, stepsPerSide, halfExtent);
                 view.Setup(i, model.GetTile(i), tileSize);
 
-                // Ô đã xóa từ trước thì hiện luôn trạng thái xóa; ô đang chờ hiệu ứng xóa để PlayRemoval chạy.
                 if (model.IsRemoved(i) && !BoardRunState.IsRemovalVisualPending(i))
                 {
                     view.SetRemoved(clearedTileSprite, animate: false);
@@ -63,7 +61,6 @@ namespace GoblinRevenge.Board
             return view != null ? view.transform.position : transform.position;
         }
 
-        /// <summary>Chỉ bật highlight cho đúng 1 ô (truyền -1 để tắt hết).</summary>
         public void HighlightOnly(int index)
         {
             for (int i = 0; i < tileViews.Count; i++)
@@ -72,7 +69,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Cập nhật hình các ô vừa đổi loại (Card Đổi hình dạng / Xáo trộn / Hoán đổi).</summary>
         public void RefreshTiles(BoardModel model, IEnumerable<int> indices, bool animate = true)
         {
             if (model == null || indices == null)
@@ -90,7 +86,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Bật viền chọn mục tiêu cho các ô hợp lệ; <paramref name="hoveredIndex"/> sáng vàng.</summary>
         public void SetTargetables(ICollection<int> validIndices, int hoveredIndex)
         {
             for (int i = 0; i < tileViews.Count; i++)
@@ -108,7 +103,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Tìm ô gần điểm world nhất (trong nửa cạnh ô). Trả về -1 nếu không trúng ô nào.</summary>
         public int GetTileIndexAt(Vector3 worldPoint)
         {
             Transform parent = tileRoot != null ? tileRoot : transform;
