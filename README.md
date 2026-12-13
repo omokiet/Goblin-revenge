@@ -36,6 +36,7 @@ Người chơi điều khiển Knight Goblin tung xúc xắc bốn mặt (`d4`) 
 
 - Engine: Unity `6000.6.0f1` (Universal RP 2D `17.6.0`, kèm module Windows Build Support)
 - Hệ điều hành mục tiêu: Windows 10 / 11 (`1920x1080`)
+- Hệ điều hành Android 8 (16:9)
 - Packages chính: `com.unity.inputsystem` (`1.20.0`), `com.unity.ugui` (`2.6.0`), `com.unity.test-framework` (`1.8.0`)
 
 ### Các bước mở và chạy dự án
