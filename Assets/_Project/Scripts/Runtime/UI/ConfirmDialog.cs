@@ -6,11 +6,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Hộp thoại xác nhận dùng chung (IMGUI), nằm trên GameUi:
-    /// <c>GameUi.Instance.Confirm.Show("Tiêu đề", "Nội dung", "ĐỒNG Ý", () => ...);</c>
-    /// ENTER = đồng ý, ESC = huỷ.
-    /// </summary>
     public class ConfirmDialog : MonoBehaviour
     {
         private string title;
@@ -41,18 +36,12 @@ namespace GoblinRevenge.UI
             Sfx.Play(SfxId.UiOpen, 0.6f);
         }
 
-        /// <summary>Hộp thông báo 1 nút (ENTER / ESC đều đóng).</summary>
         public void ShowInfo(string dialogTitle, string dialogMessage, string okText = "OK", Action closed = null)
         {
             Show(dialogTitle, dialogMessage, okText, closed, okText, closed);
             singleButton = true;
         }
 
-        /// <summary>
-        /// Hỏi Có/Không rồi chờ người chơi trả lời (dùng trong coroutine).
-        /// <c>yield return ui.Confirm.AskAndWait("Tiêu đề", "Nội dung", "CÓ", "KHÔNG", yes => ...);</c>
-        /// Hộp thoại bị đóng ngang (đổi scene) được tính là "Không".
-        /// </summary>
         public IEnumerator AskAndWait(string dialogTitle, string dialogMessage, string yesText, string noText, Action<bool> answered)
         {
             bool? answer = null;
@@ -71,7 +60,6 @@ namespace GoblinRevenge.UI
             answered?.Invoke(answer.Value);
         }
 
-        /// <summary>Hiện thông báo 1 nút rồi chờ đóng (dùng trong coroutine).</summary>
         public IEnumerator InfoAndWait(string dialogTitle, string dialogMessage, string okText = "OK")
         {
             ShowInfo(dialogTitle, dialogMessage, okText);
@@ -105,7 +93,6 @@ namespace GoblinRevenge.UI
 
         private void Update()
         {
-            // Bỏ qua frame vừa mở để phím vừa bấm mở hộp thoại không tự đóng luôn.
             if (!IsOpen || Time.frameCount == openedFrame)
             {
                 return;

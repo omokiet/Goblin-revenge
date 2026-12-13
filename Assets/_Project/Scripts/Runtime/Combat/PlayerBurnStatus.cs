@@ -3,10 +3,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>
-    /// Quản lý hiệu ứng thiêu đốt (Burn DoT) gắn lên Player khi trúng Fireball của Draconic Knight.
-    /// Mỗi giây gây sát thương một lần trong thời gian hiệu lực và tự xóa khi hết giờ hoặc mục tiêu chết.
-    /// </summary>
     public class PlayerBurnStatus : MonoBehaviour
     {
         private const string BurnVisualObjectName = "BurnEffectVisual";
@@ -48,9 +44,6 @@ namespace GoblinRevenge.Combat
             Tick(Time.deltaTime);
         }
 
-        /// <summary>
-        /// Kích hoạt hoặc làm mới hiệu ứng thiêu đốt (giữ mức sát thương/giây cao nhất, không cộng dồn vô hạn).
-        /// </summary>
         public void ApplyBurn(float dps, float duration, Sprite effectSprite = null)
         {
             if (dps <= 0f || duration <= 0f)
@@ -76,7 +69,6 @@ namespace GoblinRevenge.Combat
             UpdateBurnVisual(effectSprite, active: true);
         }
 
-        /// <summary>Cập nhật đếm thời gian thiêu đốt theo bước thời gian dt (tách hàm riêng để Unit Test được).</summary>
         public void Tick(float dt)
         {
             if (!IsBurning || dt <= 0f)

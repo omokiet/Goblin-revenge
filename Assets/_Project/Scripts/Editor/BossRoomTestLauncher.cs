@@ -8,18 +8,11 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Editor
 {
-    /// <summary>
-    /// Test nhanh trận Boss King: mở Room01 (phòng của Ô 31), bật RoomTestSession rồi vào Play Mode.
-    /// Trong game có bảng BossTestHarness (F1–F12). Thoát Play thì mở lại scene đang làm trước đó.
-    /// Không có trong danh sách của GoblinToolsWindow nên "Run All Tools" không bao giờ gọi tới.
-    /// Không sửa scene hay prefab nào: cài đặt test chỉ sống trong SessionState cho đúng lần Play đó.
-    /// </summary>
     [InitializeOnLoad]
     public static class BossRoomTestLauncher
     {
         private const string BossRoomScenePath = "Assets/_Project/Scenes/Rooms/Room01.unity";
         private const string KingDataPath = "Assets/_Project/Data/Enemies/SO_Enemy_King.asset";
-        private const string BuildBossMenu = "Goblin Revenge/Enemies/Build Boss King Prefab";
         private const string ReturnSceneKey = "GoblinRevenge.RoomTest.ReturnScene";
 
         static BossRoomTestLauncher()
@@ -61,11 +54,11 @@ namespace GoblinRevenge.Editor
                 return;
             }
 
-            // Prefab Boss chưa gắn vào SO thì dựng trước, tránh vào phòng mà không có Boss.
             EnemyDataSO kingData = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(KingDataPath);
             if (kingData == null || kingData.Prefab == null)
             {
-                EditorApplication.ExecuteMenuItem(BuildBossMenu);
+                Debug.LogError($"[BossTest] {KingDataPath} chưa gắn prefab Boss King.");
+                return;
             }
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
@@ -92,7 +85,6 @@ namespace GoblinRevenge.Editor
                 return;
             }
 
-            // Dọn key phòng khi Play bị hủy trước khi runtime kịp đọc.
             SessionState.EraseBool(RoomTestSession.KeyBossTest);
             SessionState.EraseBool(RoomTestSession.KeyStartPhase2);
             SessionState.EraseBool(RoomTestSession.KeyGodMode);

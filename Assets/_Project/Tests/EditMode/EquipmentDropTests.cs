@@ -150,7 +150,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(15f, player.EffectiveDefense, 0.001f);
             Assert.AreEqual(14f, player.CalculateAttackDamage(14f), 0.001f);
 
-            // Nhặt Mũ (+50 Max HP): Max HP 200 -> 250, HP 150 -> 200.
             EquipmentDataSO helmet = CreateEquipment(EquipmentSlot.Helmet, "Mũ", "+50 Max HP", maxHp: 50);
             EquipmentDataSO prevHelmet = BoardRunState.Inventory.Equip(helmet);
             player.ApplyEquipmentPickedUp(helmet, prevHelmet);
@@ -158,13 +157,11 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(200f, player.currentHP, 0.001f);
             Assert.AreEqual(250f, BoardRunState.PlayerMaxHp, 0.001f);
 
-            // Nhặt trùng cùng Mũ: không cộng thêm máu miễn phí.
             EquipmentDataSO dupPrev = BoardRunState.Inventory.Equip(helmet);
             player.ApplyEquipmentPickedUp(helmet, dupPrev);
             Assert.AreEqual(250f, player.EffectiveMaxHp, 0.001f);
             Assert.AreEqual(200f, player.currentHP, 0.001f);
 
-            // Nhặt Giáp (+20 DEF): DEF 15 -> 35; nhận 135 sát thương => 135 * 100 / 135 = 100.
             EquipmentDataSO armor = CreateEquipment(EquipmentSlot.Armor, "Giáp", "+20 DEF", def: 20);
             EquipmentDataSO prevArmor = BoardRunState.Inventory.Equip(armor);
             player.ApplyEquipmentPickedUp(armor, prevArmor);
@@ -173,7 +170,6 @@ namespace GoblinRevenge.Tests.EditMode
             player.TakeDamage(135f);
             Assert.AreEqual(100f, player.currentHP, 0.01f);
 
-            // Nhặt Găng tay (+7 ATK): đòn Light 14 -> 21, đòn Heavy 46 -> 53.
             EquipmentDataSO gloves = CreateEquipment(EquipmentSlot.Gloves, "Găng tay", "+7 Attack", atk: 7);
             BoardRunState.Inventory.Equip(gloves);
             Assert.AreEqual(7f, player.BonusAttack, 0.001f);
@@ -199,14 +195,12 @@ namespace GoblinRevenge.Tests.EditMode
             textPopupHandler = (_, text, _) => popupMessages.Add(text);
             CombatDamageEvents.TextPopped += textPopupHandler;
 
-            // Pickup chưa gán dữ liệu không được nhặt.
             var emptyGo = new GameObject("Pickup_Empty");
             createdObjects.Add(emptyGo);
             emptyGo.AddComponent<CircleCollider2D>().isTrigger = true;
             EquipmentPickup emptyPickup = emptyGo.AddComponent<EquipmentPickup>();
             Assert.IsFalse(emptyPickup.TryCollect(player));
 
-            // Nhặt Găng tay qua TryCollect.
             EquipmentDataSO gloves = CreateEquipment(EquipmentSlot.Gloves, "Găng tay", "+7 Attack", atk: 7);
             var glovesGo = new GameObject("Pickup_Gloves");
             createdObjects.Add(glovesGo);
@@ -219,7 +213,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsFalse(glovesPickup.TryCollect(player), "Không thể nhặt cùng 1 pickup 2 lần");
             Assert.AreEqual(gloves, BoardRunState.Inventory.GetEquipment(EquipmentSlot.Gloves));
 
-            // Thu gom tự động mọi pickup còn lại trong phòng qua CollectAllInScene.
             EquipmentDataSO helmet = CreateEquipment(EquipmentSlot.Helmet, "Mũ", "+50 Max HP", maxHp: 50);
             var helmetGo = new GameObject("Pickup_Helmet");
             createdObjects.Add(helmetGo);

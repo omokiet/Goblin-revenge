@@ -6,13 +6,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Màn tổng kết cuối run (IMGUI): CHIẾN THẮNG khi hạ Boss, THẤT BẠI khi hết máu.
-    /// Chết trong phòng Boss có bản THẤT BẠI riêng (lời dẫn về Nhà vua).
-    /// Thống kê giống nhau ở mọi màn: Vàng, Stone, Card, Trang bị, Thời gian.
-    /// Rồi cho chọn CHƠI LẠI (run mới, map mới) hoặc về MÀN HÌNH CHÍNH.
-    /// Dùng: <c>GameUi.Instance.Result.Show(isVictory: true);</c> hoặc <c>ShowBossDefeat()</c>.
-    /// </summary>
     public class RunResultScreen : MonoBehaviour
     {
         [SerializeField] private string startMenuSceneName = "StartMenu";
@@ -33,7 +26,6 @@ namespace GoblinRevenge.UI
 
         public bool IsOpen { get; private set; }
 
-        /// <summary>Chết dưới tay Boss King: màn THẤT BẠI với lời dẫn riêng về Nhà vua.</summary>
         public void ShowBossDefeat()
         {
             Show(isVictory: false);
@@ -201,7 +193,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Hàng thông số: dải nâu đậm, chữ trắng có bóng để không chìm vào nền giấy.</summary>
         private static void DrawStat(ref float y, Rect panel, string label, string value)
         {
             var row = new Rect(panel.x + 120f, y, panel.width - 240f, 52f);

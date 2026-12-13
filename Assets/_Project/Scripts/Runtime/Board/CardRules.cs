@@ -3,12 +3,6 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// Luật chọn ô mục tiêu cho từng loại Card (thuần C#, có Unit Test).
-    /// - Card đáp vào ô: ô phía trước trong phạm vi N bước, đúng loại chỉ định, chưa xóa, không phải Boss.
-    /// - Card biến đổi (Đổi hình dạng / Dọn đường / Hoán đổi): chỉ ô phía trước, không cố định (1, 11, 21, 31), chưa xóa.
-    /// - Xáo trộn: không cần chọn ô, chỉ cần có ít nhất 2 ô xáo được.
-    /// </summary>
     public static class CardRules
     {
         public static bool NeedsTarget(CardDataSO card)
@@ -16,7 +10,6 @@ namespace GoblinRevenge.Board
             return card != null && card.EffectType != CardEffectType.ShuffleAhead;
         }
 
-        /// <summary>Card hoán đổi cần chọn 2 ô.</summary>
         public static int TargetCount(CardDataSO card)
         {
             if (card == null || !NeedsTarget(card))
@@ -27,7 +20,6 @@ namespace GoblinRevenge.Board
             return card.EffectType == CardEffectType.SwapTiles ? 2 : 1;
         }
 
-        /// <summary>Card có dùng được ngay bây giờ không (có ít nhất 1 mục tiêu hợp lệ).</summary>
         public static bool CanUse(BoardModel model, CardDataSO card)
         {
             if (model == null || card == null || model.IsAtLastTile)
@@ -46,7 +38,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Danh sách index ô hợp lệ. <paramref name="excludeIndex"/> dùng khi chọn ô thứ 2 của Card hoán đổi.</summary>
         public static List<int> GetValidTargets(BoardModel model, CardDataSO card, int excludeIndex = -1)
         {
             var result = new List<int>();
@@ -91,7 +82,6 @@ namespace GoblinRevenge.Board
                 return false;
             }
 
-            // Card biến đổi bàn cờ không bao giờ chạm ô cố định, kể cả khi dữ liệu Card thiếu nhóm.
             if (card.EffectType != CardEffectType.MoveToTileType && !model.IsMutableAhead(index))
             {
                 return false;
@@ -100,7 +90,6 @@ namespace GoblinRevenge.Board
             return true;
         }
 
-        /// <summary>Các loại ô người chơi được chọn khi dùng Card "Đổi hình dạng" (bỏ Start, Boss, ô bất lợi và loại hiện tại).</summary>
         public static List<BoardTileDataSO> GetChangeOptions(IEnumerable<BoardTileDataSO> catalog, BoardTileDataSO current)
         {
             var result = new List<BoardTileDataSO>();

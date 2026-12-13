@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>Quân tốt nhảy từng ô một (có vòng cung, bóng đổ co lại khi bay, nhún khi đáp).</summary>
     public class PawnMover : MonoBehaviour
     {
         [SerializeField] private Transform body;
@@ -26,7 +25,6 @@ namespace GoblinRevenge.Board
         private Vector3 bodyBaseScale = Vector3.one;
         private Vector3 shadowBaseScale = Vector3.one;
 
-        /// <summary>Gọi mỗi khi quân cờ đặt chân xuống 1 ô trên đường đi (chỉ để hiệu ứng, KHÔNG kích hoạt ô).</summary>
         public event Action<int> StepLanded;
 
         public bool IsMoving { get; private set; }
@@ -50,7 +48,6 @@ namespace GoblinRevenge.Board
             transform.position = tileCenter + standOffset;
         }
 
-        /// <summary>Đi lần lượt qua các ô (tileCenters[i] ứng với pathIndices[i]).</summary>
         public IEnumerator MoveAlong(IReadOnlyList<Vector3> tileCenters, IReadOnlyList<int> pathIndices)
         {
             IsMoving = true;

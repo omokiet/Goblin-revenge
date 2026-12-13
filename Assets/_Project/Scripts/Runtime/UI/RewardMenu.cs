@@ -8,11 +8,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Menu thưởng (IMGUI): bên trái 3 Stone, bên phải 3 Card, chỉ được chọn đúng 1 trong 6 rồi thêm vào Túi đồ.
-    /// Stone đã có thì lên cấp (tối đa Lv3); Card cộng thêm 1 lá. Không có nút bỏ qua.
-    /// Dùng: <c>yield return GameUi.Instance.Reward.ShowAndWait("PHÒNG ĐÃ SẠCH!");</c>
-    /// </summary>
     public class RewardMenu : MonoBehaviour
     {
         private const float SlotW = 240f;
@@ -33,18 +28,13 @@ namespace GoblinRevenge.UI
 
         public bool IsOpen { get; private set; }
 
-        /// <summary>Bắn ra sau khi người chơi nhận 1 món (StoneDataSO hoặc CardDataSO).</summary>
         public event Action<ScriptableObject> RewardClaimed;
 
-        /// <summary>Mở menu, chờ người chơi chọn 1 món, thêm vào kho rồi đóng. Bể thưởng rỗng thì bỏ qua.</summary>
         public IEnumerator ShowAndWait(string headline = "CHỌN PHẦN THƯỞNG")
         {
             return ShowAndWait(headline, null, -1, -1);
         }
 
-        /// <summary>
-        /// Mở menu với số lựa chọn tuỳ chỉnh (âm = theo RewardPoolSO). Ví dụ sự kiện đổi máu: 2 Stone + 2 Card.
-        /// </summary>
         public IEnumerator ShowAndWait(string headline, string subtitleText, int stoneChoices, int cardChoices)
         {
             GameUi ui = GameUi.Instance;
@@ -81,7 +71,6 @@ namespace GoblinRevenge.UI
             Sfx.Play(SfxId.RewardPick);
             Debug.Log($"[RewardMenu] Nhận: {DescribeReward(reward)}");
 
-            // Giữ khung sáng một nhịp cho người chơi thấy món vừa chọn.
             float holdUntil = Time.unscaledTime + PickedHoldDuration;
             while (Time.unscaledTime < holdUntil)
             {
@@ -153,7 +142,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Phím 1–3 = 3 ô Stone, 4–6 = 3 ô Card (bỏ qua ô trống nếu bể ít hơn 3).</summary>
         private int DisplayToIndex(int displaySlot)
         {
             if (displaySlot < 3)
@@ -164,8 +152,6 @@ namespace GoblinRevenge.UI
             int cardIndex = displaySlot - 3;
             return cardIndex < offer.Cards.Count ? offer.Stones.Count + cardIndex : -1;
         }
-
-        // ---------------------------------------------------------------- Draw
 
         private void OnGUI()
         {
@@ -242,7 +228,6 @@ namespace GoblinRevenge.UI
                 32, Color.white, 2.5f);
         }
 
-        /// <summary>Trả về true nếu chuột đang rê lên ô.</summary>
         private bool DrawStoneSlot(Rect rect, int index, StoneDataSO stone, UiThemeSO theme, int hotkey)
         {
             bool hover = picked < 0 && ImGuiKit.IsHover(rect);

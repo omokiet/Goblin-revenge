@@ -3,15 +3,10 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>
-    /// Sprite hiệu ứng vẽ bằng code (không cần file ảnh): vòng cảnh báo, hào quang, sóng lửa, vương miện...
-    /// Dùng cho Boss King khi chưa có asset riêng. Tạo 1 lần rồi cache.
-    /// </summary>
     public static class ProceduralSprites
     {
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
-        /// <summary>Vòng tròn viền dày (cảnh báo vùng đánh) – 1 world unit đường kính ở scale 1.</summary>
         public static Sprite Ring => GetOrCreate("ring", () => Build(128, 128, new Vector2(0.5f, 0.5f), 128f, (u, v) =>
         {
             float d = Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.5f) * (v - 0.5f)) * 2f;
@@ -20,7 +15,6 @@ namespace GoblinRevenge.Combat
             return new Color(1f, 1f, 1f, Mathf.Max(edge, fill));
         }));
 
-        /// <summary>Hình chữ nhật mờ 2 đầu (đường lướt của Sovereign Thrust) – pivot mép trái, dài 1 unit.</summary>
         public static Sprite Beam => GetOrCreate("beam", () => Build(128, 16, new Vector2(0f, 0.5f), 128f, (u, v) =>
         {
             float across = 1f - Mathf.Abs(v - 0.5f) * 2f;
@@ -28,7 +22,6 @@ namespace GoblinRevenge.Combat
             return new Color(1f, 1f, 1f, Mathf.Clamp01(across * 1.5f) * along);
         }));
 
-        /// <summary>Sóng lửa: lưỡi lửa cao dần về phía trước, pivot chân giữa. Rộng 1.6 unit, cao 1.2 unit.</summary>
         public static Sprite FlameWave => GetOrCreate("flame_wave", () => Build(128, 96, new Vector2(0.5f, 0f), 80f, (u, v) =>
         {
             float height = Mathf.Lerp(0.35f, 1f, u) * (0.85f + 0.15f * Mathf.Sin(u * 31f));

@@ -77,8 +77,6 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void ApplyDefense_UsesDefenseFormulaWithK100()
         {
-            // Công thức dùng chung cho Player (PlayerController.TakeDamage) và mọi quái.
-            // 100 * (100 / (100 + 25)) = 80
             Assert.AreEqual(80f, DamageCalculator.ApplyDefense(100f, 25f), 0.0001f);
             Assert.AreEqual(80f, DamageCalculator.ApplyDefense(100f, 25f, 100f), 0.0001f);
             Assert.AreEqual(0f, DamageCalculator.ApplyDefense(-10f, 25f), 0.0001f);

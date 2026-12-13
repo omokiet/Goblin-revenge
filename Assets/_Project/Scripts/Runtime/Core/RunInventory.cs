@@ -4,7 +4,6 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Core
 {
-    /// <summary>Một Stone người chơi đang sở hữu kèm cấp hiện tại (Lv1 → Lv3).</summary>
     [Serializable]
     public class OwnedStone
     {
@@ -20,7 +19,6 @@ namespace GoblinRevenge.Core
         public bool IsMaxLevel => Level >= StoneDataSO.MaxLevel;
     }
 
-    /// <summary>Một nhóm Card giống nhau trong túi đồ (để hiển thị "x2", "x3"...).</summary>
     public readonly struct CardStack
     {
         public readonly CardDataSO Card;
@@ -33,24 +31,17 @@ namespace GoblinRevenge.Core
         }
     }
 
-    /// <summary>
-    /// Kho đồ trong 1 run: Stone (nhặt trùng thì lên cấp, tối đa Lv3), Card (không giới hạn),
-    /// Trang bị 3 ô Mũ / Giáp / Găng (mỗi ô 1 món, nhặt món cùng ô thì thay thế).
-    /// Logic thuần C#, không phụ thuộc scene — BoardRunState giữ 1 instance sống qua các lần chuyển cảnh.
-    /// </summary>
     public class RunInventory
     {
         private readonly List<OwnedStone> stones = new List<OwnedStone>();
         private readonly List<CardDataSO> cards = new List<CardDataSO>();
         private readonly Dictionary<EquipmentSlot, EquipmentDataSO> equipment = new Dictionary<EquipmentSlot, EquipmentDataSO>();
 
-        /// <summary>Bắn ra mỗi khi kho thay đổi (UI có thể dùng để làm mới).</summary>
         public event Action Changed;
 
         public IReadOnlyList<OwnedStone> Stones => stones;
         public IReadOnlyList<CardDataSO> Cards => cards;
 
-        /// <summary>Thứ tự 3 ô trang bị hiển thị trong Túi đồ (Mũ, Giáp, Găng) – mỗi ô tối đa 1 món.</summary>
         public static readonly EquipmentSlot[] EquipmentSlots = { EquipmentSlot.Helmet, EquipmentSlot.Armor, EquipmentSlot.Gloves };
 
         public int StoneCount => stones.Count;
@@ -58,7 +49,6 @@ namespace GoblinRevenge.Core
         public int EquippedCount => equipment.Count;
         public bool IsEmpty => stones.Count == 0 && cards.Count == 0 && equipment.Count == 0;
 
-        /// <summary>Tổng Max HP cộng thêm từ toàn bộ trang bị đang mặc.</summary>
         public int TotalBonusMaxHp
         {
             get
@@ -76,7 +66,6 @@ namespace GoblinRevenge.Core
             }
         }
 
-        /// <summary>Tổng Phòng thủ (DEF) cộng thêm từ toàn bộ trang bị đang mặc.</summary>
         public int TotalBonusDefense
         {
             get
@@ -94,7 +83,6 @@ namespace GoblinRevenge.Core
             }
         }
 
-        /// <summary>Tổng Tấn công (ATK) cộng thêm vào mỗi đòn đánh từ toàn bộ trang bị đang mặc.</summary>
         public int TotalBonusAttack
         {
             get
@@ -112,9 +100,6 @@ namespace GoblinRevenge.Core
             }
         }
 
-        // ---------------------------------------------------------------- Stone
-
-        /// <summary>Cấp hiện tại của Stone (0 = chưa có).</summary>
         public int GetStoneLevel(StoneDataSO stone)
         {
             OwnedStone owned = FindStone(stone);
@@ -126,10 +111,6 @@ namespace GoblinRevenge.Core
             return GetStoneLevel(stone) >= StoneDataSO.MaxLevel;
         }
 
-        /// <summary>
-        /// Thêm Stone: chưa có → Lv1, đã có → lên 1 cấp. Đã Lv3 thì không đổi.
-        /// Trả về cấp sau khi thêm (0 nếu stone null).
-        /// </summary>
         public int AddStone(StoneDataSO stone)
         {
             if (stone == null)
@@ -155,7 +136,6 @@ namespace GoblinRevenge.Core
             return owned.Level;
         }
 
-        /// <summary>Giảm 1 cấp Stone (luật mất Stone đã chốt: giảm cấp). Về 0 thì bỏ khỏi kho. Trả về cấp mới.</summary>
         public int DowngradeStone(StoneDataSO stone)
         {
             OwnedStone owned = FindStone(stone);
@@ -173,8 +153,6 @@ namespace GoblinRevenge.Core
             Changed?.Invoke();
             return Math.Max(0, owned.Level);
         }
-
-        // ---------------------------------------------------------------- Card
 
         public void AddCard(CardDataSO card)
         {
@@ -212,7 +190,6 @@ namespace GoblinRevenge.Core
             return count;
         }
 
-        /// <summary>Gom Card giống nhau thành từng nhóm, giữ thứ tự nhặt lần đầu.</summary>
         public List<CardStack> GetCardStacks()
         {
             var order = new List<CardDataSO>();
@@ -240,7 +217,6 @@ namespace GoblinRevenge.Core
             return result;
         }
 
-        /// <summary>Vào ô Boss: mất toàn bộ Card chưa dùng.</summary>
         public void ClearCards()
         {
             if (cards.Count == 0)
@@ -252,21 +228,16 @@ namespace GoblinRevenge.Core
             Changed?.Invoke();
         }
 
-        // ---------------------------------------------------------------- Equipment
-
-        /// <summary>Món đang mặc ở ô <paramref name="slot"/> (null = trống).</summary>
         public EquipmentDataSO GetEquipment(EquipmentSlot slot)
         {
             return equipment.TryGetValue(slot, out EquipmentDataSO item) ? item : null;
         }
 
-        /// <summary>Kiểm tra người chơi có đang mặc đúng món trang bị này hay không.</summary>
         public bool HasEquipment(EquipmentDataSO item)
         {
             return item != null && GetEquipment(item.Slot) == item;
         }
 
-        /// <summary>Mặc trang bị vào đúng ô của nó; ô đã có đồ thì thay thế. Trả về món cũ ở ô đó (nếu có).</summary>
         public EquipmentDataSO Equip(EquipmentDataSO item)
         {
             if (item == null)
@@ -284,7 +255,6 @@ namespace GoblinRevenge.Core
             return previous;
         }
 
-        /// <summary>Tháo trang bị ở ô <paramref name="slot"/>, trả về món vừa tháo.</summary>
         public EquipmentDataSO Unequip(EquipmentSlot slot)
         {
             EquipmentDataSO previous = GetEquipment(slot);
@@ -296,8 +266,6 @@ namespace GoblinRevenge.Core
 
             return previous;
         }
-
-        // ---------------------------------------------------------------- Run
 
         public void Clear()
         {

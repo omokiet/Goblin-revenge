@@ -18,8 +18,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     public AnimationClip walkAnim;
     public AnimationClip runAnim;
     public AnimationClip dashAnim;
-    public AnimationClip[] lightComboAnims = new AnimationClip[4]; // 4 đòn đánh nhẹ
-    public AnimationClip[] heavyComboAnims = new AnimationClip[2]; // 2 đòn đánh nặng
+    public AnimationClip[] lightComboAnims = new AnimationClip[4];
+    public AnimationClip[] heavyComboAnims = new AnimationClip[2];
     public AnimationClip hurtAnim;
     public AnimationClip deathAnim;
 
@@ -69,28 +69,21 @@ public class PlayerController : MonoBehaviour, IDamageable
     public Vector2 MoveInput => moveInput;
     public Func<float, bool> DamageInterceptor { get; set; }
 
-    /// <summary>Max HP thực tế sau khi cộng thêm chỉ số từ trang bị đang mặc (ví dụ Mũ +50 Max HP).</summary>
     public float EffectiveMaxHp => playerData != null
         ? Mathf.Max(1f, playerData.MaxHp + BoardRunState.Inventory.TotalBonusMaxHp)
         : 0f;
 
-    /// <summary>DEF thực tế sau khi cộng thêm chỉ số từ trang bị đang mặc (ví dụ Giáp +20 DEF).</summary>
     public float EffectiveDefense => playerData != null
         ? Mathf.Max(0f, playerData.Defense + BoardRunState.Inventory.TotalBonusDefense)
         : 0f;
 
-    /// <summary>ATK cộng thêm vào mỗi đòn đánh từ trang bị đang mặc (ví dụ Găng tay +7 ATK).</summary>
     public float BonusAttack => BoardRunState.Inventory.TotalBonusAttack;
 
-    /// <summary>Tính sát thương đòn đánh sau khi cộng thêm Attack từ trang bị.</summary>
     public float CalculateAttackDamage(float baseDamage)
     {
         return Mathf.Max(0f, baseDamage + BonusAttack);
     }
 
-    /// <summary>
-    /// Cập nhật máu hiện tại và Max HP ngay lập tức khi vừa nhặt/mặc trang bị mới (tránh hồi máu khi nhặt trùng món cũ).
-    /// </summary>
     public void ApplyEquipmentPickedUp(EquipmentDataSO equippedItem, EquipmentDataSO previousItem)
     {
         if (playerData == null || equippedItem == null)
@@ -225,7 +218,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         rb.MovePosition(ClampPositionToWalkableZone(rb.position + velocity * Time.fixedDeltaTime));
     }
 
-
     private void UpdateMovementAnimation()
     {
         if (isAttacking || isDashing) return;
@@ -354,7 +346,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         {
             RaycastHit2D hit = dashCastHits[i];
             if (hit.collider == null || hit.collider.isTrigger) continue;
-            // Dash vẫn lướt xuyên quái (i-frame), chỉ dừng trước tường WalkableZone / vật cản môi trường.
             if (hit.collider.GetComponentInParent<IDamageable>() != null) continue;
 
             if (hit.distance < minDist)
@@ -514,7 +505,6 @@ public class PlayerController : MonoBehaviour, IDamageable
             TriggerHitstop(hitstopDuration);
         }
 
-        // Dùng chính độ dài của Animation Clip nếu có, nếu không thì dùng FallbackAttackDuration
         float totalWaitTime = (clip != null) ? clip.length : playerData.FallbackAttackDuration;
         float remainingWait = Mathf.Max(0f, totalWaitTime - lungeElapsed);
         if (remainingWait > 0f)
@@ -604,7 +594,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         }
         else if (hitAny)
         {
-            // Trúng nhưng không mất máu: bị khiên / thế thủ chặn.
             GoblinRevenge.Core.Sfx.Play(GoblinRevenge.Core.SfxId.GuardBlock);
         }
 
@@ -628,7 +617,6 @@ public class PlayerController : MonoBehaviour, IDamageable
 
         target.TakeDamage(rawDamage, isHeavyAttack);
 
-        // Đòn đánh nhẹ bị đỡ gây 0 sát thương HP và không được kích hoạt số sát thương hay hiệu ứng Stone xuyên khiên.
         if (health != null && health.CurrentHp >= hpBefore)
         {
             return false;
@@ -652,8 +640,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         return true;
     }
 
-    // Bom tự sát của Jester bám vào Player 1 giây trước khi nổ,
-    // nên cần cơ chế làm choáng ngắt gọn đòn đánh và Dash đang thực hiện.
     public void ApplyStun(float duration)
     {
         if (isDead || duration <= 0f) return;
@@ -675,7 +661,6 @@ public class PlayerController : MonoBehaviour, IDamageable
     public void TakeDamage(float rawDamage, bool isHeavyAttack = false)
     {
         if (isDead || IsInvulnerable || playerData == null || rawDamage <= 0f) return;
-        // Chạy sau IsInvulnerable để i-frame Dash hợp lệ không làm thua thử thách No Damage, và trước SavePlayerHp.
         if (DamageInterceptor != null && DamageInterceptor(rawDamage)) return;
 
         float actualDamage = DamageCalculator.ApplyDefense(rawDamage, EffectiveDefense, playerData.DefenseConstantK);
@@ -694,10 +679,6 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (hurtAnim != null) PlayAnimation(hurtAnim);
     }
 
-    /// <summary>
-    /// Nhận sát thương theo thời gian từ hiệu ứng trạng thái (ví dụ Burn của Draconic Knight)
-    /// mà không bị chặn bởi i-frame Dash và không làm gián đoạn animation hành động hiện tại.
-    /// </summary>
     public float ApplyStatusDamage(float rawDamage, bool ignoreDefense = false)
     {
         if (isDead || playerData == null || rawDamage <= 0f) return 0f;

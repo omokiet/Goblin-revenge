@@ -9,11 +9,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Menu chọn Card để dùng trên bàn cờ (IMGUI). Card không có mục tiêu hợp lệ bị làm mờ.
-    /// Dùng: <c>yield return GameUi.Instance.Cards.ShowAndWait(card => CardRules.CanUse(model, card), c => chosen = c);</c>
-    /// Trả về null nếu người chơi đóng menu.
-    /// </summary>
     public class CardMenu : MonoBehaviour
     {
         private const float CardW = 200f;
@@ -181,7 +176,6 @@ namespace GoblinRevenge.UI
                 22, ImGuiKit.DarkBrown, TextAnchor.MiddleCenter, true, false);
 
             int rows = Mathf.CeilToInt(stacks.Count / (float)PerRow);
-            // 1 hàng: Card to; 2 hàng: thu nhỏ để không đè lên khung mô tả.
             float ch = rows <= 1 ? CardH : 195f;
             float cw = ch * (CardW / CardH);
             float gridTop = panel.y + (rows <= 1 ? 230f : 150f);

@@ -5,11 +5,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Bộ hàm vẽ IMGUI dùng chung (cùng hướng với BoardHud: không cần Canvas / package UI).
-    /// Mọi toạ độ tính trên khung tham chiếu 1920x1080, tự co giãn theo màn hình.
-    /// Chỉ gọi trong OnGUI.
-    /// </summary>
     public static class ImGuiKit
     {
         public const float RefWidth = 1920f;
@@ -29,12 +24,6 @@ namespace GoblinRevenge.UI
         private static UiThemeSO editorTheme;
 #endif
 
-        // ---------------------------------------------------------------- Theme
-
-        /// <summary>
-        /// Theme của GameUi. Khi chạy thẳng scene phòng trong Editor (chưa qua StartMenu/Board nên chưa có GameUi)
-        /// thì lấy SO_UiTheme trong project (kèm thư viện SFX) để UI vẫn đúng giao diện game. Bản build không đổi.
-        /// </summary>
         public static UiThemeSO ResolveTheme()
         {
             if (GameUi.Instance != null && GameUi.Instance.Theme != null)
@@ -69,9 +58,6 @@ namespace GoblinRevenge.UI
 #endif
         }
 
-        // ---------------------------------------------------------------- Reference space
-
-        /// <summary>Scale + căn giữa khung 1920x1080 (letterbox). Trả về matrix cũ để PopMatrix.</summary>
         public static Matrix4x4 PushCentered()
         {
             Matrix4x4 previous = GUI.matrix;
@@ -87,7 +73,6 @@ namespace GoblinRevenge.UI
             GUI.matrix = previous;
         }
 
-        /// <summary>Phủ màu toàn màn hình (gọi khi chưa push matrix).</summary>
         public static void DimScreen(float alpha)
         {
             if (Event.current.type != EventType.Repaint || alpha <= 0.001f)
@@ -101,7 +86,6 @@ namespace GoblinRevenge.UI
             GUI.color = old;
         }
 
-        /// <summary>Chặn click xuyên qua vùng (vd. modal) xuống các control IMGUI bên dưới.</summary>
         public static void BlockInput(Rect rect)
         {
             Event e = Event.current;
@@ -110,8 +94,6 @@ namespace GoblinRevenge.UI
                 e.Use();
             }
         }
-
-        // ---------------------------------------------------------------- Textures
 
         public static void Tex(Rect rect, Texture texture, float alpha = 1f, ScaleMode mode = ScaleMode.ScaleToFit)
         {
@@ -151,7 +133,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Vẽ texture kéo giãn kiểu 9-slice (giữ nguyên góc).</summary>
         public static void NineSlice(Rect rect, Texture2D texture, int border)
         {
             if (texture == null || Event.current.type != EventType.Repaint)
@@ -169,7 +150,6 @@ namespace GoblinRevenge.UI
             style.Draw(rect, GUIContent.none, false, false, false, false);
         }
 
-        /// <summary>Panel 9-slice: border vẽ ra theo <paramref name="drawBorder"/> px (texture được scale tương ứng).</summary>
         public static void Panel(Rect rect, Texture2D texture, int sourceBorder, float drawBorder)
         {
             if (texture == null)
@@ -177,15 +157,12 @@ namespace GoblinRevenge.UI
                 return;
             }
 
-            // GUIStyle 9-slice vẽ góc đúng kích thước pixel nguồn → scale cục bộ để góc to/nhỏ theo drawBorder.
             float k = Mathf.Max(0.05f, drawBorder / Mathf.Max(1, sourceBorder));
             Matrix4x4 previous = GUI.matrix;
             GUI.matrix = previous * Matrix4x4.TRS(new Vector3(rect.x, rect.y, 0f), Quaternion.identity, new Vector3(k, k, 1f));
             NineSlice(new Rect(0f, 0f, rect.width / k, rect.height / k), texture, sourceBorder);
             GUI.matrix = previous;
         }
-
-        // ---------------------------------------------------------------- Text
 
         private static GUIStyle TextStyle
         {
@@ -228,7 +205,6 @@ namespace GoblinRevenge.UI
             style.Draw(rect, tempContent, false, false, false, false);
         }
 
-        /// <summary>Chữ có viền đậm (vẽ 8 hướng) cho tiêu đề trên banner.</summary>
         public static void OutlinedText(Rect rect, string text, int size, Color color, float outline = 2.5f,
             TextAnchor anchor = TextAnchor.MiddleCenter)
         {
@@ -261,8 +237,6 @@ namespace GoblinRevenge.UI
             style.Draw(rect, tempContent, false, false, false, false);
         }
 
-        // ---------------------------------------------------------------- Buttons
-
         public static bool IsHover(Rect rect)
         {
             return rect.Contains(Event.current.mousePosition);
@@ -273,13 +247,11 @@ namespace GoblinRevenge.UI
             return new Rect(rect.x - amount, rect.y - amount, rect.width + amount * 2f, rect.height + amount * 2f);
         }
 
-        /// <summary>Vùng bấm trong suốt (không vẽ gì). Trả về true khi click.</summary>
         public static bool HitArea(Rect rect)
         {
             return GUI.Button(rect, GUIContent.none, GUIStyle.none);
         }
 
-        /// <summary>Nút dùng texture của game (gold / green / red...). Hover phóng nhẹ, giữ chuột đổi sang texture "pressed".</summary>
         public static bool Button(Rect rect, string label, Texture2D normal, Texture2D pressed, int fontSize,
             Color textColor, bool enabled = true, Texture2D disabled = null)
         {
@@ -305,7 +277,6 @@ namespace GoblinRevenge.UI
             return clicked && enabled;
         }
 
-        /// <summary>Nút chỉ là 1 icon (túi đồ, nút đóng...).</summary>
         public static bool IconButton(Rect rect, Texture icon)
         {
             bool hover = IsHover(rect);
@@ -319,12 +290,6 @@ namespace GoblinRevenge.UI
             return clicked;
         }
 
-        // ---------------------------------------------------------------- Game items
-
-        /// <summary>
-        /// Vẽ lá Card đầy đủ: ảnh Card (khung + art) rồi điền tên vào băng tiêu đề và mô tả vào ô chữ trống phía dưới.
-        /// Toạ độ băng chữ đo theo ảnh Card 384x512 trong Art/Items/Cards/Full.
-        /// </summary>
         public static void Card(Rect rect, CardDataSO card, bool showDescription, Texture2D fallbackBack = null)
         {
             if (card == null)
@@ -356,7 +321,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Icon Stone ở đúng cấp + huy hiệu cấp (Lv1–Lv3) ở góc.</summary>
         public static void Stone(Rect rect, StoneDataSO stone, int level, UiThemeSO theme, bool showBadge = true)
         {
             if (stone == null)
@@ -380,7 +344,6 @@ namespace GoblinRevenge.UI
         }
     }
 
-    /// <summary>Trạng thái chuột trái qua Input System (project chỉ bật Input System mới).</summary>
     internal static class PointerState
     {
         public static bool IsLeftDown()

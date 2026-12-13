@@ -4,14 +4,11 @@ using UnityEngine;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>Thanh máu và bảng vàng của người chơi (đọc trực tiếp từ BoardRunState). Dùng cho HUD Bàn cờ và Túi đồ.</summary>
     public static class HudWidgets
     {
-        // Vùng rãnh bên trong hp_bar_frame.png (520x84) và gold_plate.png (260x84), tính theo tỉ lệ ảnh.
         private static readonly Rect HpTrack = new Rect(0.158f, 0.25f, 0.806f, 0.49f);
         private static readonly Rect GoldText = new Rect(0.32f, 0.12f, 0.62f, 0.7f);
 
-        /// <summary>Thanh máu người chơi theo trạng thái run (bàn cờ, túi đồ).</summary>
         public static void HpBar(Rect rect, UiThemeSO theme)
         {
             float hp = BoardRunState.HasPlayerState ? BoardRunState.PlayerCurrentHp : 0f;
@@ -19,10 +16,6 @@ namespace GoblinRevenge.UI
             HpBar(rect, theme, hp, maxHp);
         }
 
-        /// <summary>
-        /// Thanh máu với giá trị truyền vào. <paramref name="trailPercent"/> (0–1) vẽ phần máu vừa mất
-        /// bằng hp_bar_fill_damage phía sau phần máu còn lại; để âm nếu không dùng.
-        /// </summary>
         public static void HpBar(Rect rect, UiThemeSO theme, float hp, float maxHp, float trailPercent = -1f)
         {
             float pct = maxHp > 0f ? Mathf.Clamp01(hp / maxHp) : 0f;
@@ -30,7 +23,6 @@ namespace GoblinRevenge.UI
 
             if (theme == null || theme.HpBarFrame == null)
             {
-                // Không có theme (vd. chạy thẳng scene phòng): vẽ thanh đơn giản.
                 ImGuiKit.Tint(rect, Texture2D.whiteTexture, new Color(0.12f, 0.07f, 0.12f, 0.9f));
                 var inner = new Rect(rect.x + 4f, rect.y + 4f, rect.width - 8f, rect.height - 8f);
                 ImGuiKit.Tint(new Rect(inner.x, inner.y, inner.width * pct, inner.height), Texture2D.whiteTexture,
@@ -75,7 +67,6 @@ namespace GoblinRevenge.UI
         }
     }
 
-    /// <summary>Mô tả ngắn hiệu ứng Stone theo cấp (dùng trong Túi đồ và Menu thưởng).</summary>
     public static class StoneText
     {
         public static string Describe(StoneDataSO stone, int level)
@@ -106,7 +97,6 @@ namespace GoblinRevenge.UI
                     break;
             }
 
-            // Số liệu theo cấp đã đủ ý; chỉ dùng Description của SO khi loại Stone chưa có mô tả riêng.
             return string.IsNullOrEmpty(detail) ? stone.Description : $"Khi đánh trúng: {detail}";
         }
     }

@@ -9,7 +9,6 @@ namespace GoblinRevenge.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     public class ArcherEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
@@ -194,7 +193,6 @@ namespace GoblinRevenge.Enemies
             if (isAttacking && isHeavyAttack && (isPerformingMelee || interruptedByHeavy))
             {
                 CancelCurrentAction();
-                // Push nextAttackTime forward so interrupting melee/burst does not allow an instant retry next frame.
                 nextAttackTime = Mathf.Max(nextAttackTime, Time.time + attackCooldown);
             }
 

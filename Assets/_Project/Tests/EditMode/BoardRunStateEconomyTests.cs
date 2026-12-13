@@ -8,7 +8,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Tests.EditMode
 {
-    /// <summary>Vàng (Shop mua đồ / đổi hàng) và hồi máu (ô 11/21, sự kiện Bàn thờ) của run.</summary>
     public class BoardRunStateEconomyTests
     {
         private readonly List<Object> createdObjects = new List<Object>();
@@ -126,7 +125,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(0, shop.CurrentRerollCost);
             Assert.AreEqual(2, shop.CurrentOffer.Count);
 
-            // Lần reroll đầu miễn phí, sau đó tốn 2 vàng.
             Assert.IsTrue(shop.TryReroll(pool));
             Assert.AreEqual(17, BoardRunState.Gold);
             Assert.AreEqual(2, shop.CurrentRerollCost);
@@ -134,18 +132,15 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsTrue(shop.TryReroll(pool));
             Assert.AreEqual(15, BoardRunState.Gold);
 
-            // Mua Stone (15 vàng) thành công, slot chuyển sang đã mua và không mua lại được.
             Assert.IsTrue(shop.TryBuy(0));
             Assert.AreEqual(0, BoardRunState.Gold);
             Assert.AreEqual(1, BoardRunState.Inventory.GetStoneLevel(fire));
             Assert.IsTrue(shop.IsSlotSold(0));
             Assert.IsFalse(shop.TryBuy(0));
 
-            // Thiếu vàng -> không reroll và không mua thêm được.
             Assert.IsFalse(shop.TryReroll(pool));
             Assert.IsFalse(shop.TryBuy(1));
 
-            // Stone đã đạt Lv3 thì bị chặn mua dù đủ vàng.
             BoardRunState.AddGold(50);
             BoardRunState.Inventory.AddStone(fire);
             BoardRunState.Inventory.AddStone(fire);

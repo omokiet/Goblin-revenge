@@ -24,7 +24,6 @@ namespace GoblinRevenge.Combat
             RaisePopupText(worldPos, text, GetElementColor(element));
         }
 
-        /// <summary>Hiển thị chữ nổi tùy chỉnh trên HUD (ví dụ thông báo nhặt trang bị).</summary>
         public static void RaisePopupText(Vector3 worldPos, string text, Color color)
         {
             if (string.IsNullOrEmpty(text))
@@ -45,13 +44,13 @@ namespace GoblinRevenge.Combat
             switch (element.Value)
             {
                 case StoneType.Fire:
-                    return new Color(1f, 0.28f, 0.22f);      // Đỏ
+                    return new Color(1f, 0.28f, 0.22f);
                 case StoneType.Ice:
-                    return new Color(0.28f, 0.78f, 1f);      // Xanh dương
+                    return new Color(0.28f, 0.78f, 1f);
                 case StoneType.Lightning:
-                    return new Color(1f, 0.88f, 0.20f);      // Vàng
+                    return new Color(1f, 0.88f, 0.20f);
                 case StoneType.Poison:
-                    return new Color(0.76f, 0.35f, 1f);      // Tím
+                    return new Color(0.76f, 0.35f, 1f);
                 default:
                     return Color.white;
             }

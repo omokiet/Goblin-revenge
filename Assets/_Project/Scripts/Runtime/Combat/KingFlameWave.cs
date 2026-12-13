@@ -3,10 +3,8 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>Hàm tiện ích vị trí chân nhân vật (đáy collider rắn) để so làn đi giữa các nhân vật khác kích thước.</summary>
     public static class CombatGeometry
     {
-        /// <summary>Điểm giữa đáy collider rắn (không trigger) trên chính object; không có thì lấy transform.position.</summary>
         public static Vector2 GetFootPoint(Component owner)
         {
             if (owner == null)
@@ -42,14 +40,12 @@ namespace GoblinRevenge.Combat
             return owner.transform.position;
         }
 
-        /// <summary>Kiểm tra mục tiêu có đang ở phía trước hướng mặt hiện tại (chừa một khoảng lệch nhỏ cho vùng cận chiến).</summary>
         public static bool IsTargetInFront(Vector2 deltaToTarget, float facingDirection, float backTolerance = 0.4f)
         {
             float dir = facingDirection >= 0f ? 1f : -1f;
             return deltaToTarget.x * dir >= -Mathf.Max(0f, backTolerance);
         }
 
-        /// <summary>Hủy object an toàn trong cả PlayMode (Destroy) lẫn EditMode test (SetActive(false)).</summary>
         public static void Despawn(GameObject target)
         {
             if (target == null)
@@ -67,7 +63,6 @@ namespace GoblinRevenge.Combat
             }
         }
 
-        /// <summary>Kiểm tra điểm nằm trong đa giác khép kín (ray casting).</summary>
         public static bool IsPointInPolygon(Vector2[] polygon, Vector2 point)
         {
             if (polygon == null || polygon.Length < 3)
@@ -96,7 +91,6 @@ namespace GoblinRevenge.Combat
             return inside;
         }
 
-        /// <summary>Kéo điểm bên ngoài đa giác về điểm gần nhất trên cạnh cộng thêm khoảng đệm vào trong.</summary>
         public static Vector2 ClampPointToPolygon(Vector2[] polygon, Vector2 point, float inwardMargin = 0.04f)
         {
             if (IsPointInPolygon(polygon, point))
@@ -137,7 +131,6 @@ namespace GoblinRevenge.Combat
             return closest;
         }
 
-        /// <summary>Tìm và chuyển đổi đa giác EdgeCollider2D của vùng sàn (Walkable/Wallablezone) sang tọa độ world.</summary>
         public static Vector2[] ResolveWalkablePolygon()
         {
             EdgeCollider2D[] edges = Object.FindObjectsByType<EdgeCollider2D>(FindObjectsSortMode.None);
@@ -172,10 +165,6 @@ namespace GoblinRevenge.Combat
         }
     }
 
-    /// <summary>
-    /// Sóng lửa của Boss King (Flame Decree): lướt trên mặt đất theo hướng cho trước, chạm Player gây sát thương + Bỏng.
-    /// Dash (i-frame) lướt xuyên qua được. Tự tạo bằng code, không cần prefab.
-    /// </summary>
     public class KingFlameWave : MonoBehaviour
     {
         private Vector2 direction;
@@ -224,12 +213,10 @@ namespace GoblinRevenge.Combat
             wave.lifetime = Mathf.Max(0.2f, maxLifetime);
             if (hasArt)
             {
-                // Sprite sóng lửa của King (king_fx_flame_wave) rộng hơn bản vẽ bằng code.
                 wave.frames = animationFrames;
                 wave.hitHalfWidth = 0.9f;
             }
 
-            // Lưỡi lửa hướng về phía trước.
             float flip = wave.direction.x >= 0f ? 1f : -1f;
             wave.baseScale = new Vector3(flip, 1f, 1f);
             go.transform.localScale = wave.baseScale;
@@ -248,7 +235,6 @@ namespace GoblinRevenge.Combat
             age += dt;
             transform.position += (Vector3)(direction * (speed * dt));
 
-            // Lửa bập bùng (đổi khung nếu có art) + mờ dần cuối đời.
             if (frames != null && spriteRenderer != null)
             {
                 spriteRenderer.sprite = frames[(int)(age * FrameRate) % frames.Length];
@@ -291,7 +277,6 @@ namespace GoblinRevenge.Combat
 
             if (player.IsInvulnerable)
             {
-                // Dash i-frame: lửa lướt qua không gây sát thương.
                 return;
             }
 

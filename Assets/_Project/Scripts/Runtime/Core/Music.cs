@@ -2,12 +2,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Core
 {
-    /// <summary>
-    /// Quản lý nhạc nền sống xuyên scene (DontDestroyOnLoad):
-    /// - BoardTheme khi ở Bàn cờ (<see cref="PlayBoard"/>).
-    /// - CombatTheme khi vào Phòng quái, Phòng thử thách hoặc Phòng Boss (<see cref="PlayCombat"/>).
-    /// Tự động crossfade theo unscaledDeltaTime và tuân theo AudioListener.pause khi PauseMenu bật.
-    /// </summary>
     public static class Music
     {
         private enum TrackKind
@@ -47,7 +41,6 @@ namespace GoblinRevenge.Core
         private static float pendingSeekTime = -1f;
         private static AudioSource pendingSeekSource;
 
-        /// <summary>Âm lượng nhạc nền (0–1).</summary>
         public static float Volume
         {
             get => volume;
@@ -61,7 +54,6 @@ namespace GoblinRevenge.Core
             }
         }
 
-        /// <summary>Tắt toàn bộ nhạc nền (ví dụ khi chạy Unit Test).</summary>
         public static bool Muted { get; set; }
 
         public static AudioClip MainMenuClip => mainMenuClip;
@@ -85,7 +77,6 @@ namespace GoblinRevenge.Core
                 combatClip = combat;
             }
 
-            // Nếu trước đó cảnh đã yêu cầu phát nhạc trước khi theme được nạp, tự phát ngay khi có clip.
             if (currentClip == null && Application.isPlaying)
             {
                 if (desiredTrack == TrackKind.MainMenu && mainMenuClip != null)

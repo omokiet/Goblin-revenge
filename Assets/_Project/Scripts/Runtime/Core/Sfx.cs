@@ -4,10 +4,8 @@ using UnityEngine;
 
 namespace GoblinRevenge.Core
 {
-    /// <summary>Tên các file âm thanh trong Assets/_Project/Audio/SFX (không đuôi .wav).</summary>
     public static class SfxId
     {
-        // UI
         public const string UiClick = "ui_click";
         public const string GameStart = "game_start";
         public const string UiOpen = "ui_open";
@@ -22,7 +20,6 @@ namespace GoblinRevenge.Core
         public const string Victory = "victory";
         public const string Defeat = "defeat";
 
-        // Bàn cờ
         public const string DiceRoll = "dice_roll";
         public const string DiceLand = "dice_land";
         public const string PawnHop = "pawn_hop";
@@ -31,7 +28,6 @@ namespace GoblinRevenge.Core
         public const string CardShuffle = "card_shuffle";
         public const string TileChange = "tile_change";
 
-        // Chiến đấu
         public const string SwingLight = "swing_light";
         public const string SwingHeavy = "swing_heavy";
         public const string HitLight = "hit_light";
@@ -47,19 +43,12 @@ namespace GoblinRevenge.Core
         public const string Slam = "slam";
         public const string EquipPickup = "equip_pickup";
 
-        // Boss
         public const string BossRoar = "boss_roar";
         public const string FlameWave = "flame_wave";
         public const string Leap = "leap";
         public const string Warning = "warning";
     }
 
-    /// <summary>
-    /// Phát hiệu ứng âm thanh: <c>Sfx.Play(SfxId.Coin)</c>.
-    /// Clip lấy từ <see cref="SfxLibrarySO"/> (Data/Audio/SO_SfxLibrary – tự quét Assets/_Project/Audio/SFX) theo tên file.
-    /// GameUi gán thư viện này lúc khởi động qua SO_UiTheme, nên không cần kéo thả từng clip.
-    /// Tự tạo 1 object sống xuyên scene chứa pool AudioSource; vẫn kêu khi Time.timeScale = 0 (menu, hitstop).
-    /// </summary>
     public static class Sfx
     {
         private const int PoolSize = 14;
@@ -71,7 +60,6 @@ namespace GoblinRevenge.Core
         private static SfxLibrarySO library;
         private static bool warnedNoLibrary;
 
-        /// <summary>Thư viện clip đang dùng (GameUi gán từ SO_UiTheme.SfxLibrary).</summary>
         public static SfxLibrarySO Library
         {
             get => library;
@@ -87,16 +75,10 @@ namespace GoblinRevenge.Core
             }
         }
 
-        /// <summary>Âm lượng tổng của SFX (0–1).</summary>
         public static float Volume { get; set; } = 0.8f;
 
-        /// <summary>Tắt toàn bộ SFX (ví dụ khi chạy Unit Test).</summary>
         public static bool Muted { get; set; }
 
-        /// <param name="id">Tên clip trong Audio/SFX (không đuôi .wav).</param>
-        /// <param name="volume">Hệ số âm lượng riêng (nhân với <see cref="Volume"/>).</param>
-        /// <param name="pitchJitter">Lệch cao độ ngẫu nhiên ± để tiếng lặp lại không bị nhàm.</param>
-        /// <param name="minInterval">Bỏ qua nếu cùng clip vừa phát trong khoảng này (tránh chồng tiếng khi trúng nhiều quái).</param>
         public static void Play(string id, float volume = 1f, float pitchJitter = 0.05f, float minInterval = 0.03f)
         {
             if (Muted || string.IsNullOrEmpty(id) || !Application.isPlaying)

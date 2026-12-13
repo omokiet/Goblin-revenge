@@ -4,7 +4,6 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Core
 {
-    /// <summary>Một lần mở Menu thưởng: tối đa 3 Stone + 3 Card, người chơi chọn đúng 1 món.</summary>
     public class RewardOffer
     {
         public readonly List<StoneDataSO> Stones = new List<StoneDataSO>();
@@ -14,7 +13,6 @@ namespace GoblinRevenge.Core
         public bool IsEmpty => Count == 0;
     }
 
-    /// <summary>Bốc ngẫu nhiên phần thưởng (logic thuần, có Unit Test).</summary>
     public static class RewardRoller
     {
         public static RewardOffer Roll(RewardPoolSO pool, RunInventory inventory, Random rng)
@@ -24,7 +22,6 @@ namespace GoblinRevenge.Core
                 : Roll(pool, inventory, rng, pool.StoneChoices, pool.CardChoices);
         }
 
-        /// <summary>Bốc với số lựa chọn tuỳ chỉnh (ví dụ sự kiện đổi máu: 2 Stone + 2 Card).</summary>
         public static RewardOffer Roll(RewardPoolSO pool, RunInventory inventory, Random rng, int stoneChoices, int cardChoices)
         {
             var offer = new RewardOffer();
@@ -78,7 +75,6 @@ namespace GoblinRevenge.Core
             return offer;
         }
 
-        /// <summary>Chọn tối đa <paramref name="count"/> phần tử khác nhau (Fisher–Yates một phần).</summary>
         public static List<T> PickDistinct<T>(IList<T> source, int count, Random rng)
         {
             var pool = new List<T>(source);

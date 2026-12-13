@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    // shortcut: uses Instantiate/Destroy instead of pooling; switch to pool if active projectiles exceed ~30.
     [RequireComponent(typeof(Collider2D))]
     public class EnemyBoltProjectile : MonoBehaviour
     {
