@@ -29,6 +29,7 @@ namespace GoblinRevenge.Editor
         private const string RewardPoolPath = ProjectRoot + "/Data/Rewards/SO_RewardPool.asset";
         private const string StonesDir = ProjectRoot + "/Data/Stones";
         private const string CardsDir = ProjectRoot + "/Data/Cards";
+        private const string TilesDir = ProjectRoot + "/Data/Tiles";
         private const string StartScenePath = ProjectRoot + "/Scenes/Boot/StartMenu.unity";
         private const string BoardScenePath = ProjectRoot + "/Scenes/Board/Board.unity";
         private const string GameUiRootName = "GameUI";
@@ -167,6 +168,16 @@ namespace GoblinRevenge.Editor
                 Tex($"{ArtItems}/Equipment/equip_armor.png"),
                 Tex($"{ArtItems}/Equipment/equip_gauntlet.png")
             };
+
+            // Bảng Hướng dẫn ở màn hình bắt đầu.
+            theme.TutorialTiles = FindAssets<BoardTileDataSO>(TilesDir).OrderBy(tile => (int)tile.Type).ToArray();
+            theme.TutorialHero = AssetDatabase.LoadAllAssetsAtPath($"{ProjectRoot}/Art/Characters/Player/player_idle.png")
+                .OfType<Sprite>()
+                .OrderBy(sprite => sprite.name == "player_idle_0" ? 0 : 1)
+                .ThenBy(sprite => sprite.name, StringComparer.Ordinal)
+                .FirstOrDefault();
+            theme.TutorialDice = Tex($"{ProjectRoot}/Art/Board/Dice/d4_result_4.png");
+            theme.TutorialCrown = Tex($"{ArtUi}/Icons/icon_crown.png");
 
             if (isNew)
             {

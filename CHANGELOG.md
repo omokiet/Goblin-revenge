@@ -7,6 +7,7 @@ Mọi thay đổi đáng chú ý của dự án **Goblin Revenge** được ghi 
 ## [Unreleased] — `feat/balance-combat-and-drops` (`2026-12-12`)
 
 ### Added
+- **Màn hình bắt đầu – nút `HƯỚNG DẪN` (phím `H`):** bảng `TutorialPanel.cs` 6 mục (cốt truyện & mục tiêu, phím bấm bàn cờ/chiến đấu, thao tác bàn cờ, chức năng các ô/phòng, Stone, Card); `UiThemeSO` thêm `TutorialTiles`, `TutorialHero`, `TutorialDice`, `TutorialCrown` (gán sẵn trong `SO_UiTheme.asset` và trong `UiSetupBuilder`).
 - Thêm kiểm tra 1-1 Tank che Archer, không Charge khi che Archer, đo khoảng cách chân `HeavySoldierEnemy` và kẹp đa giác `WalkableZone` trong `Assets/_Project/Tests/EditMode/TankGuardTests.cs`.
 - Bổ sung helper dùng chung `CombatGeometry.ResolveWalkablePolygon`, `IsPointInPolygon`, `ClampPointToPolygon` trong `Assets/_Project/Scripts/Runtime/Combat/KingFlameWave.cs`.
 
