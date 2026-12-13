@@ -7,10 +7,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Menu Túi đồ (IMGUI): Trang bị 3 ô (Mũ / Giáp / Găng), Stone kèm cấp, Card (gom nhóm "x2"), cùng thanh máu + vàng.
-    /// Mở/đóng bằng icon túi trên panel Bàn cờ (BoardHud), phím I/Tab; đóng bằng ESC hoặc nút X.
-    /// </summary>
     public class InventoryMenu : MonoBehaviour
     {
         private const float PanelWidth = 1320f;
@@ -100,7 +96,6 @@ namespace GoblinRevenge.UI
             DrawCards(panel, theme, inventory);
             DrawDescription(panel, theme);
 
-            // Nút đóng.
             var closeRect = new Rect(panel.xMax - 62f, panel.y - 26f, 80f, 80f);
             bool closeClicked = theme != null && theme.RoundClose != null
                 ? ImGuiKit.IconButton(closeRect, theme.RoundClose)
@@ -112,11 +107,8 @@ namespace GoblinRevenge.UI
 
             ImGuiKit.PopMatrix(previous);
 
-            // Nuốt mọi click còn lại để không bấm xuyên xuống HUD / bàn cờ.
             ImGuiKit.BlockInput(new Rect(0f, 0f, Screen.width, Screen.height));
         }
-
-        // ---------------------------------------------------------------- Sections
 
         private static void DrawFrame(Rect panel, UiThemeSO theme)
         {
@@ -157,7 +149,6 @@ namespace GoblinRevenge.UI
             float y = panel.y + 190f;
             SectionHeader(new Rect(x, y, 230f, 36f), "TRANG BỊ");
 
-            // 3 ô nhỏ xếp dọc: Mũ / Giáp / Găng (cao bằng 1 ô Stone).
             const float slotW = 230f;
             const float slotH = 82f;
             const float gap = 10f;
@@ -176,7 +167,6 @@ namespace GoblinRevenge.UI
 
                 if (item == null)
                 {
-                    // Bóng mờ của loại trang bị + chữ "Trống".
                     ImGuiKit.Tex(iconRect, theme != null ? theme.GetEquipSlotIcon(i) : null, 0.25f);
                     ImGuiKit.Text(new Rect(textRect.x, textRect.y, textRect.width, textRect.height * 0.5f), slotName, 21,
                         new Color(0.45f, 0.33f, 0.22f, 1f), TextAnchor.MiddleLeft, true, false);
@@ -286,7 +276,6 @@ namespace GoblinRevenge.UI
             float contentW = Mathf.Max(view.width, stacks.Count * (cardW + gap) - gap);
             var content = new Rect(0f, 0f, contentW, cardH);
 
-            // Lăn chuột dọc → cuộn ngang.
             Event e = Event.current;
             if (e.type == EventType.ScrollWheel && view.Contains(e.mousePosition))
             {
@@ -303,7 +292,6 @@ namespace GoblinRevenge.UI
                 bool hover = mouseInView && ImGuiKit.IsHover(cardRect);
                 ImGuiKit.Card(hover ? ImGuiKit.Grow(cardRect, 3f) : cardRect, stack.Card, false, theme != null ? theme.CardBack : null);
 
-                // Số lượng đặt vào ô chữ trống phía dưới lá Card.
                 var countRect = new Rect(cardRect.x + cardW * 0.14f, cardRect.y + cardH * 0.705f, cardW * 0.72f, cardH * 0.215f);
                 ImGuiKit.Text(countRect, $"x{stack.Count}", 30, ImGuiKit.DarkBrown, TextAnchor.MiddleCenter, true, false);
 
@@ -335,8 +323,6 @@ namespace GoblinRevenge.UI
             ImGuiKit.Text(new Rect(box.x + 28f, box.y, box.width - 56f, box.height),
                 $"<color=#FFD45A><b>{hoverTitle}</b></color>   {hoverBody}", 22, ImGuiKit.Cream, TextAnchor.MiddleLeft, false, false, true);
         }
-
-        // ---------------------------------------------------------------- Helpers
 
         private static void SectionHeader(Rect rect, string label)
         {

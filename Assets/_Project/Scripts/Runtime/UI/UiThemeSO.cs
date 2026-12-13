@@ -2,10 +2,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Bộ texture dùng chung cho UI (màn hình bắt đầu, Hướng dẫn, HUD bàn cờ, Túi đồ, Menu thưởng).
-    /// Tạo/cập nhật tự động bằng menu "Goblin Revenge/UI/Setup Start Menu + Board UI".
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_UiTheme", menuName = "Goblin Revenge/UI/Ui Theme")]
     public class UiThemeSO : ScriptableObject
     {

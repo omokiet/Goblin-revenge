@@ -274,7 +274,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsNotNull(nearStatus);
             Assert.IsTrue(nearStatus.IsShocked);
 
-            // Sét nảy toàn phòng (không giới hạn 4 unit) khi tăng số mục tiêu nảy.
             StoneDataSO lightningMulti = CreateStone("lightning_multi", StoneType.Lightning, false, new StoneLevelStats
             {
                 TriggerChance = 1.1f,

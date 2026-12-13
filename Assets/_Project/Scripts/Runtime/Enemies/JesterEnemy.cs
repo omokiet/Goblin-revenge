@@ -8,7 +8,6 @@ namespace GoblinRevenge.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     public class JesterEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        // IHealthReadable: cho CombatHud vẽ thanh máu nhỏ trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => currentHP > 0f && state != JesterState.Flee && state != JesterState.FallExplode && state != JesterState.Dead;
@@ -81,7 +80,6 @@ namespace GoblinRevenge.Enemies
             return Mathf.Abs(currentPlayerY - leapStartY) >= Mathf.Max(0f, thresholdY);
         }
 
-        /// <summary>Kiểm tra Jester có tự nổ sau khi hết nhảy (khi bị né bằng Dash I-frame hoặc né theo trục Y).</summary>
         public static bool ShouldSelfDestructAfterLeap(
             bool selfDestructOnEvade,
             bool evadedByDash,
@@ -167,7 +165,6 @@ namespace GoblinRevenge.Enemies
 
             if (state == JesterState.Leap)
             {
-                // Countering Jester mid-leap drops the bomb harmlessly with zero damage to the player to reward timing the counter.
                 StopActiveStateCoroutine();
                 stateCoroutine = StartCoroutine(PerformCounterStunThenFlee());
             }
@@ -252,7 +249,6 @@ namespace GoblinRevenge.Enemies
             rb.linearVelocity = Vector2.zero;
             PlayAnimation(latchAnim, forceRestart: true);
 
-            // Jester clings to the player and locks movement/attacks for 1s (ApplyStun) before the bomb detonates.
             if (playerController != null)
             {
                 playerController.ApplyStun(latchDuration);

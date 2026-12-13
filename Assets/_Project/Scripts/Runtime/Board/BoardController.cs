@@ -10,13 +10,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// Điều phối 1 lượt trên bàn cờ:
-    /// (tuỳ chọn) dùng 1 Card → tung d4 (hoặc Card đáp vào ô đi thẳng) → quân tốt đi từng ô
-    /// → đi ngang ô góc 11/21 thì tự dừng lại hồi máu + Shop, rời Shop thì đi tiếp
-    /// → kích hoạt ô đáp → ô đã đi qua bị xóa → (ô phòng) chuyển cảnh → quay lại bàn cờ.
-    /// Ô áp dụng ngay trên bàn cờ: +Vàng, −HP, +Stone/Card, −Stone/Card, Heal + Shop, Phòng sự kiện.
-    /// </summary>
     public class BoardController : MonoBehaviour
     {
         private enum TurnState
@@ -89,16 +82,10 @@ namespace GoblinRevenge.Board
         private bool cardUsedThisTurn;
         private int tooltipIndex = -2;
 
-        /// <summary>Bắn ra đúng 1 lần mỗi lượt, cho ô quân cờ đáp vào (không bắn cho ô đi ngang qua).</summary>
         public event Action<int, BoardTileDataSO> TileLanded;
 
-        /// <summary>Bắn ra khi quân cờ dừng lại kích hoạt ô góc 11/21 (cả khi đáp trực tiếp lẫn khi đi ngang qua).</summary>
         public event Action<int, BoardTileDataSO> CornerStopTriggered;
 
-        /// <summary>
-        /// Handler bất đồng bộ tùy chọn thay cho Heal + Shop mặc định ở ô góc 11/21.
-        /// Để null thì dùng luồng mặc định: hồi % Max HP rồi mở Shop.
-        /// </summary>
         public Func<int, BoardTileDataSO, IEnumerator> CornerStopEventHandler { get; set; }
 
         public BoardModel Model => model;
@@ -127,7 +114,6 @@ namespace GoblinRevenge.Board
 
             model = BoardRunState.Current;
 
-            // Quay về từ phòng: ô vừa hoàn thành + mọi ô phía sau quân cờ bị xóa.
             BoardRunState.QueueRemovalVisuals(model.RemovePassedTiles());
 
             boardView.Build(model);
@@ -150,7 +136,6 @@ namespace GoblinRevenge.Board
         {
             UpdateTileTooltip();
 
-            // Đang mở Túi đồ / Menu thưởng / Shop... thì không nhận phím & click tung xúc xắc.
             if (GameUi.IsModalOpen)
             {
                 return;
@@ -169,7 +154,6 @@ namespace GoblinRevenge.Board
                     RequestUseCard();
                 }
 
-                // R xóa cả run: chỉ cho dùng trong Editor (test) hoặc khi đã tới ô cuối, tránh bấm nhầm mất run.
                 if (allowRestartKey && (Application.isEditor || state == TurnState.Finished)
                     && keyboard.rKey.wasPressedThisFrame)
                 {
@@ -185,7 +169,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Tung xúc xắc nếu đang chờ lượt.</summary>
         public void RequestRoll()
         {
             if (state != TurnState.Idle || model == null)
@@ -208,9 +191,6 @@ namespace GoblinRevenge.Board
             SceneManager.LoadScene(gameObject.scene.name);
         }
 
-        // ---------------------------------------------------------------- Thông tin ô khi rê chuột
-
-        /// <summary>Rê chuột lên 1 ô → BoardHud vẽ khung thông tin ô đó ngay cạnh con trỏ.</summary>
         private void UpdateTileTooltip()
         {
             int index = -1;
@@ -244,7 +224,6 @@ namespace GoblinRevenge.Board
             hud.SetTileTooltip(tile, BuildTooltipTitle(index, tile), BuildTooltipBody(index, tile));
         }
 
-        /// <summary>Buộc khung thông tin ô tính lại nội dung (sau khi bàn cờ thay đổi).</summary>
         private void RefreshTileTooltip()
         {
             tooltipIndex = -2;
@@ -255,7 +234,6 @@ namespace GoblinRevenge.Board
             return tile != null ? $"<b>{tile.DisplayName}</b>" : "<b>Ô trống</b>";
         }
 
-        /// <summary>Chỉ mô tả ngắn ô này làm gì.</summary>
         private string BuildTooltipBody(int index, BoardTileDataSO tile)
         {
             if (model.StepsAhead(index) > 0 && model.IsRemoved(index))
@@ -265,8 +243,6 @@ namespace GoblinRevenge.Board
 
             return tile != null ? tile.Description : string.Empty;
         }
-
-        // ---------------------------------------------------------------- Lượt: tung xúc xắc
 
         private IEnumerator TurnRoutine()
         {
@@ -284,7 +260,6 @@ namespace GoblinRevenge.Board
             yield return ExecuteMove(move);
         }
 
-        /// <summary>Quân cờ đi theo <paramref name="move"/> (từ xúc xắc hoặc Card đáp vào ô) rồi kích hoạt ô đáp.</summary>
         private IEnumerator ExecuteMove(BoardMove move)
         {
             string stopNote = move.HasIntermediateStops
@@ -296,7 +271,6 @@ namespace GoblinRevenge.Board
             hud.SetHint(string.Empty);
             UpdateStatus(move.From);
 
-            // Mỗi bước nhảy, ô vừa rời khỏi vỡ ngay (chỉ hiệu ứng, KHÔNG kích hoạt ô).
             Action<int> onStep = stepIndex =>
             {
                 Sfx.Play(SfxId.PawnHop, 0.55f, 0.1f);
@@ -320,7 +294,6 @@ namespace GoblinRevenge.Board
                 yield return pawn.MoveAlong(centers, segment);
                 pawn.StepLanded -= onStep;
 
-                // Đi ngang qua ô góc 11/21: dừng lại heal + shop, rời shop thì đi tiếp phần còn lại.
                 if (s < segments.Count - 1)
                 {
                     int stopIndex = segment[segment.Length - 1];
@@ -328,7 +301,6 @@ namespace GoblinRevenge.Board
                 }
             }
 
-            // Đi xong là xóa toàn bộ ô đã đi qua, không chờ chuyển cảnh.
             List<int> passed = model.RemovePassedTiles();
             boardView.PlayRemoval(passed);
             if (passed.Count > 0)
@@ -341,7 +313,6 @@ namespace GoblinRevenge.Board
             boardView.HighlightOnly(landing);
             UpdateStatus(landing);
 
-            // Ô đã bị Card "Dọn đường" dọn: đáp vào không có gì xảy ra.
             if (model.IsRemoved(landing))
             {
                 Debug.Log($"[Board] Ô {landing + 1} đã được dọn trước đó – không kích hoạt.");
@@ -366,11 +337,6 @@ namespace GoblinRevenge.Board
             FinishTurn(string.IsNullOrEmpty(resultHint) ? null : $"{resultHint}\n{IdleHint}");
         }
 
-        // ---------------------------------------------------------------- Ô góc 11/21: Heal + Shop
-
-        /// <summary>
-        /// Đi ngang qua ô góc 11/21: tự dừng lại hồi máu + mở Shop; người chơi rời Shop thì quân cờ đi tiếp phần bước còn lại.
-        /// </summary>
         private IEnumerator OfferCornerStop(int stopIndex, int remainingSteps)
         {
             BoardTileDataSO stopTile = model.GetTile(stopIndex);
@@ -429,8 +395,6 @@ namespace GoblinRevenge.Board
                 yield return new WaitForSeconds(cornerStopPauseDuration);
             }
         }
-
-        // ---------------------------------------------------------------- Ô áp dụng ngay trên bàn cờ
 
         private IEnumerator ResolveNonRoomTile(int index, BoardTileDataSO tile, Action<string> report)
         {
@@ -504,9 +468,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        // ---------------------------------------------------------------- Phòng sự kiện
-
-        /// <summary>Danh sách toàn bộ sự kiện có thể gặp trong Phòng sự kiện (được phép lặp lại).</summary>
         public static List<string> GetAvailableEventIds()
         {
             return new List<string>(EventIds);
@@ -599,15 +560,12 @@ namespace GoblinRevenge.Board
             }
         }
 
-        // ---------------------------------------------------------------- Card
-
         private bool CanOpenCardMenu()
         {
             return state == TurnState.Idle && model != null && !model.IsAtLastTile && !cardUsedThisTurn
                    && BoardRunState.Inventory.CardCount > 0 && GameUi.Instance != null && GameUi.Instance.Cards != null;
         }
 
-        /// <summary>Mở menu Card (nút "DÙNG CARD" hoặc phím C). Mỗi lượt chỉ dùng được 1 Card.</summary>
         public void RequestUseCard()
         {
             if (state != TurnState.Idle || model == null || GameUi.IsModalOpen)
@@ -767,7 +725,6 @@ namespace GoblinRevenge.Board
 
             if (landingTarget >= 0)
             {
-                // Card đáp vào ô: đi thẳng, không tung xúc xắc.
                 BoardRunState.LastRoll = 0;
                 yield return ExecuteMove(model.MoveTo(landingTarget));
                 yield break;
@@ -776,9 +733,6 @@ namespace GoblinRevenge.Board
             ReturnToIdle($"Đã dùng {cardName}. Nhấn SPACE để tung xúc xắc.");
         }
 
-        /// <summary>
-        /// Cho người chơi click chọn 1 ô hợp lệ trên bàn cờ (viền xanh). Chuột phải / ESC = hủy (trả về -1).
-        /// </summary>
         private IEnumerator PickTargetTile(CardDataSO card, int excludeIndex, string prompt, Action<int> picked)
         {
             List<int> valid = CardRules.GetValidTargets(model, card, excludeIndex);
@@ -798,7 +752,6 @@ namespace GoblinRevenge.Board
             int hovered = -2;
             int result = -1;
 
-            // Bỏ qua frame vừa đóng menu để click đóng menu không bị tính là chọn ô.
             yield return null;
 
             while (true)
@@ -856,7 +809,6 @@ namespace GoblinRevenge.Board
             picked?.Invoke(result);
         }
 
-        /// <summary>Danh sách dữ liệu ô có thể dùng để đổi loại (lấy từ Board Layout + các ô đang có trên bàn).</summary>
         private List<BoardTileDataSO> GetTileCatalog()
         {
             var catalog = new List<BoardTileDataSO>();
@@ -882,8 +834,6 @@ namespace GoblinRevenge.Board
             UpdateStatus();
             hud.SetHint(string.IsNullOrEmpty(hint) ? IdleHint : hint);
         }
-
-        // ---------------------------------------------------------------- Run
 
         private void StartNewBoardRun()
         {
@@ -916,7 +866,6 @@ namespace GoblinRevenge.Board
             state = TurnState.Transition;
             string tileName = tile != null ? tile.DisplayName : "Phòng";
 
-            // Vào ô Boss: mất toàn bộ Card chưa dùng.
             if (tile != null && tile.Type == BoardTileType.Boss && BoardRunState.Inventory.CardCount > 0)
             {
                 int lost = BoardRunState.Inventory.CardCount;
@@ -931,7 +880,6 @@ namespace GoblinRevenge.Board
             yield return new WaitForSeconds(0.25f);
             yield return hud.FadeTo(1f, fadeDuration);
 
-            // Ô đã đi qua đã bị xóa lúc di chuyển; gọi lại cho chắc trước khi rời scene.
             BoardRunState.QueueRemovalVisuals(model.RemovePassedTiles());
             BoardRunState.ActiveRoomTile = tile;
             int roomRow = ResolveTileRow(index);
@@ -949,7 +897,6 @@ namespace GoblinRevenge.Board
                 yield break;
             }
 
-            // Chưa có scene phòng: giả lập ở trong phòng rồi thắng phòng, quay về bàn cờ.
             Debug.Log($"[Board] (Giả lập) Đang ở {tileName} – Ô {index + 1}. Coi như thắng phòng.");
             hud.SetHint($"(Giả lập) Đang ở {tileName}");
             yield return new WaitForSeconds(simulatedRoomDuration);
@@ -1069,7 +1016,6 @@ namespace GoblinRevenge.Board
             BoardTileDataSO tile = model.GetTile(safeIndex);
             string tileName = tile != null ? tile.DisplayName : "-";
             string roll = BoardRunState.LastRoll > 0 ? BoardRunState.LastRoll.ToString() : "-";
-            // HP và vàng được BoardHud vẽ thành thanh máu / bảng vàng riêng.
             string text =
                 $"<b>BÀN CỜ</b>\n" +
                 $"Ô hiện tại: <b>{safeIndex + 1}/{model.TileCount}</b> – {tileName}\n" +

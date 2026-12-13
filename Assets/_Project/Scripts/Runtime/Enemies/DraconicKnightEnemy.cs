@@ -6,16 +6,9 @@ using UnityEngine;
 
 namespace GoblinRevenge.Enemies
 {
-    /// <summary>
-    /// Quái tinh anh Draconic Knight:
-    /// - Đòn đánh thường: bổ rìu sát thương cao, không thể đỡ (Unblockable) và không bị Heavy Attack cắt chiêu.
-    /// - Kỹ năng đặc biệt: tung cầu lửa (Fireball, CD 8s) gây sát thương va chạm + thiêu đốt (Burn 4 HP/giây trong 5 giây).
-    /// - Áp sát nhanh: Dash lướt tới gần Player khi ở tầm trung–xa để ép cận chiến.
-    /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class DraconicKnightEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        // IHealthReadable: cho CombatHud vẽ thanh máu trên đầu quái và WaveSpawner theo dõi sống/chết.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
@@ -285,7 +278,6 @@ namespace GoblinRevenge.Enemies
             }
         }
 
-        /// <summary>Kiểm tra điều kiện thi triển cầu lửa (thuần C# để Unit Test).</summary>
         public static bool CanCastFireball(
             Vector2 deltaToPlayer,
             float minRangeX,
@@ -304,7 +296,6 @@ namespace GoblinRevenge.Enemies
             return absX >= minRangeX && absX <= maxRangeX && absY <= maxAlignY;
         }
 
-        /// <summary>Kiểm tra điều kiện Dash áp sát mục tiêu (thuần C# để Unit Test).</summary>
         public static bool CanDashToTarget(
             Vector2 deltaToPlayer,
             float minRangeX,
@@ -322,7 +313,6 @@ namespace GoblinRevenge.Enemies
             return absX >= minRangeX && absX <= maxRangeX && absY <= maxAlignY;
         }
 
-        /// <summary>Xác định đòn bổ rìu có bị cắt khi dính Heavy Attack hay không.</summary>
         public static bool ShouldCancelAttackOnHeavyHit(
             bool isBasicAttacking,
             bool isHeavyAttack,
@@ -331,13 +321,11 @@ namespace GoblinRevenge.Enemies
             return isBasicAttacking && isHeavyAttack && canBeInterruptedByHeavy;
         }
 
-        /// <summary>Tính vector bay ngang thẳng cho cầu lửa theo hướng mặt đã khóa lúc niệm (không đuổi theo Player).</summary>
         public static Vector2 ComputeFireballDirection(float facingX)
         {
             return new Vector2(facingX >= 0f ? 1f : -1f, 0f);
         }
 
-        /// <summary>Gán dữ liệu EnemyDataSO bằng code (hỗ trợ Unit Test hoặc khởi tạo động).</summary>
         public void ApplyEnemyData(EnemyDataSO data)
         {
             enemyData = data;
@@ -515,7 +503,6 @@ namespace GoblinRevenge.Enemies
                 if (hit != null)
                 {
                     IDamageable target = hit.GetComponentInParent<IDamageable>();
-                    // UnblockableBasicAttack là cờ riêng của quái; đòn thường không phải Heavy Attack của Player.
                     target?.TakeDamage(slamDamage, isHeavyAttack: false);
                 }
 

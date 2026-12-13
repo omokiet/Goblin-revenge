@@ -7,11 +7,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Cửa hàng ở ô Heal + Shop (IMGUI): 3 Stone + 3 Card ngẫu nhiên, giá theo BoardTileDataSO (mặc định 15 vàng / món),
-    /// đổi hàng (reroll) lần đầu miễn phí, các lần sau tốn RerollCost (mặc định 2 vàng). Mua được nhiều món, rời shop khi xong.
-    /// Dùng: <c>yield return GameUi.Instance.Shop.ShowAndWait(tile, "Đã hồi +40 HP");</c>
-    /// </summary>
     public class ShopMenu : MonoBehaviour
     {
         private const float SlotW = 230f;
@@ -76,7 +71,6 @@ namespace GoblinRevenge.UI
             offer = null;
         }
 
-        /// <summary>Khởi tạo cấu hình Shop và quay bể hàng ban đầu theo ô bàn cờ (dùng chung cho runtime và Unit Test).</summary>
         public void ConfigureStock(BoardTileDataSO tile, string headerNote = null, RewardPoolSO poolOverride = null)
         {
             int itemCount = tile != null && tile.ShopItemCount > 0 ? tile.ShopItemCount : 6;
@@ -259,8 +253,6 @@ namespace GoblinRevenge.UI
             int cardIndex = displaySlot - 3;
             return cardIndex < offer.Cards.Count ? offer.Stones.Count + cardIndex : -1;
         }
-
-        // ---------------------------------------------------------------- Draw
 
         private void OnGUI()
         {

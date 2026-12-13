@@ -4,10 +4,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Combat
 {
-    /// <summary>
-    /// Vật phẩm trang bị rơi trên sàn khi quái chết (Mũ, Giáp, Găng tay).
-    /// Player chạm vào sẽ tự động mặc vào ô tương ứng trong RunInventory và cộng chỉ số ngay lập tức.
-    /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class EquipmentPickup : MonoBehaviour
     {
@@ -98,14 +94,12 @@ namespace GoblinRevenge.Combat
             TryCollect(player);
         }
 
-        /// <summary>Gán dữ liệu trang bị và cập nhật icon hiển thị.</summary>
         public void Configure(EquipmentDataSO data)
         {
             equipmentData = data;
             ApplyVisual();
         }
 
-        /// <summary>Thực hiện nhặt trang bị vào kho run hiện tại và áp dụng chỉ số lên Player.</summary>
         public bool TryCollect(PlayerController player)
         {
             if (collected || equipmentData == null)
@@ -139,10 +133,6 @@ namespace GoblinRevenge.Combat
             return true;
         }
 
-        /// <summary>
-        /// Quái chết: tung tỉ lệ rơi theo EnemyDataSO rồi tạo pickup. Món rơi luôn là enemyData.DropEquipment
-        /// (ghi đè dữ liệu gắn sẵn trong prefab) để chỉ có 1 nguồn quyết định món đồ.
-        /// </summary>
         public static EquipmentPickup TryDrop(EnemyDataSO enemyData, GameObject pickupPrefab, Vector3 position)
         {
             if (enemyData == null || enemyData.DropEquipment == null || enemyData.DropChance <= 0f || pickupPrefab == null)
@@ -200,7 +190,6 @@ namespace GoblinRevenge.Combat
             return false;
         }
 
-        /// <summary>Tự động thu thập mọi trang bị còn rơi trên sàn trước khi rời phòng chiến đấu.</summary>
         public static int CollectAllInScene(PlayerController player)
         {
             EquipmentPickup[] pickups = FindObjectsByType<EquipmentPickup>();

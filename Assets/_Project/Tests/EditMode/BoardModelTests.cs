@@ -28,7 +28,6 @@ namespace GoblinRevenge.Tests.EditMode
             createdTiles.Clear();
         }
 
-        // TB-01
         [Test]
         public void D4_RollsOnlyOneToFour_RoughlyUniform()
         {
@@ -48,7 +47,6 @@ namespace GoblinRevenge.Tests.EditMode
             }
         }
 
-        // TB-02, TB-06
         [Test]
         public void Move_FromTile5_Roll3_LandsOnTile8_PathEndsAtLanding()
         {
@@ -62,7 +60,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(move.Landing, move.Path.Last(), "Ô kích hoạt duy nhất là ô cuối đường đi");
         }
 
-        // TB-03
         [Test]
         public void Move_FromTile29_Roll4_StopsAtBossTile31()
         {
@@ -75,12 +72,11 @@ namespace GoblinRevenge.Tests.EditMode
             CollectionAssert.AreEqual(new[] { 29, 30 }, move.Path);
         }
 
-        // TB-07
         [Test]
         public void RemovePassedTiles_RemovesTilesBehindPawn_AndLandingOnlyWhenCompleted()
         {
             BoardModel model = CreateModel(31);
-            model.Move(3); // đứng Ô 4
+            model.Move(3);
 
             List<int> removed = model.RemovePassedTiles();
             CollectionAssert.AreEqual(new[] { 0, 1, 2 }, removed);
@@ -108,14 +104,13 @@ namespace GoblinRevenge.Tests.EditMode
         public void Geometry_CornersMatchBoardBackground()
         {
             Assert.AreEqual(10, BoardGeometry.GetStepsPerSide(31));
-            AssertVector(new Vector2(-8f, -8f), BoardGeometry.GetTilePosition(0, 10, 8f));  // Ô 1
-            AssertVector(new Vector2(-8f, 8f), BoardGeometry.GetTilePosition(10, 10, 8f));  // Ô 11
-            AssertVector(new Vector2(8f, 8f), BoardGeometry.GetTilePosition(20, 10, 8f));   // Ô 21
-            AssertVector(new Vector2(8f, -8f), BoardGeometry.GetTilePosition(30, 10, 8f));  // Ô 31
-            AssertVector(new Vector2(-8f, -6.4f), BoardGeometry.GetTilePosition(1, 10, 8f)); // Ô 2
+            AssertVector(new Vector2(-8f, -8f), BoardGeometry.GetTilePosition(0, 10, 8f));
+            AssertVector(new Vector2(-8f, 8f), BoardGeometry.GetTilePosition(10, 10, 8f));
+            AssertVector(new Vector2(8f, 8f), BoardGeometry.GetTilePosition(20, 10, 8f));
+            AssertVector(new Vector2(8f, -8f), BoardGeometry.GetTilePosition(30, 10, 8f));
+            AssertVector(new Vector2(-8f, -6.4f), BoardGeometry.GetTilePosition(1, 10, 8f));
         }
 
-        // TB-08 (phần layout cố định tạm thời)
         [Test]
         public void FixedLayout_HasCorrectRowSizes_FixedTiles_AndCounts()
         {
@@ -181,9 +176,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_PassingTile11_StopsAt11ThenContinuesToLanding()
         {
-            BoardModel model = CreateModel(31, startIndex: 8); // Ô 9
+            BoardModel model = CreateModel(31, startIndex: 8);
 
-            BoardMove move = model.Move(4); // Ô 9 + 4 → Ô 13 (qua Ô 11)
+            BoardMove move = model.Move(4);
 
             Assert.AreEqual(12, move.Landing);
             Assert.AreEqual(12, model.PawnIndex);
@@ -200,9 +195,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_FromTile10Roll3_StopsAtTile11FirstThenContinues()
         {
-            BoardModel model = CreateModel(31, startIndex: 9); // Ô 10
+            BoardModel model = CreateModel(31, startIndex: 9);
 
-            BoardMove move = model.Move(3); // Ô 10 + 3 → Ô 13
+            BoardMove move = model.Move(3);
 
             Assert.AreEqual(12, move.Landing);
             CollectionAssert.AreEqual(new[] { 10 }, move.StopIndices);
@@ -216,9 +211,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_LandingExactlyOnTile11_HasNoIntermediateStop_AndRecognizesStopTile()
         {
-            BoardModel model = CreateModel(31, startIndex: 7); // Ô 8
+            BoardModel model = CreateModel(31, startIndex: 7);
 
-            BoardMove move = model.Move(3); // Đáp đúng Ô 11
+            BoardMove move = model.Move(3);
 
             Assert.AreEqual(10, move.Landing);
             Assert.IsTrue(model.IsStopTile(10));
@@ -233,9 +228,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_StartingOnTile11_DoesNotReTriggerTile11()
         {
-            BoardModel model = CreateModel(31, startIndex: 10); // Đang đứng Ô 11
+            BoardModel model = CreateModel(31, startIndex: 10);
 
-            BoardMove move = model.Move(3); // Ô 11 + 3 → Ô 14
+            BoardMove move = model.Move(3);
 
             Assert.AreEqual(13, move.Landing);
             Assert.IsFalse(move.HasIntermediateStops);
@@ -245,9 +240,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_PassingTile21_StopsAt21ThenContinuesToLanding()
         {
-            BoardModel model = CreateModel(31, startIndex: 18); // Ô 19
+            BoardModel model = CreateModel(31, startIndex: 18);
 
-            BoardMove move = model.Move(4); // Ô 19 + 4 → Ô 23 (qua Ô 21)
+            BoardMove move = model.Move(4);
 
             Assert.AreEqual(22, move.Landing);
             Assert.IsTrue(move.HasIntermediateStops);
@@ -262,14 +257,14 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_LandingExactlyOnTile21_AndStartingFromTile21()
         {
-            BoardModel model = CreateModel(31, startIndex: 17); // Ô 18
+            BoardModel model = CreateModel(31, startIndex: 17);
 
-            BoardMove landMove = model.Move(3); // Đáp đúng Ô 21
+            BoardMove landMove = model.Move(3);
             Assert.AreEqual(20, landMove.Landing);
             Assert.IsTrue(model.IsStopTile(20));
             Assert.IsFalse(landMove.HasIntermediateStops);
 
-            BoardMove nextMove = model.Move(2); // Đi tiếp từ Ô 21 → Ô 23
+            BoardMove nextMove = model.Move(2);
             Assert.AreEqual(22, nextMove.Landing);
             Assert.IsFalse(nextMove.HasIntermediateStops);
         }
@@ -277,9 +272,9 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void Move_LongJumpCrossingBoth11And21_SplitsIntoThreeSegments()
         {
-            BoardModel model = CreateModel(31, startIndex: 8); // Ô 9
+            BoardModel model = CreateModel(31, startIndex: 8);
 
-            BoardMove move = model.Move(15); // Ô 9 + 15 → Ô 24
+            BoardMove move = model.Move(15);
 
             Assert.AreEqual(23, move.Landing);
             CollectionAssert.AreEqual(new[] { 10, 20 }, move.StopIndices);
@@ -301,7 +296,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.IsTrue(model.IsStopTile(10));
             Assert.IsTrue(model.IsStopTile(20));
 
-            // Khi đang đứng ở ô cuối, Move trả về đường đi rỗng.
             BoardMove atEnd = model.Move(2);
             Assert.AreEqual(30, atEnd.Landing);
             CollectionAssert.IsEmpty(atEnd.Path);
@@ -313,7 +307,6 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.Throws<ArgumentException>(() => new BoardModel(new[] { CreateTile(BoardTileType.Start) }));
             Assert.Throws<ArgumentOutOfRangeException>(() => CreateModel(5, startIndex: 5));
 
-            // Ô có cờ TriggersOnPassThrough = true cũng được tính là ô dừng.
             var customTiles = new List<BoardTileDataSO>
             {
                 CreateTile(BoardTileType.Start, fixedByDefault: true),
@@ -382,7 +375,6 @@ namespace GoblinRevenge.Tests.EditMode
                         $"Run {run} phải có map khác với run liền trước");
                 }
 
-                // Kiểm tra ô HealAndShop thứ 3 (nằm trong Row 3, ô 22-30) thực sự thay đổi vị trí giữa các run.
                 for (int i = 21; i < 30; i++)
                 {
                     if (tiles[i].Type == BoardTileType.HealAndShop)
@@ -438,7 +430,6 @@ namespace GoblinRevenge.Tests.EditMode
                 previous = next;
             }
 
-            // Khi mọi ô không cố định đều cùng loại, không có hoán vị khác biệt và phải trả về bình thường.
             var uniformRows = new List<IReadOnlyList<BoardTileDataSO>>
             {
                 new List<BoardTileDataSO> { start, monster, monster, boss }

@@ -4,15 +4,12 @@ using GoblinRevenge.Data;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>Kết quả của 1 lần di chuyển. Index đều 0-based (index 0 = Ô 1).</summary>
     public readonly struct BoardMove
     {
         public readonly int From;
         public readonly int Steps;
         public readonly int Landing;
-        /// <summary>Các ô quân cờ bước qua, phần tử cuối là ô đáp.</summary>
         public readonly int[] Path;
-        /// <summary>Các ô góc (11/21) nằm TRÊN đường đi (trước ô đáp) cần dừng kích hoạt sự kiện rồi đi tiếp.</summary>
         public readonly int[] StopIndices;
 
         public BoardMove(int from, int steps, int landing, int[] path)
@@ -31,10 +28,6 @@ namespace GoblinRevenge.Board
 
         public bool HasIntermediateStops => StopIndices != null && StopIndices.Length > 0;
 
-        /// <summary>
-        /// Tách đường đi thành các chặng liên tiếp: mỗi chặng trung gian kết thúc tại ô dừng (11/21),
-        /// chặng cuối kết thúc tại ô đáp.
-        /// </summary>
         public List<int[]> GetMoveSegments()
         {
             var segments = new List<int[]>();
@@ -69,12 +62,6 @@ namespace GoblinRevenge.Board
         }
     }
 
-    /// <summary>
-    /// Trạng thái bàn cờ thuần C# (không phụ thuộc scene): danh sách ô, vị trí quân cờ, các ô đã xóa.
-    /// Luật: đi một chiều từ Ô 1 tới ô cuối (Boss); tung quá số bước còn lại thì luôn dừng ở ô cuối;
-    /// đi ngang ô góc 11/21 sẽ dừng kích hoạt sự kiện rồi đi tiếp phần bước còn lại;
-    /// ô đã đi qua bị xóa ngay sau mỗi lần di chuyển.
-    /// </summary>
     public sealed class BoardModel
     {
         private readonly List<BoardTileDataSO> tiles;
@@ -118,7 +105,6 @@ namespace GoblinRevenge.Board
         public int PawnIndex { get; private set; }
         public bool IsAtLastTile => PawnIndex >= LastIndex;
 
-        /// <summary>Ô quân cờ đang đứng đã được hoàn thành (thắng phòng / đã áp dụng hiệu ứng) hay chưa.</summary>
         public bool LandedTileCompleted { get; private set; }
 
         public IReadOnlyCollection<int> RemovedTiles => removed;
@@ -134,7 +120,6 @@ namespace GoblinRevenge.Board
             return removed.Contains(index);
         }
 
-        /// <summary>Trả về true nếu ô tại index phải dừng lại kích hoạt sự kiện khi đi ngang qua (ví dụ Ô 11 và Ô 21).</summary>
         public bool IsStopTile(int index)
         {
             if (index < 0 || index >= tiles.Count)
@@ -167,10 +152,6 @@ namespace GoblinRevenge.Board
             return MoveTo(landing, steps);
         }
 
-        /// <summary>
-        /// Đi thẳng tới ô <paramref name="targetIndex"/> (dùng cho Card đáp vào ô, không tung xúc xắc).
-        /// Các ô góc 11/21 nằm giữa đường vẫn được đưa vào danh sách dừng trung gian.
-        /// </summary>
         public BoardMove MoveTo(int targetIndex)
         {
             if (targetIndex <= PawnIndex || targetIndex > LastIndex)
@@ -191,7 +172,6 @@ namespace GoblinRevenge.Board
                 int tileIndex = from + 1 + i;
                 path[i] = tileIndex;
 
-                // Chỉ đưa vào danh sách dừng trung gian nếu nằm trước ô đáp (đáp đúng ô 11/21 sẽ kích hoạt ở pha đáp).
                 if (tileIndex < landing && IsStopTile(tileIndex) && !removed.Contains(tileIndex))
                 {
                     if (intermediateStops == null)
@@ -213,27 +193,21 @@ namespace GoblinRevenge.Board
                 intermediateStops != null ? intermediateStops.ToArray() : Array.Empty<int>());
         }
 
-        // ---------------------------------------------------------------- Card: biến đổi bàn cờ
-
-        /// <summary>Ô cố định vị trí: Ô 1 (Start), ô góc 11/21 và ô cuối (Boss). Card biến đổi không được động vào.</summary>
         public bool IsFixedIndex(int index)
         {
             return index == 0 || index == LastIndex || stopIndices.Contains(index);
         }
 
-        /// <summary>Số bước từ quân cờ tới ô (âm hoặc 0 nếu ô nằm phía sau / đang đứng).</summary>
         public int StepsAhead(int index)
         {
             return index - PawnIndex;
         }
 
-        /// <summary>Ô phía trước, chưa bị xóa, không cố định: được phép xáo / đổi loại / hoán đổi.</summary>
         public bool IsMutableAhead(int index)
         {
             return index > PawnIndex && index < LastIndex && !IsFixedIndex(index) && !removed.Contains(index);
         }
 
-        /// <summary>Đổi loại ô (Card "Đổi hình dạng").</summary>
         public bool SetTile(int index, BoardTileDataSO data)
         {
             if (data == null || !IsMutableAhead(index))
@@ -245,7 +219,6 @@ namespace GoblinRevenge.Board
             return true;
         }
 
-        /// <summary>Hoán đổi 2 ô phía trước (Card "Hoán đổi").</summary>
         public bool SwapTiles(int a, int b)
         {
             if (a == b || !IsMutableAhead(a) || !IsMutableAhead(b))
@@ -257,7 +230,6 @@ namespace GoblinRevenge.Board
             return true;
         }
 
-        /// <summary>Danh sách ô được phép xáo (phía trước quân cờ, bỏ qua ô cố định và ô đã xóa).</summary>
         public List<int> GetShufflableIndices()
         {
             var result = new List<int>();
@@ -272,10 +244,6 @@ namespace GoblinRevenge.Board
             return result;
         }
 
-        /// <summary>
-        /// Xáo trộn toàn bộ ô phía trước (Card "Xáo trộn"): giữ nguyên Start, ô góc 11/21, Boss và ô đã xóa.
-        /// Tổng số lượng từng loại ô không đổi. Trả về các index có loại ô bị thay đổi.
-        /// </summary>
         public List<int> ShuffleAhead(Random rng)
         {
             rng ??= new Random();
@@ -311,9 +279,6 @@ namespace GoblinRevenge.Board
             return changed;
         }
 
-        /// <summary>
-        /// Dọn 1 ô phía trước (Card "Dọn đường"): ô bị đánh dấu đã xóa, đáp vào sẽ không kích hoạt gì.
-        /// </summary>
         public bool ClearTileAhead(int index)
         {
             if (!IsMutableAhead(index))
@@ -329,10 +294,6 @@ namespace GoblinRevenge.Board
             LandedTileCompleted = true;
         }
 
-        /// <summary>
-        /// Xóa toàn bộ ô nằm sau quân cờ, cộng ô đang đứng nếu đã hoàn thành.
-        /// Trả về danh sách index vừa bị xóa ở lần gọi này (gọi lại nhiều lần không xóa trùng).
-        /// </summary>
         public List<int> RemovePassedTiles()
         {
             var newlyRemoved = new List<int>();

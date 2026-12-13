@@ -5,13 +5,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Rooms
 {
-    /// <summary>
-    /// Bảng điều khiển test trận Boss King (chỉ xuất hiện khi chạy từ Goblin Revenge/Test/Test phòng Boss).
-    /// Phím tắt:
-    ///   F1 Bất tử · F2 Dừng AI · F3 Sang Phase 2
-    ///   F4 Royal Cleave · F5 Sovereign Thrust · F6 Royal Guard · F7 Flame Decree · F8 Execution Leap
-    ///   F9 Hồi đầy máu Player · F10 Hạ Boss · F11 Chơi lại trận · F12 Ẩn/hiện bảng
-    /// </summary>
     public class BossTestHarness : MonoBehaviour
     {
         private const float PanelWidth = 340f;
@@ -58,8 +51,6 @@ namespace GoblinRevenge.Rooms
                 }
             }
         }
-
-        // ---------------------------------------------------------------- Lệnh test
 
         private void Execute(int command)
         {
@@ -156,7 +147,6 @@ namespace GoblinRevenge.Rooms
             }
 
 #if UNITY_EDITOR
-            // Scene chưa có trong Build Settings: tải lại theo đường dẫn.
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
                 scene.path, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
@@ -168,8 +158,6 @@ namespace GoblinRevenge.Rooms
             lastMessageUntil = Time.unscaledTime + 2f;
             Debug.Log($"[BossTest] {message}");
         }
-
-        // ---------------------------------------------------------------- Giao diện
 
         private void OnGUI()
         {

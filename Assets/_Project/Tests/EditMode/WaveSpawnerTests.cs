@@ -46,13 +46,11 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(5, controller.AliveCount);
             Assert.IsFalse(controller.Wave2Triggered);
 
-            // Còn 3 quái -> chưa mở Wave 2
             controller.NotifyEnemyDefeated();
             controller.NotifyEnemyDefeated();
             Assert.AreEqual(3, controller.AliveCount);
             Assert.IsFalse(controller.Wave2Triggered);
 
-            // Còn 2 quái -> mở Wave 2 (+5 quái vào hàng chờ, ActiveCap = 7 cho spawn đủ 5)
             controller.NotifyEnemyDefeated();
             Assert.IsTrue(controller.Wave2Triggered);
             Assert.AreEqual(5, controller.PendingCount);
@@ -98,14 +96,12 @@ namespace GoblinRevenge.Tests.EditMode
             Assert.AreEqual(2, controller.PendingCount);
             Assert.AreEqual(9, controller.RemainingCount);
 
-            // Hạ 6 con -> còn 1 sống + 2 chờ = 3 > 2, chưa mở Wave 2
             for (int i = 0; i < 6; i++)
             {
                 controller.NotifyEnemyDefeated();
             }
             Assert.IsFalse(controller.Wave2Triggered);
 
-            // Hạ con thứ 7 -> còn 0 sống + 2 chờ = 2 <= 2, mở Wave 2
             controller.NotifyEnemyDefeated();
             Assert.IsTrue(controller.Wave2Triggered);
             Assert.AreEqual(4, controller.PendingCount);
@@ -241,7 +237,6 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void ComputeSpawnPosition_KeepsTankAndArcherFootCollidersInsidePolygon()
         {
-            // Mô phỏng đa giác hành lang có trần dốc ở 2 mép giống Room01.
             Vector2[] polygon =
             {
                 new Vector2(-8.9f, -5.0f),
@@ -277,7 +272,6 @@ namespace GoblinRevenge.Tests.EditMode
                             fallbackMin: new Vector2(-7.8f, -4.7f),
                             fallbackMax: new Vector2(7.8f, -3.4f));
 
-                        // Kiểm tra cả khi chưa flip (+1) lẫn khi quay mặt (-1).
                         foreach (float facingSign in new[] { 1f, -1f })
                         {
                             float footCenterX = pos.x + foot.Offset.x * facingSign;
@@ -303,7 +297,6 @@ namespace GoblinRevenge.Tests.EditMode
         [Test]
         public void ComputeSpawnPosition_StepsInwardWhenEdgeIsTooNarrowForFootHeight()
         {
-            // Mép trái dốc nhọn, phải dịch vào trong mới đủ chiều cao chứa hộp chân Tank.
             Vector2[] narrowEdgePolygon =
             {
                 new Vector2(-9.4f, -5.5f),

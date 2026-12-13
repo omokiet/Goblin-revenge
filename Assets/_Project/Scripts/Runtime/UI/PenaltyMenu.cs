@@ -9,11 +9,6 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Menu trừ đồ (IMGUI) cho ô -Card/Stone:
-    /// Hiện tối đa 2 Stone + 2 Card đang sở hữu để người chơi chọn bỏ 1 món.
-    /// Stone giảm 1 cấp (Lv1 sẽ mất hẳn); Card mất 1 lá. Kho trống thì bỏ qua.
-    /// </summary>
     public class PenaltyMenu : MonoBehaviour
     {
         private const float SlotW = 240f;
@@ -36,7 +31,6 @@ namespace GoblinRevenge.UI
 
         public bool IsOpen { get; private set; }
 
-        /// <summary>Lần mở gần nhất người chơi đã thực sự bỏ 1 món hay chưa (kho trống thì false).</summary>
         public bool LastPenaltyApplied { get; private set; }
 
         public IReadOnlyList<StoneDataSO> OfferedStones => offeredStones;

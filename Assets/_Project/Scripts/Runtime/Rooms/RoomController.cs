@@ -11,13 +11,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Rooms
 {
-    /// <summary>
-    /// Theo dõi quái và Player trong scene phòng chiến đấu:
-    /// - Khi toàn bộ quái bị hạ: lưu HP hiện tại, cộng vàng thưởng từ ô phòng, mở Menu thưởng (chọn 1/6: 3 Stone + 3 Card),
-    ///   rồi xóa ô vừa vào và quay về bàn cờ. Phòng Boss không mở Menu thưởng.
-    /// - Phòng Boss: hạ Boss King → màn CHIẾN THẮNG (chơi lại / về màn hình chính).
-    /// - Khi Player chết: màn THẤT BẠI rồi bắt đầu run mới (hoặc về màn hình chính).
-    /// </summary>
     public class RoomController : MonoBehaviour
     {
         [Header("Hoàn thành phòng")]
@@ -63,7 +56,6 @@ namespace GoblinRevenge.Rooms
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            // Không spawn RoomController khi đang quay về scene Bàn cờ (BoardController.Start mới reset IsInRoom).
             if (FindAnyObjectByType<BoardController>() != null)
             {
                 return;
@@ -392,7 +384,6 @@ namespace GoblinRevenge.Rooms
             }
         }
 
-        /// <summary>Hạ Boss King: chờ hoạt cảnh gục ngã rồi hiện màn CHIẾN THẮNG (thắng cả run).</summary>
         private IEnumerator BossVictoryRoutine()
         {
             if (player != null)
@@ -411,10 +402,6 @@ namespace GoblinRevenge.Rooms
             ResolveResultScreen().Show(isVictory: true);
         }
 
-        /// <summary>
-        /// Màn tổng kết của GameUi; chạy thẳng scene phòng (chưa có GameUi, vd. Test phòng Boss) thì tạo tạm 1 cái
-        /// trong scene này để vẫn có màn CHIẾN THẮNG / THẤT BẠI thay vì kẹt lại.
-        /// </summary>
         private static RunResultScreen ResolveResultScreen()
         {
             if (GameUi.Instance != null && GameUi.Instance.Result != null)
@@ -518,7 +505,6 @@ namespace GoblinRevenge.Rooms
         {
             yield return new WaitForSeconds(returnDelay);
 
-            // Chết dưới tay Boss King: màn THẤT BẠI với lời dẫn riêng về Nhà vua.
             RunResultScreen result = ResolveResultScreen();
             KingBoss boss = KingBoss.Active;
             BoardTileDataSO tile = BoardRunState.ActiveRoomTile;

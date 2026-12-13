@@ -8,21 +8,11 @@ using UnityEngine.InputSystem;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Bảng "HƯỚNG DẪN" mở từ màn hình bắt đầu (IMGUI, khung tham chiếu 1920x1080 giống các menu khác).
-    /// 6 mục: Câu chuyện · Phím bấm · Bàn cờ · Các ô & phòng · Stone · Card.
-    /// Số liệu (vàng, máu, % Stone, mô tả Card...) đọc thẳng từ ScriptableObject nên tự đúng khi cân bằng lại:
-    /// - Stone/Card lấy từ RewardPool của GameUi (GameUI có sẵn trong scene StartMenu).
-    /// - Loại ô + ảnh minh hoạ lấy từ UiThemeSO (TutorialTiles, TutorialHero, TutorialDice, TutorialCrown).
-    ///   Thiếu ảnh/dữ liệu thì bảng vẫn hiện chữ, chỉ bỏ hình.
-    /// Phím: ← → (A/D) đổi trang, 1–6 chọn mục, ENTER sang trang tiếp, ESC đóng.
-    /// </summary>
     public class TutorialPanel
     {
         private static readonly string[] TabTitles = { "CÂU CHUYỆN", "PHÍM BẤM", "BÀN CỜ", "Ô & PHÒNG", "STONE", "CARD" };
         private static readonly Key[] TabKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6 };
 
-        // Khung (toạ độ 1920x1080).
         private static readonly Rect PanelRect = new Rect(140f, 92f, 1640f, 924f);
         private static readonly Rect ContentRect = new Rect(220f, 258f, 1480f, 590f);
         private const float TabY = 180f;
@@ -47,8 +37,6 @@ namespace GoblinRevenge.UI
         public int Page { get; private set; }
         public static int PageCount => TabTitles.Length;
 
-        // ---------------------------------------------------------------- Mở / đóng
-
         public void Open(int page = 0)
         {
             IsOpen = true;
@@ -72,7 +60,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Xử lý phím khi bảng đang mở (gọi trong Update). Bảng mở thì nuốt hết phím của màn hình bắt đầu.</summary>
         public void HandleKeyboard(Keyboard keyboard)
         {
             if (!IsOpen || keyboard == null)
@@ -117,9 +104,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        // ---------------------------------------------------------------- Vẽ
-
-        /// <summary>Gọi trong OnGUI, khi CHƯA push matrix (tự phủ tối màn hình rồi căn khung 1920x1080).</summary>
         public void Draw(UiThemeSO theme)
         {
             if (!IsOpen)
@@ -133,7 +117,6 @@ namespace GoblinRevenge.UI
 
             Matrix4x4 previous = ImGuiKit.PushCentered();
 
-            // Khung gỗ + banner tiêu đề.
             if (theme != null && theme.PanelWood != null)
             {
                 ImGuiKit.Panel(PanelRect, theme.PanelWood, theme.PanelBorder, 56f);
@@ -152,7 +135,6 @@ namespace GoblinRevenge.UI
             ImGuiKit.OutlinedText(new Rect(banner.x, banner.y + 8f, banner.width, banner.height * 0.6f), "HƯỚNG DẪN", 44,
                 ImGuiKit.Cream, 3f);
 
-            // Nút đóng góc phải trên.
             var closeRect = new Rect(PanelRect.xMax - 108f, PanelRect.y + 22f, 78f, 78f);
             bool closeClicked = theme != null && theme.RoundClose != null
                 ? ImGuiKit.IconButton(closeRect, theme.RoundClose)
@@ -160,7 +142,6 @@ namespace GoblinRevenge.UI
 
             DrawTabs(theme);
 
-            // Nền tối cho phần nội dung để chữ sáng dễ đọc.
             if (theme != null && theme.PanelDark != null)
             {
                 ImGuiKit.Panel(ContentRect, theme.PanelDark, theme.PanelBorder, 36f);
@@ -267,14 +248,11 @@ namespace GoblinRevenge.UI
             }
         }
 
-        // ---------------------------------------------------------------- Trang 1: Câu chuyện
-
         private void DrawStory(UiThemeSO theme)
         {
             float left = ContentRect.x + 40f;
             float top = ContentRect.y + 30f;
 
-            // Minh hoạ nhân vật bên trái.
             var heroBox = new Rect(left, top, 320f, 520f);
             ImGuiKit.Tint(heroBox, Texture2D.whiteTexture, new Color(1f, 1f, 1f, 0.05f));
             if (theme != null && theme.TutorialHero != null)
@@ -288,7 +266,6 @@ namespace GoblinRevenge.UI
             ImGuiKit.Text(new Rect(heroBox.x + 20f, heroBox.y + 450f, heroBox.width - 40f, 60f),
                 "Kẻ sống sót cuối cùng của làng Goblin", 19, Muted, TextAnchor.MiddleCenter, false, false, true);
 
-            // Cốt truyện.
             float textX = heroBox.xMax + 45f;
             float textW = ContentRect.xMax - 40f - textX;
             string story =
@@ -300,7 +277,6 @@ namespace GoblinRevenge.UI
                 "gã hề ôm bom và Hiệp sĩ Rồng phun lửa.";
             float y = top + Body(new Rect(textX, top, textW, 0f), story, 25, ImGuiKit.Cream);
 
-            // Hộp mục tiêu.
             var goal = new Rect(textX, Mathf.Max(y + 26f, top + 330f), textW, 190f);
             ImGuiKit.Tint(goal, Texture2D.whiteTexture, new Color(1f, 0.83f, 0.35f, 0.08f));
             ImGuiKit.Text(new Rect(goal.x + 24f, goal.y + 10f, 300f, 40f), "MỤC TIÊU", 30, ImGuiKit.Gold, TextAnchor.MiddleLeft);
@@ -320,8 +296,6 @@ namespace GoblinRevenge.UI
                 $"<color={ColRed}>Hết máu ở bất kỳ đâu (kể cả trong phòng đánh nhau) là thua cả run – phải chơi lại từ đầu.</color>",
                 22, ImGuiKit.Cream);
         }
-
-        // ---------------------------------------------------------------- Trang 2: Phím bấm
 
         private struct KeyRow
         {
@@ -366,7 +340,6 @@ namespace GoblinRevenge.UI
             DrawKeyColumn(theme, leftX, top, colW, "TRÊN BÀN CỜ", BoardKeys);
             DrawKeyColumn(theme, rightX, top, colW, "TRONG PHÒNG CHIẾN ĐẤU", CombatKeys);
 
-            // Đường kẻ giữa 2 cột.
             ImGuiKit.Tint(new Rect(rightX - 22f, top + 6f, 2f, ContentRect.height - 60f), Texture2D.whiteTexture,
                 new Color(1f, 0.95f, 0.82f, 0.18f));
         }
@@ -394,7 +367,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Vẽ 1 phím (nền gỗ, chữ nâu). Trả về bề rộng.</summary>
         private float KeyCap(UiThemeSO theme, float x, float y, string label)
         {
             bodyStyle.fontSize = 20;
@@ -418,8 +390,6 @@ namespace GoblinRevenge.UI
             return w;
         }
 
-        // ---------------------------------------------------------------- Trang 3: Bàn cờ
-
         private void DrawBoard(UiThemeSO theme)
         {
             float left = ContentRect.x + 40f;
@@ -440,7 +410,6 @@ namespace GoblinRevenge.UI
             };
             Bullets(left, top, textW, bullets, 23, 12f);
 
-            // Minh hoạ bên phải.
             float boxX = left + textW + 50f;
             float boxW = ContentRect.xMax - 40f - boxX;
             if (theme != null && theme.TutorialDice != null)
@@ -454,8 +423,6 @@ namespace GoblinRevenge.UI
             ImGuiKit.Text(new Rect(boxX, top + 372f, boxW, 34f), "Ô 11 & 21 · trạm dừng", 22, ImGuiKit.Gold);
             ImGuiKit.Text(new Rect(boxX, top + 406f, boxW, 30f), "hồi máu + Shop", 20, Muted, TextAnchor.MiddleCenter, false);
         }
-
-        // ---------------------------------------------------------------- Trang 4: Các ô & phòng
 
         private static readonly BoardTileType[] TileOrder =
         {
@@ -562,8 +529,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        // ---------------------------------------------------------------- Trang 5: Stone
-
         private void DrawStones(UiThemeSO theme)
         {
             float left = ContentRect.x + 40f;
@@ -600,7 +565,6 @@ namespace GoblinRevenge.UI
                     continue;
                 }
 
-                // 3 cấp Lv1 → Lv3.
                 const float icon = 78f;
                 float iconsW = icon * 3f + 14f * 2f;
                 float ix = box.center.x - iconsW * 0.5f;
@@ -642,7 +606,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>"20/30/40%" nếu khác nhau theo cấp, "40%" nếu giống nhau.</summary>
         private static string Series(StoneDataSO stone, Func<StoneLevelStats, float> pick, string suffix)
         {
             var values = new List<string>(StoneDataSO.MaxLevel);
@@ -672,8 +635,6 @@ namespace GoblinRevenge.UI
                 ? Mathf.RoundToInt(rounded).ToString(CultureInfo.InvariantCulture)
                 : rounded.ToString("0.#", CultureInfo.InvariantCulture);
         }
-
-        // ---------------------------------------------------------------- Trang 6: Card
 
         private void DrawCards(UiThemeSO theme)
         {
@@ -707,7 +668,6 @@ namespace GoblinRevenge.UI
                 }
             }
 
-            // Nhóm Đáp ô trước, rồi theo tầm xa tăng dần.
             cards.Sort((a, b) =>
             {
                 int byGroup = a.Group.CompareTo(b.Group);
@@ -746,8 +706,6 @@ namespace GoblinRevenge.UI
                 Body(new Rect(textX, cy + 32f, textW, 0f), card.Description, 17, ImGuiKit.Cream);
             }
         }
-
-        // ---------------------------------------------------------------- Helpers
 
         private static RewardPoolSO GetPool()
         {
@@ -792,7 +750,6 @@ namespace GoblinRevenge.UI
             }
         }
 
-        /// <summary>Vẽ đúng 1 khung của sprite sheet (giữ tỉ lệ, căn giữa đáy) – ImGuiKit.DrawSprite vẽ cả texture.</summary>
         private static void DrawSpriteFrame(Rect area, Sprite sprite)
         {
             if (sprite == null || sprite.texture == null || Event.current.type != EventType.Repaint)
@@ -810,7 +767,6 @@ namespace GoblinRevenge.UI
             GUI.DrawTextureWithTexCoords(dest, tex, uv, true);
         }
 
-        /// <summary>Danh sách gạch đầu dòng, tự xuống dòng. Trả về toạ độ y ngay dưới mục cuối.</summary>
         private float Bullets(float x, float y, float width, string[] items, int size, float gap)
         {
             for (int i = 0; i < items.Length; i++)
@@ -822,7 +778,6 @@ namespace GoblinRevenge.UI
             return y;
         }
 
-        /// <summary>Đoạn chữ thường (rich text, tự xuống dòng) neo trên. Trả về chiều cao đã chiếm.</summary>
         private float Body(Rect rect, string text, int size, Color color, TextAnchor anchor = TextAnchor.UpperLeft)
         {
             if (string.IsNullOrEmpty(text))

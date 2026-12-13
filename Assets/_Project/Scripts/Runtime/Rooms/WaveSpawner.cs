@@ -8,10 +8,6 @@ using UnityEngine;
 
 namespace GoblinRevenge.Rooms
 {
-    /// <summary>
-    /// Spawn quái theo bảng Wave (Row 1–3 × Lần vào 1–3) ở 2 mép trái/phải hành lang,
-    /// giãn cách 0.35s–0.5s và giữ tối đa 7–9 quái sống đồng thời.
-    /// </summary>
     [DefaultExecutionOrder(-10)]
     public class WaveSpawner : MonoBehaviour
     {
@@ -93,8 +89,6 @@ namespace GoblinRevenge.Rooms
         private void Start()
         {
             bool fromBoard = BoardRunState.IsInRoom && BoardRunState.ActiveRoomTile != null;
-            // Ignore scene debug overrides during board runs so leftover Inspector toggles cannot hijack Row 2-3 rooms.
-            // Test phòng Boss từ Editor (Goblin Revenge/Test) được ưu tiên hơn cài đặt debug trong scene.
             bool allowDebug = (useDebugOverride || RoomTestSession.BossTest) && !BoardRunState.IsInRoom;
             DebugRoomKind roomKind = RoomTestSession.BossTest ? DebugRoomKind.Boss : debugRoomKind;
 
@@ -188,7 +182,6 @@ namespace GoblinRevenge.Rooms
             }
         }
 
-        /// <summary>Phòng Boss (Ô 31): chỉ 1 Boss King, spawn ở mép phải hành lang.</summary>
         public bool StartBossEncounter()
         {
             if (waveTable == null)
@@ -213,7 +206,7 @@ namespace GoblinRevenge.Rooms
             ChallengeTimeLimit = 0f;
             encounter = new WaveEncounterController(entry, waveTable.ActiveCap);
             player = FindAnyObjectByType<PlayerController>();
-            spawnIndex = 1; // Bắt đầu từ mép phải, đối diện người chơi.
+            spawnIndex = 1;
 
             Debug.Log("[WaveSpawner] Bắt đầu trận Boss King.");
             StopSpawning();
@@ -447,7 +440,6 @@ namespace GoblinRevenge.Rooms
             float maxY = fallbackMax.y;
             if (hasPolygon)
             {
-                // Dịch dần vào tâm nếu mép dốc quá hẹp so với chiều cao collider chân.
                 const int maxStepCount = 8;
                 float minRequiredSpan = foot.HalfSize.y * 2f + 0.24f;
                 for (int step = 0; step <= maxStepCount; step++)

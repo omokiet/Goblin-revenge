@@ -7,10 +7,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.Board
 {
-    /// <summary>
-    /// Giữ trạng thái bàn cờ qua các lần chuyển cảnh Bàn cờ ↔ Phòng (static nên sống qua LoadScene).
-    /// Scene phòng dùng: BoardRunState.ReturnToBoard(roomCleared) khi kết thúc phòng.
-    /// </summary>
     public static class BoardRunState
     {
         private static readonly List<int> pendingRemovalVisuals = new List<int>();
@@ -23,19 +19,14 @@ namespace GoblinRevenge.Board
         public static IReadOnlyList<BoardTileDataSO> LastRunTiles { get; private set; }
         public static int LastRoll { get; set; }
 
-        /// <summary>Tên scene bàn cờ, được ghi lại khi scene bàn cờ khởi động.</summary>
         public static string BoardSceneName { get; set; }
 
-        /// <summary>True khi đang rời bàn cờ để vào phòng (để bàn cờ biết phải fade-in lúc quay về).</summary>
         public static bool IsInRoom { get; set; }
 
-        /// <summary>Dữ liệu ô phòng vừa bước vào (để scene phòng biết thưởng vàng/loại phòng).</summary>
         public static BoardTileDataSO ActiveRoomTile { get; set; }
 
-        /// <summary>Row (1–3) của ô phòng vừa bước vào.</summary>
         public static int ActiveRoomRow { get; set; }
 
-        /// <summary>Số lần đã bước vào Phòng quái ở Row hiện tại (1-based).</summary>
         public static int ActiveMonsterVisitNumber { get; private set; }
 
         public static bool HasPlayerState { get; private set; }
@@ -43,16 +34,12 @@ namespace GoblinRevenge.Board
         public static float PlayerMaxHp { get; private set; }
         public static int Gold { get; private set; }
 
-        /// <summary>Số phòng (quái / thử thách) đã thắng trong run, dùng cho màn tổng kết.</summary>
         public static int RoomsCleared { get; private set; }
 
-        /// <summary>Thời điểm (realtime) bắt đầu run, dùng để tính thời gian chơi.</summary>
         public static float RunStartRealtime { get; private set; }
 
-        /// <summary>Số giây đã chơi trong run hiện tại.</summary>
         public static float RunElapsedSeconds => HasActiveRun ? Mathf.Max(0f, Time.realtimeSinceStartup - RunStartRealtime) : 0f;
 
-        /// <summary>Kho đồ của run hiện tại (Stone, Card, Trang bị). Xóa trắng khi bắt đầu/kết thúc run.</summary>
         public static RunInventory Inventory { get; } = new RunInventory();
 
         public static void InitializePlayerStateIfNeeded(float maxHp)
@@ -85,7 +72,6 @@ namespace GoblinRevenge.Board
             Gold += amount;
         }
 
-        /// <summary>Hồi máu (không vượt Max HP). Trả về lượng máu thực tế được hồi.</summary>
         public static float Heal(float amount)
         {
             if (!HasPlayerState || amount <= 0f)
@@ -129,7 +115,6 @@ namespace GoblinRevenge.Board
             RoomsCleared++;
         }
 
-        /// <summary>Sự kiện của Phòng sự kiện đã xuất hiện trong run (mỗi sự kiện chỉ xuất hiện 1 lần / run).</summary>
         public static bool IsEventUsed(string eventId)
         {
             return !string.IsNullOrEmpty(eventId) && usedEvents.Contains(eventId);
@@ -192,7 +177,6 @@ namespace GoblinRevenge.Board
             pendingRemovalVisuals.Clear();
         }
 
-        /// <summary>Đánh dấu ô đang đứng đã hoàn thành (thắng phòng) để bị xóa khi quay về bàn cờ.</summary>
         public static void MarkCurrentTileCompleted()
         {
             if (Current != null)
@@ -201,7 +185,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Gọi từ scene phòng để quay lại bàn cờ.</summary>
         public static void ReturnToBoard(bool roomCleared)
         {
             if (roomCleared)
@@ -219,7 +202,6 @@ namespace GoblinRevenge.Board
             }
         }
 
-        /// <summary>Các ô đã bị xóa trong model nhưng chưa chạy hiệu ứng xóa trên màn hình.</summary>
         public static void QueueRemovalVisuals(IEnumerable<int> indices)
         {
             foreach (int index in indices)
@@ -243,7 +225,6 @@ namespace GoblinRevenge.Board
             return result;
         }
 
-        // Đặt lại biến static khi vào Play Mode mà tắt Domain Reload.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {

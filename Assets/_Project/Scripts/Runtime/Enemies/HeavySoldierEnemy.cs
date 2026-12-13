@@ -10,7 +10,6 @@ namespace GoblinRevenge.Enemies
     [RequireComponent(typeof(Rigidbody2D))]
     public class HeavySoldierEnemy : MonoBehaviour, IDamageable, IHealthReadable, IStatusTarget
     {
-        // IHealthReadable: cho CombatHud vẽ thanh máu trên đầu quái.
         public float CurrentHp => currentHP;
         public float MaxHp => maxHP;
         public bool IsAlive => !isDead && currentHP > 0f;
@@ -307,7 +306,6 @@ namespace GoblinRevenge.Enemies
             Vector2 playerPos = targetPlayer.position;
             Vector2 playerInput = playerController != null ? playerController.MoveInput : Vector2.zero;
 
-            // Đọc input của Player để dự đoán hướng vòng ra sau Archer và chặn đầu.
             Vector2 predictedPlayerPos = playerPos + playerInput * flankLeadDistance;
             Vector2 guardDir = predictedPlayerPos - archerPos;
             if (guardDir.sqrMagnitude < 0.0001f)
@@ -324,7 +322,6 @@ namespace GoblinRevenge.Enemies
                 guardDir.y * guardDistanceFromArcherY
             );
 
-            // Nếu Player đứng sát hơn vị trí chắn chuẩn, Tank vẫn lùi/ép sát vào giữa Player và Archer.
             Vector2 toGuard = guardTarget - (Vector2)transform.position;
             if (toGuard.magnitude <= guardPositionTolerance)
             {

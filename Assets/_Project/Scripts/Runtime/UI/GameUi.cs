@@ -4,10 +4,6 @@ using UnityEngine.SceneManagement;
 
 namespace GoblinRevenge.UI
 {
-    /// <summary>
-    /// Gốc UI dùng chung, sống xuyên scene (DontDestroyOnLoad): giữ theme + bể thưởng, chứa Túi đồ và Menu thưởng.
-    /// Đặt 1 object "GameUI" trong StartMenu và Board (menu Setup tự làm); bản trùng sẽ tự hủy.
-    /// </summary>
     [DefaultExecutionOrder(-100)]
     public class GameUi : MonoBehaviour
     {
@@ -27,10 +23,6 @@ namespace GoblinRevenge.UI
         public ShopMenu Shop { get; private set; }
         public RunResultScreen Result { get; private set; }
 
-        /// <summary>
-        /// True khi đang mở Túi đồ, Menu thưởng, Menu trừ đồ, hộp thoại xác nhận, menu Card, bảng đổi ô, Shop
-        /// hoặc màn tổng kết (bàn cờ không nhận phím/chuột tung xúc xắc, không pause được).
-        /// </summary>
         public static bool IsModalOpen =>
             Instance != null
             && ((Instance.Inventory != null && Instance.Inventory.IsOpen)
@@ -52,7 +44,6 @@ namespace GoblinRevenge.UI
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
-
 
             if (theme != null)
             {
@@ -113,7 +104,6 @@ namespace GoblinRevenge.UI
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            // Đổi scene thì đóng túi đồ; menu thưởng đang chờ chọn thì để coroutine của nó tự xử lý.
             if (Inventory != null)
             {
                 Inventory.Close();

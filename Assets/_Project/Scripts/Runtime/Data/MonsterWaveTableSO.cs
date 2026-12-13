@@ -21,9 +21,6 @@ namespace GoblinRevenge.Data
         public List<EnemySpawnGroup> Wave2 = new List<EnemySpawnGroup>();
     }
 
-    /// <summary>
-    /// Cấu hình 9 trận Phòng quái theo Row (1–3) và Lần vào (1–3), kèm giãn cách spawn và Active Cap.
-    /// </summary>
     [CreateAssetMenu(fileName = "SO_MonsterWaveTable", menuName = "Goblin Revenge/Data/Monster Wave Table")]
     public class MonsterWaveTableSO : ScriptableObject
     {
